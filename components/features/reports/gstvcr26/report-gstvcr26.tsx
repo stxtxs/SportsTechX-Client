@@ -493,7 +493,7 @@ function StatCard({ num, label, t, subtitle, style, icon }: { num: React.ReactNo
 
 type YearBar = { year: number; total_m: number; deals: number; label?: string; /** Full-year projection, drawn as a dashed bar above the actual one. */ projected_m?: number };
 
-function YearBarChart({ data, t, isPdf = false }: { data: YearBar[]; t: Theme; isPdf?: boolean }) {
+function YearBarChart({ data, t, isPdf = false, countLabel }: { data: YearBar[]; t: Theme; isPdf?: boolean; /** Shows a count row under the years when set. */ countLabel?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [animated, setAnimated] = useState(isPdf);
   useEffect(() => {
@@ -504,8 +504,8 @@ function YearBarChart({ data, t, isPdf = false }: { data: YearBar[]; t: Theme; i
   }, [isPdf]);
   const maxVal = Math.max(1, ...data.map(d => Math.max(d.total_m, d.projected_m ?? 0)));
   const latestYear = Math.max(...data.map(d => Number(d.year)));
-  return (
-    <div ref={ref} style={{ display: "flex", alignItems: "flex-end", gap: 10, height: 260, paddingBottom: 44, borderBottom: `1px solid ${t.border}`, position: "relative" }}>
+  return (<>
+    <div ref={ref} style={{ display: "flex", alignItems: "flex-end", gap: 10, height: 260, paddingBottom: countLabel ? 16 : 44, borderBottom: `1px solid ${t.border}`, position: "relative" }}>
       {data.map((d, i) => {
         const pct = (d.total_m / maxVal) * 100;
         const isLatest = Number(d.year) === latestYear;
@@ -532,7 +532,22 @@ function YearBarChart({ data, t, isPdf = false }: { data: YearBar[]; t: Theme; i
         );
       })}
     </div>
-  );
+    {countLabel && (
+      <div role="table" aria-label={countLabel} style={{ marginTop: 12, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6, padding: "12px 0 10px" }}>
+        <div role="row" style={{ display: "flex", gap: 10 }}>
+          {data.map((d) => {
+            const isLatest = Number(d.year) === latestYear;
+            return (
+              <div key={d.year} role="cell" aria-label={`${d.label ?? yearLabel(d.year)}: ${d.deals}`} style={{ flex: 1, textAlign: "center", fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 14, fontWeight: 600, color: isLatest ? BRAND.tealBright : t.text }}>
+                {d.deals.toLocaleString("en-US")}
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ marginTop: 6, textAlign: "center", fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", color: t.textMuted }}>{countLabel}</div>
+      </div>
+    )}
+  </>);
 }
 
 /* ─── Funding and M&A by year (lead chart) ───────────────────────────────── */
@@ -2489,7 +2504,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, marginBottom: 56 }}>
                   {last && prev ? `Jan–Oct 2026 ${what}: ${fmt(last.total_m)} across ${last.deals} deals. Projected full year: ${fmt(last.projected_m ?? 0)}, against ${fmt(prev.total_m)} in 2025.` : ""}
                 </p>
-                {bars.length ? <YearBarChart data={bars} t={t} isPdf={isPdf} /> : (
+                {bars.length ? <YearBarChart data={bars} t={t} isPdf={isPdf} countLabel={valueMode === "funding" ? "Number of funding rounds" : valueMode === "ma" ? "Number of M&A deals" : "Number of funding rounds and M&A deals"} /> : (
                   <div style={{ height: 260, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 4 }} />
                 )}
                 <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 0.5, color: t.textMuted, lineHeight: 1.6, marginTop: 12 }}>

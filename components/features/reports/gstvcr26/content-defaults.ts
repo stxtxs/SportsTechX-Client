@@ -396,7 +396,7 @@ export const NAV_DEFAULT = {
   startups: "Startups to Watch",
   ecosystem: "Ecosystem",
   unicorns: "Unicorns",
-  data: "Data in Full",
+  data: "Investment",
   downloadPdf: "↓ Download PDF",
 };
 
@@ -413,7 +413,7 @@ export const HERO_DEFAULT = {
 };
 
 export const TRENDS_HEADER_DEFAULT = {
-  eyebrow: "Trends | Deep Dives",
+  eyebrow: "Trends",
   title: "THE FORCES RESHAPING\nSPORTSTECH",
   trendsTab: "Trend",
   trendsIntro: "Three signals that point to structural shifts, not temporary blips.",
@@ -494,15 +494,23 @@ export const NGSC_DEFAULT = {
 };
 
 export const DATA_HEADER_DEFAULT = {
-  "eyebrow": "Data in Full",
+  "eyebrow": "Deal Flow",
   "title": "THE NUMBERS\nTHAT MATTER",
   "intro": "The complete dataset behind this year's report: every company, every deal, every number behind the story.",
   "equityTab": "Equity",
   "maTab": "Mergers & Acquisitions",
   "fundingByYear": "FUNDING BY YEAR",
-  "regionalShare": "REGIONAL SHARE OF GLOBAL DEALFLOW",
-  "topCountries": "TOP COUNTRIES BY FUNDING",
+  "valueByYear": "INVESTMENT BY YEAR",
+  "totalToggle": "Total",
+  "fundingToggle": "Funding",
+  "maToggle": "M&A",
+  "projectionNote": "2026 covers 1 Jan to 31 Oct. The dashed bar is the full-year projection: Jan–Oct ÷ 10 × 12, plus 15% for reporting lag.",
+  "regionalShare": "REGIONAL SHARE OF GLOBAL INVESTMENT",
+  "topCountries": "TOP COUNTRIES BY INVESTMENT",
   "sectorSplit": "SECTOR SPLIT BY INVESTMENT",
+  "dealSizeBands": "DEAL SIZE BANDS",
+  "dealSizeBandsCaption": "Funding split by round size. Amount and share of disclosed funding on the left, number of rounds on the right. Rounds without a disclosed amount are counted separately.",
+  "maAttribution": "M&A is counted by the acquired company's region, country and sector. M&A outside the STX sector framework is left out of the sector view.",
   "subSectorSnapshot": "SUB-SECTOR SNAPSHOT",
   "topFunded": "TOP FUNDED COMPANIES",
   "maByYear": "M&A BY YEAR",
@@ -513,9 +521,49 @@ export const DATA_HEADER_DEFAULT = {
   "ctaUrl": "/analytics"
 };
 
+/** About This Report (above the first charts). The last paragraph renders bold. Partners: confirm list with SportsTechX. */
+export const ABOUT_DEFAULT = {
+  label: "About This Report",
+  paragraphs: [
+    "The ninth edition of our Global SportsTech VC Report covers five years of investment in sports technology, from 2022 to 2026, alongside the mergers and acquisitions that reshaped the sector over the same period. Figures for 2026 run to 31 October.",
+    "As in every edition, we count equity funding only, so debt rounds stay out of the totals, and M&A is counted where the acquirer or the acquired company is a SportsTech company. The report launches alongside Atlas, our intelligence hub, where every number behind these charts lives.",
+    "If you're investing in sports technology, building in it, or trying to work out where the capital is actually going, this is for you.",
+  ],
+  partnersLabel: "Report Partners",
+  partners: [
+    { name: "GP Bullhound", href: "#partner-gp-bullhound", src: "/reports/benchmark26/gp-bullhound/gp-bullhound-logo.png" },
+  ],
+};
+
+/** Methodology note at the end of the report (shared ReportMethodologyNote). */
+export const METHODOLOGY_DEFAULT = {
+  heading: "Methodology",
+  intro: "The data in this report was obtained by reviewing thousands of startups, funding deals and acquisitions in global sports tech. The deal period covered is 1 January 2022 – 31 October 2026, so figures shown for 2026 cover January to October. The full-year 2026 estimate in the first chart is the January–October total ÷ 10 × 12, plus 15% for reporting lag. Companies founded before the year 2000 are excluded unless otherwise stated. All deals are reported in USD; for deals not in USD, the average conversion rate for the deal currency in the deal year was used. As far as possible, we source public-domain information for all deals included.",
+  categories: [
+    { name: "Funding", description: "Equity rounds raised by SportsTech companies. Debt rounds are excluded from every total. Rounds without a disclosed amount count towards the number of rounds only.", color: "#ED1A5E" },
+    { name: "M&A", description: "Acquisitions where the acquirer or the acquired company is a SportsTech company. Values are disclosed deal values. By region, country and sector, M&A is counted for the acquired company.", color: "#3B435E" },
+    { name: "Regions", description: "North America, Europe, Asia Pacific (Asia and Oceania) and Rest of World (South America and Africa), based on the country recorded for each deal.", color: "#181C28" },
+  ],
+  fullHref: "/reports/methodology",
+  fullLink: "Full methodology ↗",
+};
+
+/** Thank-you line and imprint, last block before the site footer (shared ReportCredits). */
+export const CREDITS_DEFAULT = {
+  thanks: "With thanks to the SportsTechX team, our report partner GP Bullhound, and everyone who takes the time to read our reports.",
+  imprintHeading: "Imprint",
+  imprint: {
+    publisher: "SportsTechX GmbH, Berlin",
+    contact: "hello@sportstechx.com",
+    website: "www.sportstechx.com",
+    legalNotice: { href: "https://www.sportstechx.com/imprint", label: "Legal notice" },
+    copyright: "© 2026 SportsTechX. All rights reserved.",
+  },
+};
+
 export const CLOSING_DEFAULT = {
   "quote": "The data is clear. Sports technology is not a trend. It is the infrastructure of modern sport.",
-  "cite": "2025"
+  "cite": "2026"
 };
 
 /** Leave intro empty to use the automatic one (counts of investors, initiatives and programs). */
@@ -540,9 +588,27 @@ export const UNICORNS_HEADER_DEFAULT = {
  */
 /** The reorderable page parts between the hero and the closing quote, in page order. */
 /** Innovators and Startups to Watch are not part of the VC report (Nov 2026). */
-export const GSTVCR26_PART_ORDER = ['trends', 'peak', 'ecomap', 'unicorns', 'ngsc', 'data'];
+export const GSTVCR26_PART_ORDER = ['data', 'unicorns', 'gpBullhound', 'trends', 'ecomap'];
 /** Parts never rendered, even if a saved partOrder still lists them. */
-export const GSTVCR26_HIDDEN_PARTS: readonly string[] = ['innovators', 'startups'];
+export const GSTVCR26_HIDDEN_PARTS: readonly string[] = ['innovators', 'startups', 'peak', 'ngsc'];
+
+/**
+ * Blocks shown only to some Atlas tiers (see tier-gate.tsx). Other tiers see
+ * the block's heading and `message` with a link to /solutions. Admins and the
+ * admin preview always see the block. Add an entry here and wrap the block in
+ * <TierGate block="..."> to gate another part of the report.
+ */
+export const GSTVCR26_GATED_BLOCKS = {
+  dealSizeBands: {
+    tiers: ['raise', 'scout'],
+    message: 'Deal Size Bands split funding by round size, with the amount and number of rounds in each band. They are included in Atlas Raise and Scout.',
+  },
+  subSectorSnapshot: {
+    tiers: ['raise', 'scout'],
+    message: 'Sub-Sector Snapshots show funding and rounds by year, segments, business models, top countries and top-funded companies for each sub-sector. They are included in Atlas Raise and Scout.',
+  },
+} as const satisfies Record<string, { tiers: readonly ('explore' | 'raise' | 'scout')[]; message: string }>;
+export type Gstvcr26GatedBlock = keyof typeof GSTVCR26_GATED_BLOCKS;
 
 export const GSTVCR26_DEFAULTS: Record<string, unknown> = {
   partOrder: GSTVCR26_PART_ORDER,

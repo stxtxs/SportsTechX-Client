@@ -469,7 +469,9 @@ function StatCard({ num, label, t, subtitle, style, icon }: { num: React.ReactNo
   );
 }
 
-function YearBarChart({ data, t, isPdf = false }: { data: { year: number; total_m: number; deals: number; label?: string }[]; t: Theme; isPdf?: boolean }) {
+type YearBar = { year: number; total_m: number; deals: number; label?: string; /** Full-year projection, drawn as a dashed bar above the actual one. */ projected_m?: number };
+
+function YearBarChart({ data, t, isPdf = false }: { data: YearBar[]; t: Theme; isPdf?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [animated, setAnimated] = useState(isPdf);
   useEffect(() => {
@@ -478,20 +480,28 @@ function YearBarChart({ data, t, isPdf = false }: { data: { year: number; total_
     const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setAnimated(true); }, { threshold: 0.15 });
     obs.observe(el); return () => obs.disconnect();
   }, [isPdf]);
-  const maxVal = Math.max(...data.map(d => d.total_m));
+  const maxVal = Math.max(1, ...data.map(d => Math.max(d.total_m, d.projected_m ?? 0)));
   const latestYear = Math.max(...data.map(d => Number(d.year)));
   return (
     <div ref={ref} style={{ display: "flex", alignItems: "flex-end", gap: 10, height: 260, paddingBottom: 44, borderBottom: `1px solid ${t.border}`, position: "relative" }}>
       {data.map((d, i) => {
         const pct = (d.total_m / maxVal) * 100;
         const isLatest = Number(d.year) === latestYear;
+        const extraPct = d.projected_m && d.projected_m > d.total_m ? ((d.projected_m - d.total_m) / maxVal) * 100 : 0;
         return (
-          <div key={d.year} title={`${d.label ?? yearLabel(d.year)}: ${fmt(d.total_m)} across ${d.deals} deals`}
+          <div key={d.year} title={`${d.label ?? yearLabel(d.year)}: ${fmt(d.total_m)} across ${d.deals} deals${d.projected_m ? ` · full-year projection ${fmt(d.projected_m)}` : ""}`}
             style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, height: "100%", justifyContent: "flex-end", cursor: "default" }}>
+            {extraPct > 0 && (
+              <div style={{ width: "100%", height: animated ? `${extraPct}%` : "0%", border: `1.5px dashed ${BRAND.tealBright}`, borderBottom: "none", borderRadius: "3px 3px 0 0", marginBottom: -8, position: "relative", transition: `height 1.4s cubic-bezier(0.16,1,0.3,1) ${i * 0.08 + 0.3}s` }}>
+                <span style={{ position: "absolute", top: -54, left: "50%", transform: "translateX(-50%)", fontFamily: "'DM Mono',monospace", fontSize: 10, color: BRAND.tealBright, whiteSpace: "nowrap", fontWeight: 600, textAlign: "center", lineHeight: 1.35, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                  FY est. {fmt(d.projected_m!)}<br /><span style={{ color: t.textSec }}>Jan–Oct {fmt(d.total_m)}</span>
+                </span>
+              </div>
+            )}
             <div style={{ width: "100%", height: animated ? `${pct}%` : "0%", background: isLatest ? `linear-gradient(to top,${BRAND.tealBright},${BRAND.lightBlue}66)` : `linear-gradient(to top,${BRAND.navy},${BRAND.teal}55)`, transition: `height 1.4s cubic-bezier(0.16,1,0.3,1) ${i * 0.08}s`, position: "relative", minHeight: 4, borderRadius: "3px 3px 0 0" }}>
-              <span style={{ position: "absolute", top: -26, left: "50%", transform: "translateX(-50%)", fontFamily: "'DM Mono',monospace", fontSize: 10, color: isLatest ? BRAND.tealBright : t.textSec, whiteSpace: "nowrap", fontWeight: 600 }}>
+              {extraPct === 0 && <span style={{ position: "absolute", top: -26, left: "50%", transform: "translateX(-50%)", fontFamily: "'DM Mono',monospace", fontSize: 10, color: isLatest ? BRAND.tealBright : t.textSec, whiteSpace: "nowrap", fontWeight: 600 }}>
                 {fmt(d.total_m)}
-              </span>
+              </span>}
             </div>
             <div style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, color: isLatest ? BRAND.tealBright : t.textMuted, textAlign: "center", fontWeight: isLatest ? 700 : 400 }}>
               {d.label ?? yearLabel(d.year)}
@@ -503,22 +513,33 @@ function YearBarChart({ data, t, isPdf = false }: { data: { year: number; total_
   );
 }
 
-/**
- * Funding By Year bars. With the 2026 (Jan–Oct) filter the API only counts 2026
- * rounds, so its 2025 bar comes back as $0. Swap in Jan–Oct 2025 from the
- * caption context (same continent filter) so the two bars compare like for like,
- * matching the caption. Last 5 years is passed through unchanged.
- */
-function fundingYearBars(
-  fundingByYear: { year: number; total_m: number; deals: number }[],
-  period: Period,
-  janOct2025: { total_m: number; deals: number } | undefined,
-): { year: number; total_m: number; deals: number; label?: string }[] {
-  if (period !== "2026" || !janOct2025) return fundingByYear;
-  const y2026 = fundingByYear.filter(d => Number(d.year) === PARTIAL_YEAR);
-  return [{ year: PARTIAL_YEAR - 1, total_m: janOct2025.total_m, deals: janOct2025.deals, label: `${PARTIAL_YEAR - 1} (Jan–Oct)` }, ...y2026];
-}
+/* ─── Funding and M&A by year (lead chart) ───────────────────────────────── */
+type ValueMode = "total" | "funding" | "ma";
+const FIRST_CHART_YEAR = 2021;
+/** Months of 2026 the data covers (1 Jan to 31 Oct). */
+const PARTIAL_MONTHS = 10;
+/** Added to the run-rate to allow for rounds and deals that are reported late. */
+const REPORTING_LAG_BUFFER = 0.15;
+/** Full-year 2026 projection: Jan–Oct ÷ 10 × 12, plus 15% for reporting lag. */
+const projectFullYear = (janOct_m: number) => (janOct_m / PARTIAL_MONTHS) * 12 * (1 + REPORTING_LAG_BUFFER);
 
+/** One bar per year 2021–2026 for the chosen view; 2026 carries its full-year projection. */
+function valueYearBars(
+  ctx: { fundingTimeline: { year: number; total_m: number; deals: number }[]; maTimeline: { year: number; total_m: number; deals: number }[] } | undefined,
+  mode: ValueMode,
+): YearBar[] {
+  if (!ctx) return [];
+  const pick = (rows: { year: number; total_m: number; deals: number }[], y: number) => rows.find(r => Number(r.year) === y) ?? { total_m: 0, deals: 0 };
+  const bars: YearBar[] = [];
+  for (let y = FIRST_CHART_YEAR; y <= PARTIAL_YEAR; y++) {
+    const f = pick(ctx.fundingTimeline, y);
+    const m = pick(ctx.maTimeline, y);
+    const total_m = mode === "funding" ? f.total_m : mode === "ma" ? m.total_m : f.total_m + m.total_m;
+    const deals = mode === "funding" ? f.deals : mode === "ma" ? m.deals : f.deals + m.deals;
+    bars.push({ year: y, total_m, deals, ...(y === PARTIAL_YEAR ? { projected_m: projectFullYear(total_m) } : {}) });
+  }
+  return bars;
+}
 
 /* ─── Continent Filter ────────────────────────────────────────────────────── */
 type RegionCode = "NA" | "EU" | "APAC" | "ROW";
@@ -850,8 +871,8 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   const setIsDark = (v: boolean | ((d: boolean) => boolean)) => { _setIsDark(v); trackVCR26("theme_toggle"); };
   const [mobileMenuOpen, _setMobileMenuOpen] = useState(false);
   const setMobileMenuOpen = (v: boolean | ((o: boolean) => boolean)) => { _setMobileMenuOpen(v); trackVCR26("mobile_menu_toggle"); };
-  const [factTab, _setFactTab] = useState<"funding" | "ma">("funding");
-  const setFactTab = (v: "funding" | "ma") => { _setFactTab(v); trackVCR26("tab_switch", { tab: "data_in_full", value: v }); };
+  const [valueMode, _setValueMode] = useState<ValueMode>("total");
+  const setValueMode = (v: ValueMode) => { _setValueMode(v); trackVCR26("tab_switch", { tab: "value_by_year", value: v }); };
   const [watchTab, _setWatchTab] = useState<"innovators" | "peak" | "stx">("innovators");
   const setWatchTab = (v: "innovators" | "peak" | "stx") => { _setWatchTab(v); trackVCR26("tab_switch", { tab: "startups_to_watch", value: v }); };
   const [expandedBlock, _setExpandedBlock] = useState<string | null>(null);
@@ -1174,7 +1195,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   const [activeDot, setActiveDot] = useState(0);
   /* Stable randomised exit directions for hero + 6 sections (assigned once per page load) */
   const exitDirsRef = useRef<number[]>(Array.from({ length: 9 }, () => (Math.random() > 0.5 ? 1 : -1)));
-  useReveal(`${isDark}-${factTab}-${watchTab}-${fundingRegion}-${maAcquireeRegion}-${maAcquirerRegion}-${fundingYear}-${maYear}-${isLoading}`);
+  useReveal(`${isDark}-${valueMode}-${watchTab}-${fundingRegion}-${maAcquireeRegion}-${maAcquirerRegion}-${fundingYear}-${maYear}-${isLoading}`);
 
   /* Preview: the editor asks to jump to the part being edited. Uses Lenis like
      the nav does, so the smooth-scroll position stays in sync. */
@@ -1282,7 +1303,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
     /* ── 5. Lenis scroll → lightweight effects (no skew, no RAF conflict) ── */
     const getSections = () =>
       // Same order as the nav items below, so the highlighted link matches the section.
-      ["#trends","#ecomap","#unicorns","#dealflow"]
+      ["#dealflow","#unicorns","#trends","#ecomap"]
         .map(id => document.querySelector(id) as HTMLElement | null)
         .filter(Boolean) as HTMLElement[];
 
@@ -2347,42 +2368,54 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             </p>
           )}
 
-          {/* ── Tab Switcher ── */}
-          <div style={{ display: "flex", marginTop: 40, marginBottom: 56, borderBottom: `2px solid ${t.border}` }}>
-            {([["funding", DATA_HEADER.equityTab], ["ma", DATA_HEADER.maTab]] as const).map(([key, tab]) => {
-              const active = factTab === key;
-              return (
-                <button key={key}
-                  onClick={() => setFactTab(key)}
-                  style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 26, letterSpacing: 2, padding: isMobile ? "8px 18px 10px" : "10px 36px 13px", background: "none", border: "none", borderBottom: active ? `3px solid ${BRAND.pink}` : "3px solid transparent", color: active ? BRAND.pink : t.textMuted, cursor: "pointer", transition: "color 0.2s, border-color 0.2s", marginBottom: -2, outline: "none" }}>
-                  {tab}
-                </button>
-              );
-            })}
+          {/* ── Lead chart: Total / Funding / M&A by year, 2021 to Oct 2026, global ── */}
+          <div style={{ marginTop: 40 }} className="stx-reveal">
+            <div style={{ display: "flex", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
+              <h2 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(26px,3vw,40px)", lineHeight: 0.92, color: t.titleColor, margin: 0 }}>{DATA_HEADER.valueByYear ?? DATA_HEADER_DEFAULT.valueByYear}</h2>
+              <div role="tablist" aria-label="Show" style={{ display: "inline-flex", background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 20, padding: 3, gap: 2, flexShrink: 0, alignSelf: "center" }}>
+                {([["total", DATA_HEADER.totalToggle ?? DATA_HEADER_DEFAULT.totalToggle], ["funding", DATA_HEADER.fundingToggle ?? DATA_HEADER_DEFAULT.fundingToggle], ["ma", DATA_HEADER.maToggle ?? DATA_HEADER_DEFAULT.maToggle]] as const).map(([key, label]) => {
+                  const active = valueMode === key;
+                  return (
+                    <button key={key} role="tab" aria-selected={active} onClick={() => setValueMode(key)} style={{
+                      fontFamily: "'DM Mono',monospace", fontSize: 9, letterSpacing: 1, textTransform: "uppercase",
+                      padding: "4px 13px", borderRadius: 14, border: "none", cursor: "pointer",
+                      background: active ? BRAND.pink : "transparent", color: active ? "#fff" : t.textMuted,
+                      fontWeight: active ? 700 : 400, transition: "all 0.18s", outline: "none",
+                    }}>{label}</button>
+                  );
+                })}
+              </div>
+            </div>
+            <SourceBadge chartId="CHART-02" source="deals (equity, excl. debt) + M&A · GROUP BY year · 1 Jan 2021 – 31 Oct 2026 · global" />
+            {(() => {
+              const bars = valueYearBars(summaryFull?.captionContext, valueMode);
+              const last = bars.find(b => b.year === PARTIAL_YEAR);
+              const prev = bars.find(b => b.year === PARTIAL_YEAR - 1);
+              const what = valueMode === "funding" ? "funding" : valueMode === "ma" ? "disclosed M&A value" : "funding and disclosed M&A value";
+              return (<>
+                <p style={{ fontSize: 14, color: t.textMuted, maxWidth: 620, lineHeight: 1.8, marginBottom: 56 }}>
+                  {last && prev ? `Jan–Oct 2026 ${what}: ${fmt(last.total_m)} across ${last.deals} deals. Projected full year: ${fmt(last.projected_m ?? 0)}, against ${fmt(prev.total_m)} in 2025.` : ""}
+                </p>
+                {bars.length ? <YearBarChart data={bars} t={t} isPdf={isPdf} /> : (
+                  <div style={{ height: 260, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 4 }} />
+                )}
+                <p style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, letterSpacing: 0.5, color: t.textMuted, lineHeight: 1.6, marginTop: 12 }}>
+                  {DATA_HEADER.projectionNote ?? DATA_HEADER_DEFAULT.projectionNote}
+                </p>
+              </>);
+            })()}
           </div>
 
           {/* ════════════════════════════════════════
-              FUNDING TAB
+              FUNDING BREAKDOWNS
           ════════════════════════════════════════ */}
-          {(isPdf || factTab === "funding") && (
+          <div style={{ marginTop: 72 }}>
             <div>
               {/* Continent filter */}
               <ContinentFilterBar value={fundingRegion} onChange={setFundingRegion} t={t} label="Filter by continent" />
 
-              {/* CHART-02: Funding By Year */}
-              <div className="stx-reveal">
-                {fundingHeader(DATA_HEADER.fundingByYear)}
-                <SourceBadge chartId="CHART-02" source="dm_test · SUM(Round_Amount_USD) GROUP BY Deal_Year · VC_Date 2021–2025" />
-                <p style={{ fontSize: 14, color: t.textMuted, maxWidth: 580, lineHeight: 1.8, marginBottom: 40 }}>
-                  {captions?.fundingByYear ?? ""}
-                </p>
-              </div>
-              {data ? <YearBarChart data={fundingYearBars(data.fundingByYear ?? [], fundingYear, data.captionContext?.fundingJanOct2025)} t={t} isPdf={isPdf} /> : (
-                <div style={{ height: 260, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 4 }} />
-              )}
-
               {/* CHART-06: Regional Share */}
-              <div style={{ marginTop: 48 }} className="stx-reveal">
+              <div style={{ marginTop: 24 }} className="stx-reveal">
                 {fundingHeader(DATA_HEADER.regionalShare, "clamp(22px,2.8vw,36px)")}
                 <SourceBadge chartId="CHART-06" source="dm_test · SUM(Round_Amount_USD) GROUP BY VC_Report_Region" />
                 <p style={{ fontSize: 14, color: t.textMuted, maxWidth: 580, lineHeight: 1.8, marginBottom: 20 }}>
@@ -2545,30 +2578,18 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               </div>
 
             </div>
-          )}
+          </div>
 
           {/* ════════════════════════════════════════
-              M&A TAB
+              M&A BREAKDOWNS
           ════════════════════════════════════════ */}
-          {(isPdf || factTab === "ma") && (
+          <div style={{ marginTop: 88 }}>
             <div>
               {/* Acquiree + Acquirer continent filters */}
               <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 24, marginBottom: 12 }}>
                 <ContinentFilterBar value={maAcquireeRegion} onChange={setMaAcquireeRegion} t={t} label="Acquiree continent" />
                 <ContinentFilterBar value={maAcquirerRegion} onChange={setMaAcquirerRegion} t={t} label="Acquirer continent" />
               </div>
-
-              {/* CHART-08: M&A By Year */}
-              <div className="stx-reveal">
-                {maHeader(DATA_HEADER.maByYear)}
-                <SourceBadge chartId="CHART-08" source="ma_test_new · SUM(round_amount_usd) GROUP BY acquisition_year · date 2021–2025" />
-                <p style={{ fontSize: 14, color: t.textMuted, maxWidth: 580, lineHeight: 1.8, marginBottom: 40 }}>
-                  {captions?.maByYear ?? ""}
-                </p>
-              </div>
-              {data ? <YearBarChart data={(data.maByYear || []).filter(d => d.year >= 2021 && d.year <= PARTIAL_YEAR)} t={t} isPdf={isPdf} /> : (
-                <div style={{ height: 260, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 4 }} />
-              )}
 
               {/* CHART-09: Notable Acquisitions */}
               {(() => {
@@ -2636,7 +2657,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               })()}
 
             </div>
-          )}
+          </div>
 
         </div>
       </div>
@@ -2659,7 +2680,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
     <div ref={reportContainerRef} style={{ background: t.bg, color: t.text, fontFamily: "'Open Sans','system-ui',sans-serif", overflowX: "hidden", minHeight: "100vh", transition: "background 0.35s, color 0.35s" }}>
       {/* ── NAV (shared with every custom report — only the section links differ) ── */}
       <ReportNav ref={navRef}
-        items={[{ href: "#trends", label: NAV.insights }, { href: "#ecomap", label: NAV.ecosystem }, { href: "#unicorns", label: NAV.unicorns ?? "Unicorns" }, { href: "#dealflow", label: NAV.data }]}
+        items={[{ href: "#dealflow", label: NAV.data }, { href: "#unicorns", label: NAV.unicorns ?? "Unicorns" }, { href: "#trends", label: NAV.insights }, { href: "#ecomap", label: NAV.ecosystem }]}
         activeIndex={activeDot} isDark={isDark} isMobile={isMobile} hidden={authGateActive || isPdf} theme={t}
         pdf={{ url: GSTVCR26_PDF_URL, file: "GSTVCR26-LITE.pdf", label: NAV.downloadPdf }}
         byline
@@ -2734,12 +2755,13 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             <p style={{ fontSize: isMobile ? 12 : 13, fontWeight: 500, lineHeight: 1.7, color: "rgba(255,255,255,0.85)", marginTop: 16, maxWidth: 560 }}>{HERO.intro}</p>
             {/* Logos */}
             <div style={{ display: "flex", alignItems: "flex-start", gap: 28, marginTop: 28, flexWrap: "wrap" }}>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 10 : 14, flexWrap: "wrap", opacity: 0.9 }}>
                 <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 9, color: "rgba(190,208,227,0.45)", letterSpacing: 2, textTransform: "uppercase" }}>{HERO.presentedBy}</span>
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, alignSelf: "flex-start", opacity: 0.9 }}>
-                  <img src="/landing/atlas-wordmark-white.svg" alt="Atlas" style={{ height: 33 }} />
-                  <a href="https://sportstechx.com" target="_blank" rel="noopener noreferrer" className="stx-byline" style={{ fontSize: 15, color: "rgba(255,255,255,0.75)", textDecoration: "none" }}>By SportsTechX ↗</a>
-                </div>
+                <img src="/landing/atlas-wordmark-white.svg" alt="Atlas" style={{ height: isMobile ? 24 : 30 }} />
+                <span className="stx-byline" style={{ fontSize: isMobile ? 13 : 15, color: "rgba(255,255,255,0.75)" }}>by</span>
+                <a href="https://sportstechx.com" target="_blank" rel="noopener noreferrer" aria-label="SportsTechX" style={{ display: "inline-flex" }}>
+                  <img src="/stx_white_horizontal.png" alt="SportsTechX" style={{ height: isMobile ? 26 : 32, width: "auto" }} />
+                </a>
               </div>
             </div>
           </div>

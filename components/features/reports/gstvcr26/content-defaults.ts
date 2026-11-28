@@ -500,6 +500,11 @@ export const DATA_HEADER_DEFAULT = {
   "equityTab": "Equity",
   "maTab": "Mergers & Acquisitions",
   "fundingByYear": "FUNDING BY YEAR",
+  "valueByYear": "FUNDING AND M&A BY YEAR",
+  "totalToggle": "Total",
+  "fundingToggle": "Funding",
+  "maToggle": "M&A",
+  "projectionNote": "2026 covers 1 Jan to 31 Oct. The dashed bar is the full-year projection: Jan–Oct ÷ 10 × 12, plus 15% for reporting lag.",
   "regionalShare": "REGIONAL SHARE OF GLOBAL DEALFLOW",
   "topCountries": "TOP COUNTRIES BY FUNDING",
   "sectorSplit": "SECTOR SPLIT BY INVESTMENT",
@@ -540,7 +545,7 @@ export const UNICORNS_HEADER_DEFAULT = {
  */
 /** The reorderable page parts between the hero and the closing quote, in page order. */
 /** Innovators and Startups to Watch are not part of the VC report (Nov 2026). */
-export const GSTVCR26_PART_ORDER = ['trends', 'gpBullhound', 'ecomap', 'unicorns', 'data'];
+export const GSTVCR26_PART_ORDER = ['data', 'unicorns', 'gpBullhound', 'trends', 'ecomap'];
 /** Parts never rendered, even if a saved partOrder still lists them. */
 export const GSTVCR26_HIDDEN_PARTS: readonly string[] = ['innovators', 'startups', 'peak', 'ngsc'];
 

@@ -46,7 +46,7 @@ export function DealSizeBandsSection({ period, region, header, caption, t, isMob
   return (
     <div style={{ marginTop: 72 }}>
       {header}
-      <p style={{ fontSize: 16, color: t.textMuted, maxWidth: 620, lineHeight: 1.7, margin: "12px 0 24px" }}>{caption}</p>
+      <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.7, margin: "12px 0 24px" }}>{caption}</p>
       {error && <p role="status" style={{ fontFamily: MONO, fontSize: 12, color: BRAND.pink }}>Could not load the deal size bands. Please refresh the page.</p>}
       {isLoading && !data && <div style={{ height: 320, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6 }} />}
       {rows.length > 0 && (

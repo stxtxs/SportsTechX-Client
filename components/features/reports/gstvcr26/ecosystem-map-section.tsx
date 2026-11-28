@@ -327,21 +327,21 @@ export default function EcosystemMapSection({
 
   /* ══════════════════════════ RENDER ══════════════════════════ */
   return (
-    <div style={{ padding: isMobile ? "48px 0" : "88px 0", background: t.bgSec }}>
+    <div style={{ padding: isMobile ? "48px 0" : "88px 0", background: t.bg }}>
       <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px" }}>
 
         {/* Header */}
-        <div className="stx-reveal" style={{ display: "flex", alignItems: isMobile ? "flex-start" : "flex-start", justifyContent: "space-between", gap: isMobile ? 24 : 40, flexDirection: isMobile ? "column" : "row", marginBottom: 28 }}>
+        <div className="stx-reveal" style={{ display: "flex", flexDirection: "column", gap: 16, marginBottom: 28 }}>
           <div>
             <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 4, color: BRAND.pink, textTransform: "uppercase", marginBottom: 14 }}>
               {eyebrow}
             </p>
-            <h2 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(42px,6vw,88px)", lineHeight: 0.92, color: t.titleColor, whiteSpace: "pre-line", margin: 0 }}>
-              {title}
+            <h2 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(42px,6vw,88px)", lineHeight: 0.92, color: t.titleColor, margin: 0 }}>
+              {title.replace(/\s*\n\s*/g, " ")}
             </h2>
           </div>
 
-          <div style={{ maxWidth: isMobile ? "100%" : 420, flexShrink: 0, paddingTop: isMobile ? 0 : 28 }}>
+          <div>
             <p style={{ fontSize: 16, color: t.textMuted, lineHeight: 1.8, margin: "0 0 16px 0" }}>
               {intro ?? <>{liveData ? `${tabTotal("investors")} investors, ${tabTotal("initiatives")} initiatives, and ${tabTotal("programs")} programs` : "Investors, initiatives, and programs"} across every major region. Select a continent to explore the organisations driving sports technology forward.</>}
             </p>

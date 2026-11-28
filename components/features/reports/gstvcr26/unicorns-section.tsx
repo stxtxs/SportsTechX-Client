@@ -206,30 +206,18 @@ export function UnicornsSection({ copy, t, isDark, isMobile, isPdf }: { copy: Un
     { value: String(stale.length), label: `private unicorns still carry a valuation set in ${STALE_MARK_YEAR} or earlier` },
   ];
   const tabStyle = (active: boolean): React.CSSProperties => ({
-    fontFamily: MONO, fontSize: 12, letterSpacing: 0.5, textTransform: "uppercase", whiteSpace: "nowrap",
-    padding: "5px 8px", borderRadius: 14, cursor: "pointer",
+    fontFamily: MONO, fontSize: 12, letterSpacing: 0, textTransform: "uppercase", whiteSpace: "nowrap",
+    padding: "5px 7px", borderRadius: 14, cursor: "pointer", flexShrink: 0,
     border: `1px solid ${active ? BRAND.pink : t.border}`, background: active ? `${BRAND.pink}12` : "transparent", color: active ? BRAND.pink : t.textMuted,
   });
 
   return (
     <div style={{ padding: isMobile ? "48px 0" : "88px 0", background: t.bg }}>
       <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px", display: "flex", flexDirection: "column", gap: 24 }}>
-        <div className="stx-reveal" style={{ display: "flex", justifyContent: "space-between", gap: isMobile ? 24 : 40, flexDirection: isMobile ? "column" : "row" }}>
-          <div>
-            <p style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 4, color: BRAND.pink, textTransform: "uppercase", marginBottom: 14 }}>{copy.eyebrow}</p>
-            <h2 style={{ fontFamily: DISPLAY, fontSize: "clamp(42px,6vw,88px)", lineHeight: 0.92, color: t.titleColor, whiteSpace: "pre-line", margin: 0 }}>{copy.title}</h2>
-          </div>
-          <div style={{ maxWidth: isMobile ? "100%" : 440, paddingTop: isMobile ? 0 : 28 }}>
-            <p style={{ fontSize: 16, color: t.textMuted, lineHeight: 1.8, margin: "0 0 16px" }}>{copy.intro}</p>
-            <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
-              {bySector(UNICORNS).map((s) => (
-                <span key={s.key} style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: MONO, fontSize: 12, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase" }}>
-                  <span style={{ width: 10, height: 10, borderRadius: "50%", background: SECTOR_COLORS[s.key] }} />{sectorLabels[s.key]}
-                  <span style={{ color: SECTOR_COLORS[s.key], background: `${SECTOR_COLORS[s.key]}15`, padding: "1px 7px", borderRadius: 8 }}>{s.count}</span>
-                </span>
-              ))}
-            </div>
-          </div>
+        <div className="stx-reveal">
+          <p style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 4, color: BRAND.pink, textTransform: "uppercase", marginBottom: 14 }}>{copy.eyebrow}</p>
+          <h2 style={{ fontFamily: DISPLAY, fontSize: "clamp(42px,6vw,88px)", lineHeight: 0.92, color: t.titleColor, margin: 0 }}>{copy.title.replace(/\s*\n\s*/g, " ")}</h2>
+          <p style={{ fontSize: 16, color: t.textMuted, lineHeight: 1.8, margin: "16px 0 0" }}>{copy.intro}</p>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(4, 1fr)", gap: 12 }}>
@@ -244,10 +232,20 @@ export function UnicornsSection({ copy, t, isDark, isMobile, isPdf }: { copy: Un
         {/* Map + ranked list side by side: the list is visible straight away,
             one click on a tab (or a map bubble) filters it, no scrolling jumps. */}
         <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1.35fr 1fr", gap: 16, alignItems: "start" }}>
-          <UnicornsMap rows={UNICORNS} selected={tab === "All" || isPdf ? null : tab} onSelect={(c) => pick(c ?? "All")} t={t} isDark={isDark} isPdf={isPdf} />
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <UnicornsMap rows={UNICORNS} selected={tab === "All" || isPdf ? null : tab} onSelect={(c) => pick(c ?? "All")} t={t} isDark={isDark} isPdf={isPdf} />
+            <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
+              {bySector(UNICORNS).map((s) => (
+                <span key={s.key} style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: MONO, fontSize: 12, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase" }}>
+                  <span style={{ width: 10, height: 10, borderRadius: "50%", background: SECTOR_COLORS[s.key] }} />{sectorLabels[s.key]}
+                  <span style={{ color: SECTOR_COLORS[s.key], background: `${SECTOR_COLORS[s.key]}15`, padding: "1px 7px", borderRadius: 8 }}>{s.count}</span>
+                </span>
+              ))}
+            </div>
+          </div>
           <div style={card(t)}>
             {!isPdf && (
-              <div role="tablist" aria-label="Filter by continent" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
+              <div role="tablist" aria-label="Filter by continent" style={{ display: "flex", gap: 4, flexWrap: isMobile ? "wrap" : "nowrap", marginBottom: 8 }}>
                 {tabs.map((x) => (
                   <button key={x.key} type="button" role="tab" aria-selected={tab === x.key} onClick={() => pick(x.key)} style={tabStyle(tab === x.key)}>
                     {x.key === "North America" ? "N. America" : x.key === "South America" ? "S. America" : x.key} {x.count}

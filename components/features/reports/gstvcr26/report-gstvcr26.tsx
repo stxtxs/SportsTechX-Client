@@ -16,8 +16,9 @@ import "@/components/landing/landing.css";
 import { BRAND } from './brand';
 import { PartnerFeature } from "../benchmark26/partner-feature";
 import { GP_BULLHOUND_DEFAULT } from "../benchmark26/gp-bullhound-content";
+import { ReportAbout, ReportMethodologyNote, ReportCredits } from "../report-kit/report-endmatter";
 import "./gstvcr26-partner.css";
-import { INNOVATOR_RESPONSES_DEFAULT, watchInnovators_DEFAULT, watchPeak_DEFAULT, PEAK_SWC_FINALISTS_DEFAULT, GROUNDBREAKERS_ORGS_DEFAULT, PEAK_PARTNERS_TIER1_DEFAULT, PEAK_PARTNERS_TIER2_DEFAULT, PEAK_PARTNERS_TIER3_DEFAULT, watchStxRecommends_DEFAULT, FEATURED_ARTICLES_DEFAULT, NAV_DEFAULT, HERO_DEFAULT, TRENDS_HEADER_DEFAULT, PEAK_COPY_DEFAULT, INNOVATORS_HEADER_DEFAULT, STARTUPS_HEADER_DEFAULT, NGSC_DEFAULT, DATA_HEADER_DEFAULT, CLOSING_DEFAULT, ECOMAP_DEFAULT, UNICORNS_HEADER_DEFAULT, GSTVCR26_PART_ORDER, GSTVCR26_HIDDEN_PARTS } from './content-defaults';
+import { INNOVATOR_RESPONSES_DEFAULT, watchInnovators_DEFAULT, watchPeak_DEFAULT, PEAK_SWC_FINALISTS_DEFAULT, GROUNDBREAKERS_ORGS_DEFAULT, PEAK_PARTNERS_TIER1_DEFAULT, PEAK_PARTNERS_TIER2_DEFAULT, PEAK_PARTNERS_TIER3_DEFAULT, watchStxRecommends_DEFAULT, FEATURED_ARTICLES_DEFAULT, NAV_DEFAULT, HERO_DEFAULT, TRENDS_HEADER_DEFAULT, PEAK_COPY_DEFAULT, INNOVATORS_HEADER_DEFAULT, STARTUPS_HEADER_DEFAULT, NGSC_DEFAULT, DATA_HEADER_DEFAULT, CLOSING_DEFAULT, ABOUT_DEFAULT, METHODOLOGY_DEFAULT, CREDITS_DEFAULT, ECOMAP_DEFAULT, UNICORNS_HEADER_DEFAULT, GSTVCR26_PART_ORDER, GSTVCR26_HIDDEN_PARTS } from './content-defaults';
 import { TREND_DEEP_DIVES_DEFAULT, type TrendDeepDive } from './trend-content';
 import { TrendDeepDiveBody } from './trend-deep-dive';
 import { UnicornsSection } from './unicorns-section';
@@ -527,7 +528,7 @@ function YearBarChart({ data, t, isPdf = false }: { data: YearBar[]; t: Theme; i
 
 /* ─── Funding and M&A by year (lead chart) ───────────────────────────────── */
 type ValueMode = "total" | "funding" | "ma";
-const FIRST_CHART_YEAR = 2021;
+const FIRST_CHART_YEAR = 2022;
 /** Months of 2026 the data covers (1 Jan to 31 Oct). */
 const PARTIAL_MONTHS = 10;
 /** Added to the run-rate to allow for rounds and deals that are reported late. */
@@ -535,7 +536,7 @@ const REPORTING_LAG_BUFFER = 0.15;
 /** Full-year 2026 projection: Jan–Oct ÷ 10 × 12, plus 15% for reporting lag. */
 const projectFullYear = (janOct_m: number) => (janOct_m / PARTIAL_MONTHS) * 12 * (1 + REPORTING_LAG_BUFFER);
 
-/** One bar per year 2021–2026 for the chosen view; 2026 carries its full-year projection. */
+/** One bar per year 2022–2026 for the chosen view; 2026 carries its full-year projection. */
 function valueYearBars(
   ctx: { fundingTimeline: { year: number; total_m: number; deals: number }[]; maTimeline: { year: number; total_m: number; deals: number }[] } | undefined,
   mode: ValueMode,
@@ -574,10 +575,10 @@ function MeasureToggle({ value, onChange, labels, t }: { value: ValueMode; onCha
 
 /* ─── Continent Filter ────────────────────────────────────────────────────── */
 type RegionCode = "NA" | "EU" | "APAC" | "ROW";
-/** last5 = 1 Jan 2021 – 31 Dec 2025 · 2026 = 1 Jan – 31 Oct 2026 */
+/** last5 = 1 Jan 2022 – 31 Oct 2026 · 2026 = 1 Jan – 31 Oct 2026 */
 type Period = "last5" | "2026";
 const PARTIAL_YEAR = 2026;
-const yearLabel = (y: number | string) => (Number(y) === PARTIAL_YEAR ? "2026 (Jan–Oct)" : String(y));
+const yearLabel = (y: number | string) => String(y);
 
 
 const CONTINENT_REGIONS: { code: RegionCode; label: string; path: string; extra?: string }[] = [
@@ -846,6 +847,9 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   const NGSC = block("ngsc", NGSC_DEFAULT);
   const DATA_HEADER = block("dataHeader", DATA_HEADER_DEFAULT);
   const CLOSING = block("closing", CLOSING_DEFAULT);
+  const ABOUT = block("about", ABOUT_DEFAULT);
+  const METHODOLOGY = block("methodology", METHODOLOGY_DEFAULT);
+  const CREDITS = block("credits", CREDITS_DEFAULT);
   const ECOMAP = block("ecomap", ECOMAP_DEFAULT);
   const UNICORNS_HEADER = block("unicornsHeader", UNICORNS_HEADER_DEFAULT);
   const TREND_DEEP_DIVES = block("trendDeepDives", TREND_DEEP_DIVES_DEFAULT);
@@ -1483,10 +1487,27 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             fontWeight: active ? 700 : 400,
             transition: "all 0.18s", outline: "none",
           }}>
-            {yr === "last5" ? "LAST 5 YRS" : "2026 (JAN–OCT)"}
+            {yr === "last5" ? "2022–2026" : "2026"}
           </button>
         );
       })}
+    </div>
+  );
+
+  /** One table style for every list in the report (brand v1.9: Navy header, CommitMono labels, 16px names). */
+  const TBL = {
+    wrap: { border: `1px solid ${t.border}`, borderRadius: 6, overflow: "hidden" } as React.CSSProperties,
+    head: { display: "grid", gap: 16, padding: "12px 20px", background: BRAND.darkTitle, color: "#fff", fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase" } as React.CSSProperties,
+    row: (i: number): React.CSSProperties => ({ display: "grid", gap: 16, alignItems: "center", padding: "14px 20px", borderTop: `1px solid ${t.border}`, background: i % 2 ? t.tableRowAlt : "transparent" }),
+    rank: { fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted } as React.CSSProperties,
+    name: { fontSize: 16, fontWeight: 600, color: t.titleColor } as React.CSSProperties,
+    mono: { fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.text } as React.CSSProperties,
+    value: { fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 14, fontWeight: 600, color: t.titleColor, textAlign: "right", whiteSpace: "nowrap" } as React.CSSProperties,
+  };
+  const tableLogo = (url: string | null | undefined, name: string) => (
+    <div style={{ width: 28, height: 28, borderRadius: 4, overflow: "hidden", position: "relative", display: "flex", alignItems: "center", justifyContent: "center", background: BRAND.slate, color: "#fff", fontFamily: "'Bebas Neue',sans-serif", fontSize: 14 }}>
+      {name.charAt(0)}
+      {url && <img src={url} alt="" width={28} height={28} style={{ objectFit: "contain", position: "absolute", inset: 0, width: "100%", height: "100%", background: "#fff" }} onError={e => { e.currentTarget.style.display = "none"; }} />}
     </div>
   );
 
@@ -1509,11 +1530,10 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   const regionRows = bd ? bd.regions[regionMode] : (data?.regionSplit ?? []);
   const regionDenom = bd ? bd.periodGlobal_m[regionMode] : (data?.periodGlobalFunding_m ?? 0);
   const countryRows = bd ? bd.countries[countryMode] : (data?.topCountries ?? []);
-  const countryMax = countryRows.slice(0, 8).reduce((sum, c) => sum + c.total_m, 0) || 1;
   const sectorRows = bd ? bd.sectors[sectorMode] : [];
   /** Shown under a chart in Total or M&A view: how M&A is attributed there. */
   const maNote = (mode: ValueMode, text: string) => mode !== "funding" && bd ? (
-    <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, lineHeight: 1.6, margin: "0 0 16px", maxWidth: 620 }}>{text}</p>
+    <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, lineHeight: 1.6, margin: "0 0 16px", maxWidth: "none" }}>{text}</p>
   ) : null;
 
   const MaYearPill = () => (
@@ -1529,7 +1549,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             fontWeight: active ? 700 : 400,
             transition: "all 0.18s", outline: "none",
           }}>
-            {yr === "last5" ? "LAST 5 YRS" : "2026 (JAN–OCT)"}
+            {yr === "last5" ? "2022–2026" : "2026"}
           </button>
         );
       })}
@@ -1555,16 +1575,8 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             <SourceBadge chartId="CHART-07" source="dm_test (Sector SUM) · sm_test (Sector COUNT) · ma_test_new (deal count 2024)" />
           </div>
 
-          {/* ── Single "Trend" tab (Nov 2026: the Deep Dives tab and its articles were
-               removed; each trend now opens its own deep dive). ── */}
-          <div style={{ display: "flex", marginTop: 40, marginBottom: 40, borderBottom: `2px solid ${t.border}` }}>
-            <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 26, letterSpacing: 2, padding: isMobile ? "8px 18px 10px" : "10px 36px 13px", borderBottom: `3px solid ${BRAND.pink}`, color: BRAND.pink, marginBottom: -2 }}>
-              {TRENDS_HEADER.trendsTab}
-            </div>
-          </div>
-
           {/* ── Tab description ── */}
-          <p style={{ margin: "0 0 32px", fontSize: 16, lineHeight: 1.7, color: t.text }}>
+          <p style={{ margin: "16px 0 40px", fontSize: 16, lineHeight: 1.7, color: t.textMuted }}>
             {TRENDS_HEADER.trendsIntro}
           </p>
 
@@ -2259,7 +2271,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
 
       {/* ── ECOSYSTEM MAP: INVESTORS, INNOVATION & PROGRAMS ──────────────── */}
       <div id="ecomap">
-        <Suspense fallback={<div style={{ height: 500, background: t.bgSec, display: "flex", alignItems: "center", justifyContent: "center" }}><span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, letterSpacing: 2 }}>LOADING ECOSYSTEM MAP…</span></div>}>
+        <Suspense fallback={<div style={{ height: 500, background: t.bg, display: "flex", alignItems: "center", justifyContent: "center" }}><span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, letterSpacing: 2 }}>LOADING ECOSYSTEM MAP…</span></div>}>
           <EcosystemMapSection t={t} isDark={isDark} isMobile={isMobile} eyebrow={ECOMAP.eyebrow} title={ECOMAP.title} intro={ECOMAP.intro || undefined} />
         </Suspense>
       </div>
@@ -2410,7 +2422,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
           <div className="stx-reveal">
             {sectionLabel(DATA_HEADER.eyebrow)}
             {sectionTitle(DATA_HEADER.title)}
-            <p style={{ fontSize: 16, color: t.textMuted, lineHeight: 1.7, maxWidth: 600, marginTop: 16 }}>
+            <p style={{ fontSize: 16, color: t.textMuted, lineHeight: 1.7, maxWidth: "none", marginTop: 16 }}>
               {DATA_HEADER.intro}
             </p>
           </div>
@@ -2420,20 +2432,20 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             </p>
           )}
 
-          {/* ── Lead chart: Total / Funding / M&A by year, 2021 to Oct 2026, global ── */}
+          {/* ── Lead chart: Total / Funding / M&A by year, 2022 to Oct 2026, global ── */}
           <div style={{ marginTop: 40 }} className="stx-reveal">
             <div style={{ display: "flex", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
               <h2 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(26px,3vw,40px)", lineHeight: 0.92, color: t.titleColor, margin: 0 }}>{DATA_HEADER.valueByYear ?? DATA_HEADER_DEFAULT.valueByYear}</h2>
               <MeasureToggle value={valueMode} onChange={setValueMode} labels={measureLabels} t={t} />
             </div>
-            <SourceBadge chartId="CHART-02" source="deals (equity, excl. debt) + M&A · GROUP BY year · 1 Jan 2021 – 31 Oct 2026 · global" />
+            <SourceBadge chartId="CHART-02" source="deals (equity, excl. debt) + M&A · GROUP BY year · 1 Jan 2022 – 31 Oct 2026 · global" />
             {(() => {
               const bars = valueYearBars(summaryFull?.captionContext, valueMode);
               const last = bars.find(b => b.year === PARTIAL_YEAR);
               const prev = bars.find(b => b.year === PARTIAL_YEAR - 1);
               const what = valueMode === "funding" ? "funding" : valueMode === "ma" ? "disclosed M&A value" : "funding and disclosed M&A value";
               return (<>
-                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: 620, lineHeight: 1.8, marginBottom: 56 }}>
+                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, marginBottom: 56 }}>
                   {last && prev ? `Jan–Oct 2026 ${what}: ${fmt(last.total_m)} across ${last.deals} deals. Projected full year: ${fmt(last.projected_m ?? 0)}, against ${fmt(prev.total_m)} in 2025.` : ""}
                 </p>
                 {bars.length ? <YearBarChart data={bars} t={t} isPdf={isPdf} /> : (
@@ -2458,7 +2470,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               <div style={{ marginTop: 24 }} className="stx-reveal">
                 {fundingHeader(DATA_HEADER.regionalShare, "clamp(22px,2.8vw,36px)", measureToggle(regionMode, setRegionMode))}
                 <SourceBadge chartId="CHART-06" source="dm_test · SUM(Round_Amount_USD) GROUP BY VC_Report_Region" />
-                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: 580, lineHeight: 1.8, marginBottom: 20 }}>
+                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, marginBottom: 20 }}>
                   {regionMode === "funding" || !bd ? (captions?.regionalShare ?? "") : ""}
                 </p>
                 {maNote(regionMode, "M&A counted by the acquired company's region.")}
@@ -2478,16 +2490,39 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               {/* CHART-03: Top Countries */}
               <div style={{ marginTop: 72 }} className="stx-reveal">
                 {fundingHeader(DATA_HEADER.topCountries, undefined, measureToggle(countryMode, setCountryMode))}
-                <SourceBadge chartId="CHART-03" source="dm_test · SUM(Round_Amount_USD) GROUP BY Country · VC_Date 2021–2025" />
-                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: 580, lineHeight: 1.8, marginBottom: 20 }}>
+                <SourceBadge chartId="CHART-03" source="dm_test · SUM(Round_Amount_USD) GROUP BY Country · VC_Date 2022–Oct 2026" />
+                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, marginBottom: 20 }}>
                   {countryMode === "funding" || !bd ? (captions?.topCountries ?? "") : ""}
                 </p>
                 {maNote(countryMode, "M&A counted by the acquired company's country.")}
-                <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: "4px 48px" }}>
-                  {countryRows.slice(0, 10).map((c, i) => (
-                    <ProgressRow key={c.country} t={t} label={c.country} value={fmt(c.total_m)} pct={(c.total_m / countryMax) * 100} emoji={getCountryFlag(c.country)} delay={i * 70} isPdf={isPdf} />
-                  ))}
-                </div>
+                {countryRows.length > 0 && (() => {
+                  const top = countryRows.slice(0, 10);
+                  const maxC = Math.max(1, ...top.map(c => c.total_m));
+                  const cols = isMobile ? "28px 1fr 92px" : "40px 220px 1fr 150px 90px";
+                  return (
+                    <div role="table" aria-label="Top countries" style={TBL.wrap}>
+                      <div role="row" style={{ ...TBL.head, gridTemplateColumns: cols }}>
+                        <span role="columnheader">#</span><span role="columnheader">Country</span>{!isMobile && <span role="columnheader">Share of total</span>}<span role="columnheader" style={{ textAlign: "right" }}>Amount</span>{!isMobile && <span role="columnheader" style={{ textAlign: "right" }}>Deals</span>}
+                      </div>
+                      {top.map((c, i) => (
+                        <div key={c.country} role="row" style={{ ...TBL.row(i), gridTemplateColumns: cols }}>
+                          <span role="cell" style={TBL.rank}>{String(i + 1).padStart(2, "0")}</span>
+                          <span role="cell" style={TBL.name}>{getCountryFlag(c.country)} {c.country}</span>
+                          {!isMobile && (
+                            <div role="cell" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                              <div style={{ flex: 1, height: 10, background: t.bgCard, borderRadius: 2 }}>
+                                <div style={{ width: `${(c.total_m / maxC) * 100}%`, height: "100%", background: BRAND.pink, borderRadius: 2 }} />
+                              </div>
+                              <span style={{ ...TBL.mono, minWidth: 44, textAlign: "right" }}>{regionDenom ? pctText(pctOf(c.total_m, regionDenom)) : ""}</span>
+                            </div>
+                          )}
+                          <span role="cell" style={TBL.value}>{fmt(c.total_m)}</span>
+                          {!isMobile && <span role="cell" style={{ ...TBL.mono, textAlign: "right" }}>{c.deals}</span>}
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Atlas CTA Banner , same style as ecosystem map */}
@@ -2528,8 +2563,8 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               {/* CHART-04: Sector Split */}
               <div style={{ marginTop: 72 }} className="stx-reveal">
                 {fundingHeader(DATA_HEADER.sectorSplit, undefined, measureToggle(sectorMode, setSectorMode))}
-                <SourceBadge chartId="CHART-04" source="dm_test · SUM(Round_Amount_USD) GROUP BY Sector → Sub-Sector → Sub-Sub-Sector · VC_Date 2021–2025" />
-                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: 580, lineHeight: 1.8, marginBottom: 20 }}>
+                <SourceBadge chartId="CHART-04" source="dm_test · SUM(Round_Amount_USD) GROUP BY Sector → Sub-Sector → Sub-Sub-Sector · VC_Date 2022–Oct 2026" />
+                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, marginBottom: 20 }}>
                   {sectorMode === "funding" || !bd ? (captions?.sectorSplit ?? "") : ""}
                 </p>
                 {maNote(sectorMode, DATA_HEADER.maAttribution ?? DATA_HEADER_DEFAULT.maAttribution)}
@@ -2587,7 +2622,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               <div style={{ marginTop: 72 }} className="stx-reveal">
                 {fundingHeader(DATA_HEADER.topFunded)}
                 <SourceBadge chartId="CHART-05" source="dm_test · SUM(Round_Amount_USD) GROUP BY Name · top 20" />
-                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: 580, lineHeight: 1.8, marginBottom: 20 }}>
+                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, marginBottom: 20 }}>
                   {captions?.topFunded ?? ""}
                 </p>
                 {(() => {
@@ -2597,40 +2632,33 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                   }
                   const half = Math.ceil(companies.length / 2);
                   const columns = isMobile ? [companies] : [companies.slice(0, half), companies.slice(half)];
+                  const cols = isMobile ? "28px 1fr 84px" : "40px 1fr 96px";
                   return (
-                    <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 2, marginTop: 24 }}>
+                    <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 16, marginTop: 24, alignItems: "start" }}>
                       {columns.map((col, ci) => (
-                        <div key={ci} style={{ background: t.bgCard, padding: isMobile ? 16 : 28, border: `1px solid ${t.border}` }}>
+                        <div key={ci} role="table" aria-label={`Top funded companies ${ci ? "11 to 20" : "1 to 10"}`} style={TBL.wrap}>
+                          <div role="row" style={{ ...TBL.head, gridTemplateColumns: cols }}>
+                            <span role="columnheader">#</span><span role="columnheader">Company</span><span role="columnheader" style={{ textAlign: "right" }}>Funding</span>
+                          </div>
                           {col.map((co, j) => {
                             const rank = (isMobile ? 0 : ci * half) + j + 1;
                             const logoUrl = companyLogoSrc(co.logo_url, co.website);
                             const displayName = co.name.replace(/\s*\(formerly [^)]+\)/, "");
                             const href = websiteHref(co.website);
                             const place = [co.country, co.region ? regionLabels[co.region] : null].filter(Boolean).join(" · ");
-                            const logoEl = (
-                              <div style={{ width: 26, height: 26, borderRadius: 4, overflow: "hidden", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
-                                {logoUrl && <img src={logoUrl} alt="" width={26} height={26} style={{ objectFit: "contain", position: "absolute", top: 0, left: 0, zIndex: 1, background: "#fff", borderRadius: 4 }} onError={(e) => { e.currentTarget.style.display = "none"; }} />}
-                                <div style={{ width: 26, height: 26, display: "flex", alignItems: "center", justifyContent: "center", background: BRAND.teal, borderRadius: 4, color: "#fff", fontWeight: 700, fontSize: 12, fontFamily: "'Bebas Neue',sans-serif" }}>{displayName.charAt(0)}</div>
-                              </div>
-                            );
+                            const logoEl = tableLogo(logoUrl, displayName);
                             return (
-                              <div key={co.name} style={{ padding: isMobile ? "10px 0" : "12px 0", borderBottom: `1px solid ${t.border}`, display: "flex", alignItems: "flex-start", gap: isMobile ? 8 : 10, breakInside: "avoid" }}>
-                                <div style={{ marginTop: 2, flexShrink: 0 }}>
-                                  {href ? <a href={href} target="_blank" rel="noopener noreferrer">{logoEl}</a> : logoEl}
-                                </div>
-                                <div style={{ flex: 1, minWidth: 0 }}>
-                                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                                    <span style={{ color: BRAND.slate, fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, minWidth: 22 }}>#{rank}</span>
-                                    <span style={{ color: t.text, fontWeight: 600, fontSize: isMobile ? 12 : 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{displayName}</span>
-                                    <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: isMobile ? 12 : 12, color: BRAND.pink, fontWeight: 700, flexShrink: 0, marginLeft: "auto" }}>{fmt(co.total_m)}</span>
+                              <div key={co.name} role="row" style={{ ...TBL.row(j), gridTemplateColumns: cols, alignItems: "start", breakInside: "avoid" }}>
+                                <span role="cell" style={{ ...TBL.rank, paddingTop: 4 }}>{String(rank).padStart(2, "0")}</span>
+                                <div role="cell" style={{ display: "flex", gap: 12, minWidth: 0 }}>
+                                  <div style={{ flexShrink: 0, marginTop: 1 }}>{href ? <a href={href} target="_blank" rel="noopener noreferrer">{logoEl}</a> : logoEl}</div>
+                                  <div style={{ minWidth: 0 }}>
+                                    <div style={{ ...TBL.name, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{displayName}</div>
+                                    {place && <div style={{ ...TBL.mono, color: t.textMuted, textTransform: "uppercase", letterSpacing: "0.08em", marginTop: 4 }}>{place}</div>}
+                                    {co.description && <div style={{ fontSize: 14, color: t.textMuted, lineHeight: 1.5, marginTop: 4 }}>{co.description}</div>}
                                   </div>
-                                  {place && (
-                                    <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, letterSpacing: "0.04em", textTransform: "uppercase", marginTop: 3 }}>{place}</div>
-                                  )}
-                                  {co.description && (
-                                    <div style={{ fontSize: 12, color: t.textMuted, lineHeight: 1.4, marginTop: 3 }}>{co.description}</div>
-                                  )}
                                 </div>
+                                <span role="cell" style={{ ...TBL.value, paddingTop: 2 }}>{fmt(co.total_m)}</span>
                               </div>
                             );
                           })}
@@ -2658,20 +2686,20 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               {/* CHART-09: Notable Acquisitions */}
               {(() => {
                 const maDeals = maDealsQuery.data?.topMaDeals || [];
-                const cols09 = isMobile ? "1fr auto" : "1fr 120px 1fr 120px 70px 100px";
+                const cols09 = isMobile ? "1fr auto" : "1.2fr 150px 1fr 150px 60px 96px";
                 return (
                   <div style={{ marginTop: 72 }} className="stx-reveal">
                     {maHeader(DATA_HEADER.notableAcquisitions)}
-                    <SourceBadge chartId="CHART-09" source="ma_test_new · WHERE round_amount_usd > 0 · ORDER BY round_amount_usd DESC · date 2021–2025" />
-                    <p style={{ fontSize: 16, color: t.textMuted, maxWidth: 580, lineHeight: 1.8, marginBottom: 20 }}>
+                    <SourceBadge chartId="CHART-09" source="ma_test_new · WHERE round_amount_usd > 0 · ORDER BY round_amount_usd DESC · date 2022–Oct 2026" />
+                    <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, marginBottom: 20 }}>
                       {captions?.notableAcquisitions ?? ""}
                     </p>
-                    <div style={{ marginTop: 24, border: `1px solid ${t.border}`, overflow: "hidden", borderRadius: 4 }}>
-                      <div style={{ display: "grid", gridTemplateColumns: cols09, gap: "0 12px", padding: "12px 20px", background: isDark ? "rgba(43,61,143,0.35)" : BRAND.darkTitle, fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2, color: BRAND.white, textTransform: "uppercase" }}>
-                        <span>Acquiree</span>{!isMobile && <span>Location</span>}{!isMobile && <span>Acquirer</span>}{!isMobile && <span>Location</span>}{!isMobile && <span>Year</span>}<span style={{ textAlign: "right" }}>Value</span>
+                    <div role="table" aria-label="Notable acquisitions" style={{ ...TBL.wrap, marginTop: 24 }}>
+                      <div role="row" style={{ ...TBL.head, gridTemplateColumns: cols09 }}>
+                        <span role="columnheader">Acquiree</span>{!isMobile && <span role="columnheader">Location</span>}{!isMobile && <span role="columnheader">Acquirer</span>}{!isMobile && <span role="columnheader">Location</span>}{!isMobile && <span role="columnheader">Year</span>}<span role="columnheader" style={{ textAlign: "right" }}>Value</span>
                       </div>
                       {maDealsQuery.isLoading && (
-                        <div style={{ padding: "24px 20px", fontSize: 13, color: t.textMuted, textAlign: "center" }}>Loading…</div>
+                        <div style={{ padding: "24px 20px", fontSize: 16, color: t.textMuted, textAlign: "center" }}>Loading…</div>
                       )}
                       {!maDealsQuery.isLoading && maDeals.slice(0, 10).map((d, i) => {
                         const eeHref = websiteHref(d.acquiree_website);
@@ -2681,39 +2709,29 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                         const erHref = websiteHref(d.acquirer_website);
                         const erLogoUrl = companyLogoSrc(d.acquirer_logo_url, d.acquirer_website);
                         return (
-                          <div key={i} style={{ display: "grid", gridTemplateColumns: cols09, gap: "0 12px", padding: "14px 20px", borderTop: `1px solid ${t.border}`, fontSize: 13, background: i % 2 === 0 ? "transparent" : t.tableRowAlt, alignItems: "center" }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-                              <a href={eeHref} target="_blank" rel="noopener noreferrer" style={{ flexShrink: 0, textDecoration: "none" }}>
-                                <div style={{ width: 26, height: 26, borderRadius: 4, overflow: "hidden", position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                                  {logoUrl && <img src={logoUrl} alt="" width={26} height={26} style={{ objectFit: "contain", position: "absolute", inset: 0, width: "100%", height: "100%", background: "#fff", borderRadius: 4 }} onError={e => { e.currentTarget.style.display = "none"; }} />}
-                                  <div style={{ width: 26, height: 26, background: BRAND.teal, borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: 12, fontFamily: "'Bebas Neue',sans-serif" }}>{d.acquiree_name.charAt(0)}</div>
-                                </div>
-                              </a>
-                              <span style={{ color: t.text, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: isMobile ? "normal" : "nowrap" }}>
+                          <div key={i} role="row" style={{ ...TBL.row(i), gridTemplateColumns: cols09 }}>
+                            <div role="cell" style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+                              <a href={eeHref} target="_blank" rel="noopener noreferrer" style={{ flexShrink: 0, textDecoration: "none" }}>{tableLogo(logoUrl, d.acquiree_name)}</a>
+                              <span style={{ ...TBL.name, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: isMobile ? "normal" : "nowrap" }}>
                                 {d.acquiree_name}
-                                {isMobile && <span style={{ display: "block", fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, fontWeight: 400 }}>{eeFlag} {d.acquiree_city || d.acquiree_country} · {d.acquirer_name} · {d.acquisition_year}</span>}
+                                {isMobile && <span style={{ ...TBL.mono, display: "block", color: t.textMuted, fontWeight: 400, marginTop: 4 }}>{eeFlag} {d.acquiree_city || d.acquiree_country} · {d.acquirer_name} · {d.acquisition_year}</span>}
                               </span>
                             </div>
-                            {!isMobile && <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{eeFlag && <span style={{ marginRight: 4 }}>{eeFlag}</span>}{d.acquiree_city || d.acquiree_country || "—"}</span>}
+                            {!isMobile && <span role="cell" style={{ ...TBL.mono, color: t.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{eeFlag && <span style={{ marginRight: 4 }}>{eeFlag}</span>}{d.acquiree_city || d.acquiree_country || "—"}</span>}
                             {!isMobile && (
-                              <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-                                <a href={erHref} target="_blank" rel="noopener noreferrer" style={{ flexShrink: 0, textDecoration: "none" }}>
-                                  <div style={{ width: 26, height: 26, borderRadius: 4, overflow: "hidden", position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                                    {erLogoUrl && <img src={erLogoUrl} alt="" width={26} height={26} style={{ objectFit: "contain", position: "absolute", inset: 0, width: "100%", height: "100%", background: "#fff", borderRadius: 4 }} onError={e => { e.currentTarget.style.display = "none"; }} />}
-                                    <div style={{ width: 26, height: 26, background: BRAND.slate, borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: 12, fontFamily: "'Bebas Neue',sans-serif" }}>{d.acquirer_name.charAt(0)}</div>
-                                  </div>
-                                </a>
-                                <span style={{ color: t.textMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{d.acquirer_name}</span>
+                              <div role="cell" style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+                                <a href={erHref} target="_blank" rel="noopener noreferrer" style={{ flexShrink: 0, textDecoration: "none" }}>{tableLogo(erLogoUrl, d.acquirer_name)}</a>
+                                <span style={{ fontSize: 16, color: t.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{d.acquirer_name}</span>
                               </div>
                             )}
-                            {!isMobile && <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{erFlag && <span style={{ marginRight: 4 }}>{erFlag}</span>}{d.acquirer_city || d.acquirer_country || "—"}</span>}
-                            {!isMobile && <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted }}>{d.acquisition_year}</span>}
-                            <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: BRAND.pink, fontWeight: 700, textAlign: "right" }}>{fmt(d.amount_m ?? 0)}</span>
+                            {!isMobile && <span role="cell" style={{ ...TBL.mono, color: t.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{erFlag && <span style={{ marginRight: 4 }}>{erFlag}</span>}{d.acquirer_city || d.acquirer_country || "—"}</span>}
+                            {!isMobile && <span role="cell" style={{ ...TBL.mono, color: t.textMuted }}>{d.acquisition_year}</span>}
+                            <span role="cell" style={TBL.value}>{fmt(d.amount_m ?? 0)}</span>
                           </div>
                         );
                       })}
                       {!maDealsQuery.isLoading && maDeals.length === 0 && (
-                        <div style={{ padding: "24px 20px", fontSize: 13, color: t.textMuted, textAlign: "center" }}>No acquisitions found for the selected period.</div>
+                        <div style={{ padding: "24px 20px", fontSize: 16, color: t.textMuted, textAlign: "center" }}>No acquisitions found for the selected period.</div>
                       )}
                     </div>
                   </div>
@@ -2865,13 +2883,25 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       */}
 
 
+      {/* ── ABOUT THIS REPORT + REPORT PARTNERS (shared report template, above the first charts) ── */}
+      <ReportAbout content={ABOUT} theme={t} isDark={isDark} isMobile={isMobile}
+        onAnchor={(href) => { const el = document.querySelector(href); if (el) lenisRef.current?.scrollTo(el as HTMLElement, { offset: -72, duration: 1.4 }); }} />
+
       {partOrder.map((id) => <React.Fragment key={id}>{PARTS[id]}</React.Fragment>)}
+
+      {/* ── METHODOLOGY (shared report template) ── */}
+      <ReportMethodologyNote content={METHODOLOGY} theme={t} isMobile={isMobile} />
 
       {/* ── CLOSING QUOTE ───────────────────────────────────────────────── */}
       <div id="closing" style={{ background: isDark ? BRAND.darkTitle : BRAND.cream, padding: isMobile ? "48px 0" : "88px 0" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px" }}>
-          <p style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(28px,4vw,52px)", lineHeight: 1.1, maxWidth: 860, margin: "0 0 24px", color: isDark ? BRAND.white : BRAND.darkTitle }}>
-            {CLOSING.quote}
+          <p style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(28px,4vw,52px)", lineHeight: 1.1, maxWidth: "none", margin: "0 0 24px", color: isDark ? BRAND.white : BRAND.darkTitle }}>
+            {(() => {
+              /* Last sentence on its own line ("It is the infrastructure of modern sport.") */
+              const parts = String(CLOSING.quote).split(/(?<=[.!?])\s+/);
+              if (parts.length < 2) return CLOSING.quote;
+              return <>{parts.slice(0, -1).join(" ")}<br />{parts[parts.length - 1]}</>;
+            })()}
           </p>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8 }}>
             <a href="https://www.atlas.sportstechx.com" target="_blank" rel="noopener noreferrer" style={{ lineHeight: 0 }}>
@@ -2883,6 +2913,9 @@ export default function ReportGSTVCR26({ content, preview = false }: {
           </div>
         </div>
       </div>
+
+      {/* ── CREDITS + IMPRINT (shared report template), continuing the closing block ── */}
+      <ReportCredits content={CREDITS} theme={{ ...t, text: isDark ? BRAND.white : BRAND.darkTitle, textMuted: isDark ? "rgba(255,255,255,0.65)" : t.textMuted }} isMobile={isMobile} background={isDark ? BRAND.darkTitle : BRAND.cream} compactTop />
 
       {/* ── FOOTER (the exact Atlas landing footer) ─────────────────────── */}
       <div className="lp"><LandingFooter /></div>

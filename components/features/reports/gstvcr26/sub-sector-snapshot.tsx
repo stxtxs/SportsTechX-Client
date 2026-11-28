@@ -44,7 +44,7 @@ const styleOf = (sector: string) => SECTOR_STYLE[sector] ?? { label: sector, mai
 const EXTRA_SLICE_COLORS = [BRAND.teal, BRAND.lightBlue, BRAND.slate, BRAND.peach];
 const MODEL_COLORS: Record<string, string> = { B2C: BRAND.b2c, B2B: BRAND.b2b, B2B2C: "#D98CA8", "Not specified": BRAND.lightBlue };
 
-const periodTitle = (p: Period) => (p === "2026" ? "2026 (Jan–Oct)" : "2021 – 2025");
+const periodTitle = (p: Period) => (p === "2026" ? "2026" : "2022 – 2026");
 
 export function SubSectorSnapshotSection({ period, region, header, t, isMobile, isPdf }: {
   period: Period;
@@ -138,7 +138,7 @@ function SnapshotCard({ s, period, region, t, isMobile }: { s: Snapshot; period:
   const periodTotal = bars.reduce((a, b) => a + b.total_m, 0);
   const y2026 = s.timeline.find((r) => Number(r.year) === 2026)?.total_m ?? 0;
   const caption = subSectorCaption({ subSector: s.subSector, period, region, timeline: s.timeline, janOct2025: s.janOct2025, subSubSectors: s.subSubSectors, businessModels: s.businessModels });
-  const totalLabel = period === "2026" ? "Total (2026 Jan–Oct / 2025 Jan–Oct)" : "Total (2021–2025 / 2026 Jan–Oct)";
+  const totalLabel = period === "2026" ? "Total (2026 / same months of 2025)" : "Total (2022–2026 / 2026)";
   const totalValue = period === "2026" ? `${money(y2026)} / ${money(s.janOct2025.total_m)}` : `${money(periodTotal)} / ${money(y2026)}`;
   const subColors = [st.main, st.second, ...EXTRA_SLICE_COLORS];
 
@@ -147,7 +147,7 @@ function SnapshotCard({ s, period, region, t, isMobile }: { s: Snapshot; period:
       <div style={{ fontFamily: DISPLAY, fontSize: isMobile ? 26 : 38, lineHeight: 1, color: BRAND.pink }}>Sub-Sector Snapshot:</div>
       <div style={{ fontFamily: DISPLAY, fontSize: isMobile ? 26 : 38, lineHeight: 1.05, color: t.titleColor, marginTop: 4 }}>{s.subSector} {periodTitle(period)}</div>
       <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 2, color: st.main, textTransform: "uppercase", marginTop: 8 }}>{st.label}</div>
-      <p style={{ fontSize: 16, color: t.textMuted, lineHeight: 1.8, maxWidth: 760, margin: "14px 0 0" }}>{caption}</p>
+      <p style={{ fontSize: 16, color: t.textMuted, lineHeight: 1.8, maxWidth: "none", margin: "14px 0 0" }}>{caption}</p>
 
       <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1.4fr 1fr", gap: isMobile ? 28 : 40, marginTop: 28 }}>
         <div>
@@ -201,7 +201,7 @@ function SnapshotBars({ bars, t }: { bars: { year: number; total_m: number; deal
     <div>
       <div style={{ display: "flex", alignItems: "flex-end", gap: 10, height: 220, borderBottom: `1px solid ${t.border}`, paddingTop: 24 }}>
         {bars.map((b, i) => (
-          <div key={b.year} title={`${b.year === 2026 ? "2026 (Jan–Oct)" : b.year}: ${money(b.total_m)} across ${b.deals} rounds`}
+          <div key={b.year} title={`${b.year}: ${money(b.total_m)} across ${b.deals} rounds`}
             style={{ flex: 1, height: "100%", display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "center" }}>
             <span style={{ fontFamily: MONO, fontSize: 12, color: t.textSec, fontWeight: 600, marginBottom: 4 }}>{millions(b.total_m)}</span>
             <div style={{ width: "100%", maxWidth: 64, height: `${(b.total_m / max) * 100}%`, minHeight: b.total_m > 0 ? 2 : 0, borderRadius: "3px 3px 0 0",
@@ -211,7 +211,7 @@ function SnapshotBars({ bars, t }: { bars: { year: number; total_m: number; deal
       </div>
       <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
         {bars.map((b) => (
-          <div key={b.year} style={{ flex: 1, textAlign: "center", fontFamily: MONO, fontSize: 12, color: t.textMuted }}>{b.year === 2026 ? "2026 (Jan–Oct)" : b.year}</div>
+          <div key={b.year} style={{ flex: 1, textAlign: "center", fontFamily: MONO, fontSize: 12, color: t.textMuted }}>{b.year}</div>
         ))}
       </div>
       <div style={{ display: "flex", gap: 10, marginTop: 8, background: t.tableRowAlt, borderRadius: 4, padding: "6px 0" }}>

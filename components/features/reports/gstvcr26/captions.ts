@@ -2,10 +2,10 @@
  * Auto-written captions for the GSTVCR26 "Data In Full" charts.
  *
  * Every sentence is built from the live numbers the chart shows, so captions
- * stay true for both periods ("last5" = 2021–2025, "2026" = Jan–Oct 2026),
+ * stay true for both periods ("last5" = 2022–2026, "2026" = 2026 so far; data runs to 31 Oct 2026),
  * every region filter, the PDF view, and any later change to the data.
- * 2026 is a partial year, so wherever it appears it is labelled Jan–Oct and
- * compared with the same months of 2025.
+ * 2026 is a partial year, so peaks and year-on-year changes use full years
+ * (2022–2025) and 2026 is compared with the same months of 2025.
  */
 
 // `.ts` extension: captions.check.ts runs this file under plain Node.
@@ -55,7 +55,7 @@ export interface DataInFullCaptions {
 
 const PARTIAL_YEAR = 2026;
 const LAST_FULL_YEAR = 2025;
-const FIRST_YEAR = 2021;
+const FIRST_YEAR = 2022;
 
 export const REGION_NAMES: Record<RegionCode, string> = {
   NA: "North America", EU: "Europe", APAC: "Asia Pacific", ROW: "Rest of World",
@@ -85,7 +85,7 @@ function change(now: number, before: number): string {
 }
 
 function periodLabel(p: Period): string {
-  return p === "2026" ? "January–October 2026" : `${FIRST_YEAR}–${LAST_FULL_YEAR}`;
+  return p === "2026" ? "2026" : `${FIRST_YEAR}–${PARTIAL_YEAR}`;
 }
 function fundingScope(region: RegionCode | null): string {
   return region ? ` in ${REGION_NAMES[region]}` : "";
@@ -98,7 +98,7 @@ function maScope(acquiree: RegionCode | null, acquirer: RegionCode | null): stri
   return parts.length ? ` (${parts.join(", ")})` : "";
 }
 
-/** Sentence explaining 2026 is Jan–Oct, compared like-for-like with Jan–Oct 2025. */
+/** 2026 so far (data to 31 Oct), compared like-for-like with Jan–Oct 2025. */
 function partialYearNote(y2026: Total | undefined, janOct2025: Total, unit: "funding" | "ma", leadIn: string): string {
   if (!y2026 || (y2026.deals === 0 && y2026.total_m === 0)) return `${leadIn} no ${unit === "ma" ? "acquisitions" : "rounds"} recorded yet.`;
   const what = unit === "ma"
@@ -119,7 +119,7 @@ export function fundingByYearCaption(i: CaptionInput): string {
   const y2025 = yearOf(tl, LAST_FULL_YEAR);
 
   if (i.fundingPeriod === "2026") {
-    const note = partialYearNote(y2026, i.context.fundingJanOct2025, "funding", `2026 figures cover January–October only${scope}:`);
+    const note = partialYearNote(y2026, i.context.fundingJanOct2025, "funding", `So far in 2026${scope}:`);
     return y2025 ? `${note} Full-year 2025 closed at ${money(y2025.total_m)}.` : note;
   }
 
@@ -131,7 +131,7 @@ export function fundingByYearCaption(i: CaptionInput): string {
   if (y2025 && y2024 && peak.year !== LAST_FULL_YEAR) {
     parts.push(`2025 closed at ${money(y2025.total_m)}, ${change(y2025.total_m, y2024.total_m)} on 2024.`);
   }
-  parts.push(partialYearNote(y2026, i.context.fundingJanOct2025, "funding", "So far in 2026 (Jan–Oct):"));
+  parts.push(partialYearNote(y2026, i.context.fundingJanOct2025, "funding", "So far in 2026:"));
   return parts.join(" ");
 }
 
@@ -158,8 +158,7 @@ export function regionalShareCaption(i: CaptionInput): string {
       ? `In 2025 the gap almost closed: ${REGION_NAMES[a.region]} ${money(a.total_m)} vs ${REGION_NAMES[b.region]} ${money(b.total_m)}.`
       : `In 2025, ${REGION_NAMES[a.region]} raised ${money(a.total_m)} vs ${money(b.total_m)} for ${REGION_NAMES[b.region]}.`);
   }
-  if (i.fundingPeriod === "2026") parts.push("2026 covers January–October only.");
-  return parts.join(" ");
+    return parts.join(" ");
 }
 
 export function topCountriesCaption(i: CaptionInput): string {
@@ -170,8 +169,7 @@ export function topCountriesCaption(i: CaptionInput): string {
   if (!first) return `No country data recorded${scope} in ${period}.`;
   const lead = `${first.country} accounts for ${pct(first.total_m, total)}% of capital raised${scope} in ${period} (${money(first.total_m)} across ${plural(first.deals, "round")})`;
   const next = second ? `; ${second.country} follows with ${pct(second.total_m, total)}% (${money(second.total_m)}).` : ".";
-  const partial = i.fundingPeriod === "2026" ? " 2026 covers January–October only." : "";
-  return lead + next + partial;
+  return lead + next;
 }
 
 export function sectorSplitCaption(i: CaptionInput): string {
@@ -199,7 +197,7 @@ export function sectorSplitCaption(i: CaptionInput): string {
   const from = shareIn(fromYear);
   const to = shareIn(toYear);
   if (from !== null && to !== null) {
-    const toLabel = toYear === PARTIAL_YEAR ? "2026 (Jan–Oct)" : String(toYear);
+    const toLabel = toYear === PARTIAL_YEAR ? "2026 so far" : String(toYear);
     parts.push(`Its share was ${from}% in ${fromYear} and ${to}% in ${toLabel}.`);
   }
   return parts.join(" ");
@@ -226,7 +224,7 @@ export function maByYearCaption(i: CaptionInput): string {
   const y2026 = yearOf(tl, PARTIAL_YEAR);
 
   if (i.maPeriod === "2026") {
-    return partialYearNote(y2026, i.context.maJanOct2025, "ma", `2026 figures cover January–October only${scope}:`);
+    return partialYearNote(y2026, i.context.maJanOct2025, "ma", `So far in 2026${scope}:`);
   }
   const full = tl.filter((r) => r.year >= FIRST_YEAR && r.year <= LAST_FULL_YEAR);
   if (full.length === 0) return `No acquisitions recorded${scope} in ${periodLabel("last5")}.`;
@@ -234,13 +232,13 @@ export function maByYearCaption(i: CaptionInput): string {
   const peakCount = [...full].sort((a, b) => b.deals - a.deals)[0];
   const parts = [`Disclosed M&A value${scope} peaked in ${peakValue.year} at ${money(peakValue.total_m)} across ${plural(peakValue.deals, "deal")}.`];
   if (peakCount.year !== peakValue.year) parts.push(`Deal count peaked in ${peakCount.year} (${peakCount.deals}).`);
-  parts.push(partialYearNote(y2026, i.context.maJanOct2025, "ma", "So far in 2026 (Jan–Oct):"));
+  parts.push(partialYearNote(y2026, i.context.maJanOct2025, "ma", "So far in 2026:"));
   return parts.join(" ");
 }
 
 export function notableAcquisitionsCaption(i: CaptionInput): string {
   const scope = maScope(i.acquireeRegion, i.acquirerRegion);
-  const when = i.maPeriod === "2026" ? "of 2026 so far (January–October)" : "of the 2021–2025 cycle";
+  const when = i.maPeriod === "2026" ? "of 2026 so far" : "of 2022–2026";
   return `The largest disclosed acquisitions ${when}${scope} where the acquirer or the acquiree is a SportsTech company, ranked by deal value.`;
 }
 
@@ -268,9 +266,9 @@ export interface SnapshotCaptionInput {
   businessModels: (Named & { name: string })[];
 }
 
-/** Years shown for a period: 2021–2025 for "last5", just 2026 for "2026". */
+/** Years shown for a period: 2022–2026 for "last5", just 2026 for "2026". */
 export function periodYears(p: Period): number[] {
-  return p === "2026" ? [PARTIAL_YEAR] : [2021, 2022, 2023, 2024, 2025];
+  return p === "2026" ? [PARTIAL_YEAR] : [2022, 2023, 2024, 2025, 2026];
 }
 
 export function subSectorCaption(i: SnapshotCaptionInput): string {
@@ -290,11 +288,11 @@ export function subSectorCaption(i: SnapshotCaptionInput): string {
   const mixSentence = mix.length ? ` ${mix.join(", and ")}.` : "";
 
   if (i.period === "2026") {
-    if (!y2026 || y2026.deals === 0) return `No ${i.subSector} rounds recorded${scope} in January–October 2026 yet.`;
-    return `2026 figures cover January–October only${scope}: ${i.subSector} raised ${money(y2026.total_m)} across ${plural(y2026.deals, "round")}, ${change(y2026.total_m, i.janOct2025.total_m)} on the same months of 2025 (${money(i.janOct2025.total_m)}).${mixSentence}`;
+    if (!y2026 || y2026.deals === 0) return `No ${i.subSector} rounds recorded${scope} in 2026 yet.`;
+    return `So far in 2026${scope}, ${i.subSector} raised ${money(y2026.total_m)} across ${plural(y2026.deals, "round")}, ${change(y2026.total_m, i.janOct2025.total_m)} on the same months of 2025 (${money(i.janOct2025.total_m)}).${mixSentence}`;
   }
   if (total.deals === 0) return `No ${i.subSector} rounds recorded${scope} in ${periodLabel("last5")}.`;
-  const peak = byValue(inView)[0];
+  const peak = byValue(inView.filter((r) => Number(r.year) <= LAST_FULL_YEAR))[0] ?? byValue(inView)[0];
   return `${i.subSector} raised ${money(total.total_m)} across ${plural(total.deals, "round")}${scope} in ${periodLabel("last5")}, peaking in ${peak.year} at ${money(peak.total_m)}.${mixSentence} `
-    + partialYearNote(y2026, i.janOct2025, "funding", "So far in 2026 (Jan–Oct):");
+    + partialYearNote(y2026, i.janOct2025, "funding", "So far in 2026:");
 }

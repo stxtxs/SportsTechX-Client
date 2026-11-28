@@ -409,15 +409,6 @@ export const HERO_DEFAULT = {
   titleYear: "2026",
   intro: "Welcome to the ninth edition of the most comprehensive annual review of investment, innovation, and technology in the global sports ecosystem.",
   presentedBy: "Presented by",
-  /** Cover headline (Friday preview post style). Line 1 white, line 2 Red. */
-  headline1: "FUNDING DOWN.",
-  headline2: "DEAL ACTIVITY UP.",
-  projectedLabel: "Projected 2026",
-  changeLabel: "Year-on-year change",
-  fundingLabel: "Funding",
-  dealsLabel: "Deals",
-  cta: "Read the report",
-  projectionFootnote: "Projection: Jan–Oct 2026 ÷ 10 × 12, plus 15% for reporting lag. Compared with full-year 2025.",
   poweredBy: "Powered by",
 };
 

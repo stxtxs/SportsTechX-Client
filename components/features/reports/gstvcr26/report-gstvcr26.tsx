@@ -2780,71 +2780,36 @@ export default function ReportGSTVCR26({ content, preview = false }: {
         <span style={{ fontSize: 14, lineHeight: 1 }}>↑</span> BACK TO TOP
       </button>}
       {/* ── HERO ────────────────────────────────────────────────────────── */}
-      <section id="stx-hero" style={{ minHeight: isPdf ? "auto" : "100vh", height: isPdf || isMobile ? "auto" : "100vh", position: "relative", display: "flex", alignItems: "center", overflow: "hidden", background: `linear-gradient(110deg, ${BRAND.night} 0%, ${BRAND.darkTitle} 55%, #31384C 100%)`, margin: 0, padding: isPdf ? "60px 0" : 0, width: "100%" }}>
+      <section id="stx-hero" style={{ minHeight: isPdf ? "auto" : "100vh", height: isPdf ? "auto" : (isMobile ? "100svh" : "100vh"), position: "relative", display: "flex", alignItems: "center", overflow: "hidden", background: `linear-gradient(110deg, ${BRAND.night} 0%, ${BRAND.darkTitle} 55%, #31384C 100%)`, margin: 0, padding: isPdf ? "60px 0" : 0, width: "100%" }}>
         <ParticleCanvas dark />
         {/* Grid dot pattern */}
         <div style={{ position: "absolute", inset: 0, opacity: 0.05, backgroundImage: "radial-gradient(circle, currentColor 1px, transparent 1px)", backgroundSize: "32px 32px", color: "#fff", pointerEvents: "none" }} />
 
         <div ref={heroContentRef} style={{
           position: "relative", zIndex: 2, width: "100%", maxWidth: 1360, margin: "0 auto",
-          padding: isMobile ? "88px 20px 40px" : "120px 48px 80px",
-          display: "flex", alignItems: isMobile ? "stretch" : "center", gap: isMobile ? 0 : 64,
+          padding: isMobile ? "0px 20px" : "120px 48px 80px",
+          display: "flex", alignItems: "center", gap: isMobile ? 0 : 64,
           flexDirection: isMobile ? "column" : "row", willChange: "transform",
         }}>
-          {/* Left , report name, headline finding, projected 2026 stats (on mobile the only thing in the hero) */}
-          <div style={{ flex: isMobile ? "none" : "1 1 auto", maxWidth: isMobile ? "100%" : 640, color: "#fff" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <span style={{ width: 5, alignSelf: "stretch", background: BRAND.pink, borderRadius: 1 }} />
-              <span style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 22 : 34, lineHeight: 1.05, letterSpacing: 0.5 }}>
-                {[HERO.titleLine1, HERO.titleLine2, HERO.titleLine3, HERO.titleLine4, HERO.titleYear].join(" ")}
-              </span>
-            </div>
-            <h1 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 64 : "clamp(64px,7vw,96px)", lineHeight: 0.92, margin: isMobile ? "20px 0 24px" : "28px 0 32px", fontWeight: 400 }}>
-              <span style={{ display: "block", color: "#fff" }}>{HERO.headline1 ?? HERO_DEFAULT.headline1}</span>
-              <span style={{ display: "block", color: BRAND.pink }}>{HERO.headline2 ?? HERO_DEFAULT.headline2}</span>
+          {/* Left , Title (on mobile this is the only thing in the hero) */}
+          <div style={{ flex: isMobile ? "none" : "1 1 auto", maxWidth: isMobile ? "100%" : "50%", color: "#fff" }}>
+            <h1 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 64 : "clamp(64px,7vw,96px)", lineHeight: 0.92, margin: 0, fontWeight: 400 }}>
+              <span style={{ display: "block" }}>{HERO.titleLine1}</span>
+              <span style={{ display: "block", color: BRAND.pink }}>{HERO.titleLine2}</span>
+              <span style={{ display: "block" }}>{HERO.titleLine3}</span>
+              <span style={{ display: "block" }}>{HERO.titleLine4}{" "}<span style={{ color: BRAND.pink }}>{HERO.titleYear}</span></span>
             </h1>
-            {(() => {
-              const ctx = summaryFull?.captionContext;
-              const row = (y: number) => ctx?.fundingTimeline.find(r => Number(r.year) === y);
-              const cur = row(PARTIAL_YEAR), prev = row(PARTIAL_YEAR - 1);
-              const projF = cur ? projectFullYear(cur.total_m) : undefined;
-              const projD = cur ? Math.round(projectFullYear(cur.deals)) : undefined;
-              const change = (a?: number, b?: number) => (a != null && b) ? `${a >= b ? "+" : "−"}${Math.round(Math.abs(a / b - 1) * 100)}%` : "…";
-              const label: React.CSSProperties = { fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(255,255,255,0.6)" };
-              const big: React.CSSProperties = { fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 48 : 64, lineHeight: 1, marginTop: 4 };
-              const rows: [string, string, string][] = [
-                [HERO.fundingLabel ?? HERO_DEFAULT.fundingLabel, projF != null ? (projF >= 1000 ? `$${(projF / 1000).toFixed(2)}B` : fmt(projF)) : "…", change(projF, prev?.total_m)],
-                [HERO.dealsLabel ?? HERO_DEFAULT.dealsLabel, projD != null ? String(projD) : "…", change(projD, prev?.deals)],
-              ];
-              return (
-                <div style={{ maxWidth: 560 }}>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, paddingBottom: 10, borderBottom: "1px solid rgba(255,255,255,0.18)" }}>
-                    <span style={{ ...label, color: "rgba(255,255,255,0.8)" }}>{HERO.projectedLabel ?? HERO_DEFAULT.projectedLabel}</span>
-                    <span style={{ ...label, color: "rgba(255,255,255,0.8)" }}>{HERO.changeLabel ?? HERO_DEFAULT.changeLabel}</span>
-                  </div>
-                  {rows.map(([name, value, delta]) => (
-                    <div key={name} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, marginTop: 18 }}>
-                      <div><div style={label}>{name}</div><div style={big}>{value}</div></div>
-                      <div style={{ alignSelf: "end" }}><div style={big}>{delta}</div></div>
-                    </div>
-                  ))}
-                  <p style={{ ...label, textTransform: "none", letterSpacing: 0, marginTop: 14, lineHeight: 1.5 }}>{HERO.projectionFootnote ?? HERO_DEFAULT.projectionFootnote}</p>
-                </div>
-              );
-            })()}
-            <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 16 : 28, marginTop: isMobile ? 24 : 32, flexWrap: "wrap" }}>
-              {!isPdf && <a href="#dealflow" onClick={(e) => { e.preventDefault(); document.querySelector("#dealflow")?.scrollIntoView({ behavior: "smooth" }); }}
-                style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 14, letterSpacing: "0.08em", textTransform: "uppercase", color: "#fff", background: BRAND.pink, padding: "14px 20px", borderRadius: 4, textDecoration: "none" }}>
-                {HERO.cta ?? HERO_DEFAULT.cta} ↓
-              </a>}
-              <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 10 : 14, flexWrap: "wrap", opacity: 0.9 }}>
-                <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: "rgba(255,255,255,0.6)", letterSpacing: "0.08em", textTransform: "uppercase" }}>{HERO.presentedBy}</span>
-                <img src="/landing/atlas-wordmark-white.svg" alt="Atlas" style={{ height: isMobile ? 22 : 28 }} />
-                <span className="stx-byline" style={{ fontSize: isMobile ? 13 : 15, color: "rgba(255,255,255,0.75)" }}>by</span>
-                <a href="https://sportstechx.com" target="_blank" rel="noopener noreferrer" aria-label="SportsTechX" style={{ display: "inline-flex" }}>
-                  <img src="/stx_white_horizontal.png" alt="SportsTechX" style={{ height: isMobile ? 24 : 30, width: "auto" }} />
-                </a>
-              </div>
+            {/* Accent bar */}
+            <div style={{ width: 48, height: 4, background: BRAND.pink, borderRadius: 1, marginTop: 24 }} />
+            <p style={{ fontSize: 16, lineHeight: 1.6, color: "rgba(255,255,255,0.85)", marginTop: 16, maxWidth: 560 }}>{HERO.intro}</p>
+            {/* Logos */}
+            <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 10 : 14, flexWrap: "wrap", marginTop: 28, opacity: 0.9 }}>
+              <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: "rgba(255,255,255,0.6)", letterSpacing: "0.08em", textTransform: "uppercase" }}>{HERO.presentedBy}</span>
+              <img src="/landing/atlas-wordmark-white.svg" alt="Atlas" style={{ height: isMobile ? 24 : 30 }} />
+              <span className="stx-byline" style={{ fontSize: isMobile ? 13 : 15, color: "rgba(255,255,255,0.75)" }}>by</span>
+              <a href="https://sportstechx.com" target="_blank" rel="noopener noreferrer" aria-label="SportsTechX" style={{ display: "inline-flex" }}>
+                <img src="/stx_white_horizontal.png" alt="SportsTechX" style={{ height: isMobile ? 26 : 32, width: "auto" }} />
+              </a>
             </div>
           </div>
 

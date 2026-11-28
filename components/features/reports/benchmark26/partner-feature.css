@@ -52,6 +52,8 @@
 .stx-report .bmp-mosaic--3 { grid-template-columns: 1fr 1fr; grid-template-rows: 1.4fr 1fr; }
 .stx-report .bmp-mosaic--3 .bmp-figure--lead { grid-column: 1 / -1; }
 .stx-report .bmp-figure { margin: 0; min-height: 0; overflow: hidden; border-radius: 8px; border: 1px solid var(--bmp-rule); background: var(--bmp-panel); }
+.stx-report .bmp-caption { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--bmp-text); }
+.stx-report .bmp-caption a { color: var(--bmp-accent, inherit); text-decoration: underline; text-underline-offset: 3px; }
 .stx-report .bmp-figure img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 
 /* Person · next 12–18 months */

@@ -32,7 +32,7 @@ export class ReportErrorBoundary extends React.Component<
 		if (this.state.error) {
 			if (this.props.fallback) return this.props.fallback;
 			return (
-				<div style={{ minHeight: '100vh', background: '#0c0f1a', color: '#fff', padding: '80px 24px', fontFamily: "system-ui, sans-serif" }}>
+				<div style={{ minHeight: '100vh', background: '#12141B', color: '#fff', padding: '80px 24px', fontFamily: "system-ui, sans-serif" }}>
 					<div style={{ maxWidth: 720, margin: '0 auto' }}>
 						<h1 style={{ fontSize: 24, marginBottom: 12 }}>The report hit an error.</h1>
 						<p style={{ color: 'rgba(255,255,255,0.7)', marginBottom: 20 }}>Please reload, or send us this message:</p>

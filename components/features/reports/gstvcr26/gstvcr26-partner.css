@@ -1,0 +1,23 @@
+/* GSTVCR26 · hosts the VC Benchmark's GP Bullhound partner feature
+   (benchmark26/partner-feature.tsx + .css) unchanged. That stylesheet reads
+   the benchmark's type and radius tokens from .stx-report, so they are set
+   here on the wrapper only. Brand type (STX guidelines 01.9): Bebas Neue
+   headlines, New Frank body, CommitMono labels; GP Bullhound red stays the
+   accent. Sizes below are lifted to the 12px label / 16px body floor. */
+.stx-report.gstvcr26-partner {
+  --head: "Bebas Neue", system-ui, sans-serif;
+  --body: "new-frank", "Open Sans", system-ui, sans-serif;
+  --mono: "CommitMono", "DM Mono", ui-monospace, monospace;
+  --r-card: 8px;
+  font-family: var(--body);
+}
+.stx-report.gstvcr26-partner .bmp-headline { font-weight: 400; font-size: 40px; line-height: 1; }
+.stx-report.gstvcr26-partner .bmp-subline,
+.stx-report.gstvcr26-partner .bmp-label,
+.stx-report.gstvcr26-partner .bmp-visit,
+.stx-report.gstvcr26-partner .bmp-person span { font-size: 12px; letter-spacing: 0.08em; }
+.stx-report.gstvcr26-partner .bmp-body,
+.stx-report.gstvcr26-partner .bmp-achievements p { font-size: 16px; line-height: 1.5; }
+.stx-report.gstvcr26-partner .bmp-intro { font-size: 18px; }
+.stx-report.gstvcr26-partner .bmp-index { font-weight: 400; font-size: 28px; }
+.stx-report.gstvcr26-partner .bmp-person strong { font-weight: 400; font-size: 24px; }

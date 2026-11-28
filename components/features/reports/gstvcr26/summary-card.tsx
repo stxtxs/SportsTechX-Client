@@ -40,7 +40,7 @@ export function SummaryCardView({ card, icon, t, isDark, compact, isPdf, onOpen 
         <div style={{ position: "absolute", top: 10, right: 10, opacity: 0.55 }}>{icon}</div>
         <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 24, color: BRAND.pink, lineHeight: 1, flexShrink: 0, minWidth: 55 }}>{card.num}</div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 11, fontWeight: 500, color: ink, lineHeight: 1.4 }}>{card.label}</div>
+          <div style={{ fontSize: 12, fontWeight: 500, color: ink, lineHeight: 1.4 }}>{card.label}</div>
         </div>
       </div>
     );

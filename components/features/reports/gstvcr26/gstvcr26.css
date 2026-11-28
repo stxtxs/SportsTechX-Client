@@ -1,2 +1,6 @@
 /* Fonts for the ported STX GSTER26 report (used via inline fontFamily). */
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap');
+
+/* CommitMono (brand label face, STX guidelines 01.9). Self-hosted with the
+   Atlas design system; New Frank comes from the Adobe kit in the root layout. */
+@font-face { font-family: 'CommitMono'; src: url('/fonts/atlas/CommitMono-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }

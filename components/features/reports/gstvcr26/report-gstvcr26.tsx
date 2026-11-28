@@ -14,7 +14,11 @@ import "./gstvcr26.css";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import "@/components/landing/landing.css";
 import { BRAND } from './brand';
-import { INNOVATOR_RESPONSES_DEFAULT, watchInnovators_DEFAULT, watchPeak_DEFAULT, PEAK_SWC_FINALISTS_DEFAULT, GROUNDBREAKERS_ORGS_DEFAULT, PEAK_PARTNERS_TIER1_DEFAULT, PEAK_PARTNERS_TIER2_DEFAULT, PEAK_PARTNERS_TIER3_DEFAULT, watchStxRecommends_DEFAULT, FEATURED_ARTICLES_DEFAULT, NAV_DEFAULT, HERO_DEFAULT, TRENDS_HEADER_DEFAULT, PEAK_COPY_DEFAULT, INNOVATORS_HEADER_DEFAULT, STARTUPS_HEADER_DEFAULT, NGSC_DEFAULT, DATA_HEADER_DEFAULT, CLOSING_DEFAULT, ECOMAP_DEFAULT, UNICORNS_HEADER_DEFAULT, GSTVCR26_PART_ORDER, GSTVCR26_HIDDEN_PARTS } from './content-defaults';
+import { PartnerFeature } from "../benchmark26/partner-feature";
+import { GP_BULLHOUND_DEFAULT } from "../benchmark26/gp-bullhound-content";
+import { ReportAbout, ReportMethodologyNote, ReportCredits } from "../report-kit/report-endmatter";
+import "./gstvcr26-partner.css";
+import { INNOVATOR_RESPONSES_DEFAULT, watchInnovators_DEFAULT, watchPeak_DEFAULT, PEAK_SWC_FINALISTS_DEFAULT, GROUNDBREAKERS_ORGS_DEFAULT, PEAK_PARTNERS_TIER1_DEFAULT, PEAK_PARTNERS_TIER2_DEFAULT, PEAK_PARTNERS_TIER3_DEFAULT, watchStxRecommends_DEFAULT, FEATURED_ARTICLES_DEFAULT, NAV_DEFAULT, HERO_DEFAULT, TRENDS_HEADER_DEFAULT, PEAK_COPY_DEFAULT, INNOVATORS_HEADER_DEFAULT, STARTUPS_HEADER_DEFAULT, NGSC_DEFAULT, DATA_HEADER_DEFAULT, CLOSING_DEFAULT, ABOUT_DEFAULT, METHODOLOGY_DEFAULT, CREDITS_DEFAULT, ECOMAP_DEFAULT, UNICORNS_HEADER_DEFAULT, GSTVCR26_PART_ORDER, GSTVCR26_HIDDEN_PARTS } from './content-defaults';
 import { TREND_DEEP_DIVES_DEFAULT, type TrendDeepDive } from './trend-content';
 import { TrendDeepDiveBody } from './trend-deep-dive';
 import { UnicornsSection } from './unicorns-section';
@@ -37,17 +41,30 @@ const PEAK_TRACKS_DEFAULT = [
 ];
 import * as topojsonClient from "topojson-client";
 import { geoMercator, geoPath } from "d3-geo";
-import { Users, Building2, Activity, Bot, Trophy, TrendingUp, Lightbulb, BarChart3, GitMerge, Landmark, Globe, Watch, Plane, Menu, X } from "lucide-react";
+import { Users, Building2, Activity, Bot, Trophy, TrendingUp, Lightbulb, BarChart3, Landmark, Globe, Menu, X } from "lucide-react";
+// Report icons follow the brand set: heroicons outline, 24px grid, 1.5 stroke (STX guidelines 01.14).
+import { ArrowsPointingInIcon, ClockIcon, PaperAirplaneIcon, CurrencyDollarIcon, SparklesIcon, UserGroupIcon, GlobeAltIcon, ArrowTrendingUpIcon, MinusCircleIcon, ArrowsRightLeftIcon } from "@heroicons/react/24/outline";
 import { INNOVATORS_DATA } from "../gster26/data/gster26-innovators-data";
 import { getCountryFlag } from "./flags";
+import { countryToIso } from "@/lib/countries";
+
 import { track } from "@/lib/analytics";
 import { ReportNav } from "../report-nav";
 import { dataInFullCaptions } from "./captions";
 import { companyLogoSrc, websiteHref } from "./logos";
 import { SubSectorSnapshotSection } from "./sub-sector-snapshot";
+import { TierGate } from "./tier-gate";
+import { DealSizeBandsSection } from "./deal-size-bands";
 import { toReportSectorKeys } from "./sector-keys";
 import { renameSectorLabels } from "./sector-labels";
 import { money, millions, pctOf, pctText, round1 } from "./format";
+
+/** Image flag (flagcdn), so it renders on Windows too, where emoji flags show as letters. */
+const flagImg = (country?: string | null, size = 16) => {
+  const iso = countryToIso(country);
+  if (!iso) return null;
+  return <img src={`https://flagcdn.com/${iso.toLowerCase()}.svg`} alt="" aria-hidden width={size} height={Math.round(size * 0.75)} loading="lazy" style={{ width: size, height: Math.round(size * 0.75), objectFit: "cover", borderRadius: 2, display: "inline-block", verticalAlign: "-1px", marginRight: 6 }} />;
+};
 
 // The downloadable "lite" PDF lives in Supabase storage (public_bucket), not in
 // the repo. `?download` makes Supabase serve it as an attachment — the HTML
@@ -77,9 +94,9 @@ const EcosystemMapSection = lazy(() => import("./ecosystem-map-section"));
 
 /* ─── STX Brand Palette (from Report Design Guidelines v2) ──────────────────
    #ED1A5E  Primary accent · amounts · highlights
-   #2D3B49  Table headers · titles · primary dark
+   #181C28  Table headers · titles · primary dark
    #FDE1D9  Light background accent · callout fills
-   #4D5E72  Secondary text · subheaders
+   #3B435E  Secondary text · subheaders
    #BED0E3  Light blue · backgrounds · data fill
    #76ADA7  Teal mid-tone · supporting chart colour
    #6A9DA9  Bright teal · chart accent
@@ -111,37 +128,45 @@ type Theme = {
 };
 
 const DARK: Theme = {
-  bg:           "#0c0f1a",
-  bgSec:        "#111827",
-  bgCard:       "#1a2232",
-  bgCardHover:  "#212d44",
+  bg:           BRAND.night,
+  bgSec:        "#202531",
+  bgCard:       "#202531",
+  bgCardHover:  "#31384C",
   text:         BRAND.white,
   textSec:      BRAND.lightBlue,
   textMuted:    "#8899aa",
   border:       "rgba(190,208,227,0.1)",
   titleColor:   BRAND.white,
-  navBg:        "rgba(12,15,26,0.9)",
+  navBg:        "rgba(18,20,27,0.9)",
   divider:      "rgba(237,26,94,0.25)",
   tableRowAlt:  "rgba(255,255,255,0.02)",
 };
 
 const LIGHT: Theme = {
   bg:           BRAND.white,
-  bgSec:        "#F4F6F9",
+  bgSec:        BRAND.cream,
   bgCard:       BRAND.white,
   bgCardHover:  BRAND.peach,
-  text:         BRAND.black,
+  text:         BRAND.night,
   textSec:      BRAND.darkTitle,
   textMuted:    BRAND.slate,
   border:       "rgba(45,59,73,0.12)",
   titleColor:   BRAND.darkTitle,
   navBg:        "rgba(255,255,255,0.95)",
   divider:      "rgba(237,26,94,0.2)",
-  tableRowAlt:  "#F9FAFB",
+  tableRowAlt:  "#FBF8F2",
 };
 
 /** Extra fields the live GSTVCR26 endpoint returns on top of ReportData. */
-type LiveDataInFull = Partial<ReportData> & { periodGlobalFunding_m: number; undisclosedMaDeals: unknown[]; captionContext?: import("./captions").CaptionContext };
+type ByMeasure<T> = { funding: T[]; ma: T[]; total: T[] };
+/** Regional / country / sector rows for the Total / Funding / M&A toggle (absent from older API builds). */
+type InvestmentBreakdowns = {
+  regions: ByMeasure<{ region: string; total_m: number; deals: number }>;
+  countries: ByMeasure<{ country: string; total_m: number; deals: number }>;
+  sectors: ByMeasure<{ sector: string; total_m: number; deals: number }>;
+  periodGlobal_m: { funding: number; ma: number; total: number };
+};
+type LiveDataInFull = Partial<ReportData> & { periodGlobalFunding_m: number; undisclosedMaDeals: unknown[]; captionContext?: import("./captions").CaptionContext; breakdowns?: InvestmentBreakdowns };
 
 type ReportData = {
   summary: { total_companies: number; total_countries: number; total_funding_m: number; total_deals: number; total_ma: number };
@@ -234,7 +259,7 @@ function EuropeMap({ cities, t, isDark }: { cities: MapCity[]; t: Theme; isDark:
   if (paths.length === 0) {
     return (
       <div style={{ height: 300, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, color: t.textMuted, letterSpacing: 3 }}>LOADING MAP…</span>
+        <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, letterSpacing: 3 }}>LOADING MAP…</span>
       </div>
     );
   }
@@ -260,7 +285,7 @@ function EuropeMap({ cities, t, isDark }: { cities: MapCity[]; t: Theme; isDark:
           <circle cx={c.x} cy={c.y} r="4" fill={BRAND.pink} />
           <circle cx={c.x} cy={c.y} r="2" fill="#fff" />
           <text x={c.x} y={c.y - 10} textAnchor="middle" fill={t.titleColor}
-            fontSize="11" fontFamily="'DM Mono',monospace" fontWeight="600">{c.name}</text>
+            fontSize="11" fontFamily="'CommitMono','DM Mono',monospace" fontWeight="600">{c.name}</text>
         </g>
       ))}
     </svg>
@@ -278,10 +303,10 @@ function FlipCardComponent({ card, t, isMobile }: { card: FlipCard; t: Theme; is
         <div style={{ display: "flex", alignItems: "flex-start", gap: 14 }}>
           <div style={{ flex: 1 }}>
             <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 24, lineHeight: 1.1, color: t.titleColor, marginBottom: 4 }}>{card.title}</div>
-            <div style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, letterSpacing: 1, color: card.color, textTransform: "uppercase", marginBottom: 10 }}>{card.subtitle}</div>
+            <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1, color: card.color, textTransform: "uppercase", marginBottom: 10 }}>{card.subtitle}</div>
             <div style={{ fontSize: 13, lineHeight: 1.6, color: t.textMuted }}>{card.frontSummary}</div>
           </div>
-          <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, color: expanded ? card.color : t.textMuted, flexShrink: 0, transition: "transform 0.3s", transform: expanded ? "rotate(180deg)" : "rotate(0deg)", marginTop: 4 }}>▼</span>
+          <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: expanded ? card.color : t.textMuted, flexShrink: 0, transition: "transform 0.3s", transform: expanded ? "rotate(180deg)" : "rotate(0deg)", marginTop: 4 }}>▼</span>
         </div>
       </button>
       <div style={{ maxHeight: expanded ? 2000 : 0, opacity: expanded ? 1 : 0, overflow: "hidden", transition: "max-height 0.45s cubic-bezier(0.4,0,0.2,1), opacity 0.35s ease" }}>
@@ -297,9 +322,9 @@ function FlipCardComponent({ card, t, isMobile }: { card: FlipCard; t: Theme; is
 }
 
 const TREND_ICONS: Record<TrendDeepDive["icon"], React.ReactNode> = {
-  merge: <GitMerge size={32} />,
-  watch: <Watch size={32} />,
-  plane: <Plane size={32} />,
+  merge: <ArrowsPointingInIcon width={32} height={32} strokeWidth={1.5} />,
+  watch: <ClockIcon width={32} height={32} strokeWidth={1.5} />,
+  plane: <PaperAirplaneIcon width={32} height={32} strokeWidth={1.5} />,
 };
 
 function AccordionBody({ isOpen, windowWidth, children }: { isOpen: boolean; windowWidth: number; children: React.ReactNode }) {
@@ -436,21 +461,22 @@ function ProgressRow({ label, value, pct, emoji, delay = 0, t, isPdf = false }: 
     <div style={{ marginBottom: 18 }}>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
         <span style={{ color: t.text, fontSize: 13, fontWeight: 500 }}>{emoji ? <>{emoji} </> : ""}{label}</span>
-        <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 12, color: BRAND.pink, fontWeight: 600 }}>{value}</span>
+        <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: BRAND.pink, fontWeight: 600 }}>{value}</span>
       </div>
       <AnimatedBar pct={pct} delay={delay} trackColor={t.border} isPdf={isPdf} />
     </div>
   );
 }
 
+const heroStat = (Icon: typeof CurrencyDollarIcon) => (c: string) => <Icon width={28} height={28} strokeWidth={1.5} style={{ color: c }} aria-hidden />;
 const STAT_ICONS = {
-  funding: (c: string) => <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>,
-  unicorn: (c: string) => <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2L9 9l-7 1 5 5-1.5 7L12 18.5 18.5 22 17 15l5-5-7-1z" /></svg>,
-  investors: (c: string) => <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>,
-  globe: (c: string) => <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></svg>,
-  trending: (c: string) => <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" /></svg>,
-  placeholder: (c: string) => <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M8 12h8" /></svg>,
-  ma: (c: string) => <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20.5 16.25l-3-2.5-3.5 3-3.5-3-3 2.5" /><path d="M2 12a5 5 0 0 1 5-5 4.97 4.97 0 0 1 3 1l2 1.5L14 8a4.97 4.97 0 0 1 3-1 5 5 0 0 1 5 5c0 4.5-6.5 8.5-10 10.5C8.5 20.5 2 16.5 2 12z" /></svg>,
+  funding: heroStat(CurrencyDollarIcon),
+  unicorn: heroStat(SparklesIcon),
+  investors: heroStat(UserGroupIcon),
+  globe: heroStat(GlobeAltIcon),
+  trending: heroStat(ArrowTrendingUpIcon),
+  placeholder: heroStat(MinusCircleIcon),
+  ma: heroStat(ArrowsRightLeftIcon),
 };
 
 function StatCard({ num, label, t, subtitle, style, icon }: { num: React.ReactNode; label: string; t: Theme; subtitle?: string; style?: React.CSSProperties; icon?: keyof typeof STAT_ICONS }) {
@@ -465,7 +491,9 @@ function StatCard({ num, label, t, subtitle, style, icon }: { num: React.ReactNo
   );
 }
 
-function YearBarChart({ data, t, isPdf = false }: { data: { year: number; total_m: number; deals: number; label?: string }[]; t: Theme; isPdf?: boolean }) {
+type YearBar = { year: number; total_m: number; deals: number; label?: string; /** Full-year projection, drawn as a dashed bar above the actual one. */ projected_m?: number };
+
+function YearBarChart({ data, t, isPdf = false }: { data: YearBar[]; t: Theme; isPdf?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [animated, setAnimated] = useState(isPdf);
   useEffect(() => {
@@ -474,22 +502,30 @@ function YearBarChart({ data, t, isPdf = false }: { data: { year: number; total_
     const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setAnimated(true); }, { threshold: 0.15 });
     obs.observe(el); return () => obs.disconnect();
   }, [isPdf]);
-  const maxVal = Math.max(...data.map(d => d.total_m));
+  const maxVal = Math.max(1, ...data.map(d => Math.max(d.total_m, d.projected_m ?? 0)));
   const latestYear = Math.max(...data.map(d => Number(d.year)));
   return (
     <div ref={ref} style={{ display: "flex", alignItems: "flex-end", gap: 10, height: 260, paddingBottom: 44, borderBottom: `1px solid ${t.border}`, position: "relative" }}>
       {data.map((d, i) => {
         const pct = (d.total_m / maxVal) * 100;
         const isLatest = Number(d.year) === latestYear;
+        const extraPct = d.projected_m && d.projected_m > d.total_m ? ((d.projected_m - d.total_m) / maxVal) * 100 : 0;
         return (
-          <div key={d.year} title={`${d.label ?? yearLabel(d.year)}: ${fmt(d.total_m)} across ${d.deals} deals`}
+          <div key={d.year} title={`${d.label ?? yearLabel(d.year)}: ${fmt(d.total_m)} across ${d.deals} deals${d.projected_m ? ` · full-year projection ${fmt(d.projected_m)}` : ""}`}
             style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, height: "100%", justifyContent: "flex-end", cursor: "default" }}>
+            {extraPct > 0 && (
+              <div style={{ width: "100%", height: animated ? `${extraPct}%` : "0%", border: `1.5px dashed ${BRAND.tealBright}`, borderBottom: "none", borderRadius: "3px 3px 0 0", marginBottom: -8, position: "relative", transition: `height 1.4s cubic-bezier(0.16,1,0.3,1) ${i * 0.08 + 0.3}s` }}>
+                <span style={{ position: "absolute", top: -54, left: "50%", transform: "translateX(-50%)", fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: BRAND.tealBright, whiteSpace: "nowrap", fontWeight: 600, textAlign: "center", lineHeight: 1.35, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                  FY est. {fmt(d.projected_m!)}<br /><span style={{ color: t.textSec }}>Jan–Oct {fmt(d.total_m)}</span>
+                </span>
+              </div>
+            )}
             <div style={{ width: "100%", height: animated ? `${pct}%` : "0%", background: isLatest ? `linear-gradient(to top,${BRAND.tealBright},${BRAND.lightBlue}66)` : `linear-gradient(to top,${BRAND.navy},${BRAND.teal}55)`, transition: `height 1.4s cubic-bezier(0.16,1,0.3,1) ${i * 0.08}s`, position: "relative", minHeight: 4, borderRadius: "3px 3px 0 0" }}>
-              <span style={{ position: "absolute", top: -26, left: "50%", transform: "translateX(-50%)", fontFamily: "'DM Mono',monospace", fontSize: 10, color: isLatest ? BRAND.tealBright : t.textSec, whiteSpace: "nowrap", fontWeight: 600 }}>
+              {extraPct === 0 && <span style={{ position: "absolute", top: -26, left: "50%", transform: "translateX(-50%)", fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: isLatest ? BRAND.tealBright : t.textSec, whiteSpace: "nowrap", fontWeight: 600 }}>
                 {fmt(d.total_m)}
-              </span>
+              </span>}
             </div>
-            <div style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, color: isLatest ? BRAND.tealBright : t.textMuted, textAlign: "center", fontWeight: isLatest ? 700 : 400 }}>
+            <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: isLatest ? BRAND.tealBright : t.textMuted, textAlign: "center", fontWeight: isLatest ? 700 : 400 }}>
               {d.label ?? yearLabel(d.year)}
             </div>
           </div>
@@ -499,29 +535,59 @@ function YearBarChart({ data, t, isPdf = false }: { data: { year: number; total_
   );
 }
 
-/**
- * Funding By Year bars. With the 2026 (Jan–Oct) filter the API only counts 2026
- * rounds, so its 2025 bar comes back as $0. Swap in Jan–Oct 2025 from the
- * caption context (same continent filter) so the two bars compare like for like,
- * matching the caption. Last 5 years is passed through unchanged.
- */
-function fundingYearBars(
-  fundingByYear: { year: number; total_m: number; deals: number }[],
-  period: Period,
-  janOct2025: { total_m: number; deals: number } | undefined,
-): { year: number; total_m: number; deals: number; label?: string }[] {
-  if (period !== "2026" || !janOct2025) return fundingByYear;
-  const y2026 = fundingByYear.filter(d => Number(d.year) === PARTIAL_YEAR);
-  return [{ year: PARTIAL_YEAR - 1, total_m: janOct2025.total_m, deals: janOct2025.deals, label: `${PARTIAL_YEAR - 1} (Jan–Oct)` }, ...y2026];
+/* ─── Funding and M&A by year (lead chart) ───────────────────────────────── */
+type ValueMode = "total" | "funding" | "ma";
+const FIRST_CHART_YEAR = 2022;
+/** Months of 2026 the data covers (1 Jan to 31 Oct). */
+const PARTIAL_MONTHS = 10;
+/** Added to the run-rate to allow for rounds and deals that are reported late. */
+const REPORTING_LAG_BUFFER = 0.15;
+/** Full-year 2026 projection: Jan–Oct ÷ 10 × 12, plus 15% for reporting lag. */
+const projectFullYear = (janOct_m: number) => (janOct_m / PARTIAL_MONTHS) * 12 * (1 + REPORTING_LAG_BUFFER);
+
+/** One bar per year 2022–2026 for the chosen view; 2026 carries its full-year projection. */
+function valueYearBars(
+  ctx: { fundingTimeline: { year: number; total_m: number; deals: number }[]; maTimeline: { year: number; total_m: number; deals: number }[] } | undefined,
+  mode: ValueMode,
+): YearBar[] {
+  if (!ctx) return [];
+  const pick = (rows: { year: number; total_m: number; deals: number }[], y: number) => rows.find(r => Number(r.year) === y) ?? { total_m: 0, deals: 0 };
+  const bars: YearBar[] = [];
+  for (let y = FIRST_CHART_YEAR; y <= PARTIAL_YEAR; y++) {
+    const f = pick(ctx.fundingTimeline, y);
+    const m = pick(ctx.maTimeline, y);
+    const total_m = mode === "funding" ? f.total_m : mode === "ma" ? m.total_m : f.total_m + m.total_m;
+    const deals = mode === "funding" ? f.deals : mode === "ma" ? m.deals : f.deals + m.deals;
+    bars.push({ year: y, total_m, deals, ...(y === PARTIAL_YEAR ? { projected_m: projectFullYear(total_m) } : {}) });
+  }
+  return bars;
 }
 
+/** Total / Funding / M&A pill toggle used on every Investment chart. */
+function MeasureToggle({ value, onChange, labels, t }: { value: ValueMode; onChange: (v: ValueMode) => void; labels: Record<ValueMode, string>; t: Theme }) {
+  return (
+    <div role="tablist" aria-label="Show" style={{ display: "inline-flex", background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 20, padding: 3, gap: 2, flexShrink: 0, alignSelf: "center" }}>
+      {(["total", "funding", "ma"] as const).map((key) => {
+        const active = value === key;
+        return (
+          <button key={key} role="tab" aria-selected={active} onClick={() => onChange(key)} style={{
+            fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase",
+            padding: "4px 13px", borderRadius: 14, border: "none", cursor: "pointer",
+            background: active ? BRAND.pink : "transparent", color: active ? "#fff" : t.textMuted,
+            fontWeight: active ? 700 : 400, transition: "all 0.18s", outline: "none",
+          }}>{labels[key]}</button>
+        );
+      })}
+    </div>
+  );
+}
 
 /* ─── Continent Filter ────────────────────────────────────────────────────── */
 type RegionCode = "NA" | "EU" | "APAC" | "ROW";
-/** last5 = 1 Jan 2021 – 31 Dec 2025 · 2026 = 1 Jan – 31 Oct 2026 */
+/** last5 = 1 Jan 2022 – 31 Oct 2026 · 2026 = 1 Jan – 31 Oct 2026 */
 type Period = "last5" | "2026";
 const PARTIAL_YEAR = 2026;
-const yearLabel = (y: number | string) => (Number(y) === PARTIAL_YEAR ? "2026 (Jan–Oct)" : String(y));
+const yearLabel = (y: number | string) => String(y);
 
 
 const CONTINENT_REGIONS: { code: RegionCode; label: string; path: string; extra?: string }[] = [
@@ -562,7 +628,7 @@ function ContinentFilterBar({
   return (
     <div style={{ marginBottom: 28 }}>
       {label && (
-        <div style={{ fontFamily: "'DM Mono',monospace", fontSize: 9, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase", marginBottom: 10 }}>
+        <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase", marginBottom: 10 }}>
           {label}
         </div>
       )}
@@ -574,7 +640,7 @@ function ContinentFilterBar({
               key={String(r.code)}
               onClick={() => onChange(active && r.code !== null ? null : r.code)}
               style={{
-                fontFamily: "'DM Mono',monospace", fontSize: 10, letterSpacing: 1,
+                fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1,
                 padding: "5px 16px", borderRadius: 16, border: "none", cursor: "pointer",
                 background: active ? BRAND.pink : "transparent",
                 color: active ? "#fff" : t.textMuted,
@@ -657,13 +723,13 @@ function PollVoteSection({ pollId, article, t, isMobile, user, sessionValid }: {
           }}
         >
           {userVote === "yes" && (
-            <div style={{ position: "absolute", top: 12, right: 14, fontFamily: "'DM Mono',monospace", fontSize: 9, letterSpacing: 1.5, color: GREEN, textTransform: "uppercase", opacity: 0.8 }}>YOUR VOTE</div>
+            <div style={{ position: "absolute", top: 12, right: 14, fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1.5, color: GREEN, textTransform: "uppercase", opacity: 0.8 }}>YOUR VOTE</div>
           )}
           <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 20, color: GREEN, marginBottom: 16 }}>WHY IT WILL</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 14, flex: 1 }}>
             {article.pros!.map((item, i) => (
               <div key={i} style={{ display: "flex", gap: 10 }}>
-                <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, color: GREEN, opacity: 0.5, flexShrink: 0, marginTop: 1 }}>{String(i + 1).padStart(2, "0")}</span>
+                <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: GREEN, opacity: 0.5, flexShrink: 0, marginTop: 1 }}>{String(i + 1).padStart(2, "0")}</span>
                 <div>
                   <div style={{ fontSize: 13, fontWeight: 700, color: t.titleColor, marginBottom: 2 }}>{item.label}</div>
                   <div style={{ fontSize: 13, lineHeight: 1.7, color: t.textMuted }}>{item.detail}</div>
@@ -673,7 +739,7 @@ function PollVoteSection({ pollId, article, t, isMobile, user, sessionValid }: {
           </div>
           {!hasVoted && (
             <div style={{ marginTop: 18, paddingTop: 14, borderTop: `1px solid ${GREEN}20`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, letterSpacing: 2, color: GREEN, textTransform: "uppercase", border: `1px solid ${GREEN}`, borderRadius: 999, padding: "6px 20px" }}>VOTE: IT WILL</span>
+              <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2, color: GREEN, textTransform: "uppercase", border: `1px solid ${GREEN}`, borderRadius: 999, padding: "6px 20px" }}>VOTE: IT WILL</span>
             </div>
           )}
         </button>
@@ -700,13 +766,13 @@ function PollVoteSection({ pollId, article, t, isMobile, user, sessionValid }: {
           }}
         >
           {userVote === "no" && (
-            <div style={{ position: "absolute", top: 12, right: 14, fontFamily: "'DM Mono',monospace", fontSize: 9, letterSpacing: 1.5, color: BRAND.pink, textTransform: "uppercase", opacity: 0.8 }}>YOUR VOTE</div>
+            <div style={{ position: "absolute", top: 12, right: 14, fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1.5, color: BRAND.pink, textTransform: "uppercase", opacity: 0.8 }}>YOUR VOTE</div>
           )}
           <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 20, color: BRAND.pink, marginBottom: 16 }}>WHY IT WON'T</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 14, flex: 1 }}>
             {article.cons!.map((item, i) => (
               <div key={i} style={{ display: "flex", gap: 10 }}>
-                <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, color: BRAND.pink, opacity: 0.5, flexShrink: 0, marginTop: 1 }}>{String(i + 1).padStart(2, "0")}</span>
+                <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: BRAND.pink, opacity: 0.5, flexShrink: 0, marginTop: 1 }}>{String(i + 1).padStart(2, "0")}</span>
                 <div>
                   <div style={{ fontSize: 13, fontWeight: 700, color: t.titleColor, marginBottom: 2 }}>{item.label}</div>
                   <div style={{ fontSize: 13, lineHeight: 1.7, color: t.textMuted }}>{item.detail}</div>
@@ -716,7 +782,7 @@ function PollVoteSection({ pollId, article, t, isMobile, user, sessionValid }: {
           </div>
           {!hasVoted && (
             <div style={{ marginTop: 18, paddingTop: 14, borderTop: `1px solid ${BRAND.pink}20`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, letterSpacing: 2, color: BRAND.pink, textTransform: "uppercase", border: `1px solid ${BRAND.pink}`, borderRadius: 999, padding: "6px 20px" }}>VOTE: IT WON'T</span>
+              <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2, color: BRAND.pink, textTransform: "uppercase", border: `1px solid ${BRAND.pink}`, borderRadius: 999, padding: "6px 20px" }}>VOTE: IT WON'T</span>
             </div>
           )}
         </button>
@@ -732,9 +798,9 @@ function PollVoteSection({ pollId, article, t, isMobile, user, sessionValid }: {
             <div style={{ height: "100%", flex: 1, background: `${BRAND.pink}40` }} />
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8 }}>
-            <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, color: GREEN }}>{pctText(yesPct)} It will</span>
-            <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, color: t.textMuted }}>{total} vote{total !== 1 ? "s" : ""}</span>
-            <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, color: BRAND.pink }}>{pctText(noPct)} It won't</span>
+            <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: GREEN }}>{pctText(yesPct)} It will</span>
+            <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted }}>{total} vote{total !== 1 ? "s" : ""}</span>
+            <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: BRAND.pink }}>{pctText(noPct)} It won't</span>
           </div>
         </div>
       )}
@@ -790,6 +856,9 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   const NGSC = block("ngsc", NGSC_DEFAULT);
   const DATA_HEADER = block("dataHeader", DATA_HEADER_DEFAULT);
   const CLOSING = block("closing", CLOSING_DEFAULT);
+  const ABOUT = block("about", ABOUT_DEFAULT);
+  const METHODOLOGY = block("methodology", METHODOLOGY_DEFAULT);
+  const CREDITS = block("credits", CREDITS_DEFAULT);
   const ECOMAP = block("ecomap", ECOMAP_DEFAULT);
   const UNICORNS_HEADER = block("unicornsHeader", UNICORNS_HEADER_DEFAULT);
   const TREND_DEEP_DIVES = block("trendDeepDives", TREND_DEEP_DIVES_DEFAULT);
@@ -846,8 +915,11 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   const setIsDark = (v: boolean | ((d: boolean) => boolean)) => { _setIsDark(v); trackVCR26("theme_toggle"); };
   const [mobileMenuOpen, _setMobileMenuOpen] = useState(false);
   const setMobileMenuOpen = (v: boolean | ((o: boolean) => boolean)) => { _setMobileMenuOpen(v); trackVCR26("mobile_menu_toggle"); };
-  const [factTab, _setFactTab] = useState<"funding" | "ma">("funding");
-  const setFactTab = (v: "funding" | "ma") => { _setFactTab(v); trackVCR26("tab_switch", { tab: "data_in_full", value: v }); };
+  const [valueMode, _setValueMode] = useState<ValueMode>("total");
+  const [regionMode, setRegionMode] = useState<ValueMode>("total");
+  const [countryMode, setCountryMode] = useState<ValueMode>("total");
+  const [sectorMode, setSectorMode] = useState<ValueMode>("total");
+  const setValueMode = (v: ValueMode) => { _setValueMode(v); trackVCR26("tab_switch", { tab: "value_by_year", value: v }); };
   const [watchTab, _setWatchTab] = useState<"innovators" | "peak" | "stx">("innovators");
   const setWatchTab = (v: "innovators" | "peak" | "stx") => { _setWatchTab(v); trackVCR26("tab_switch", { tab: "startups_to_watch", value: v }); };
   const [expandedBlock, _setExpandedBlock] = useState<string | null>(null);
@@ -870,8 +942,8 @@ export default function ReportGSTVCR26({ content, preview = false }: {
 
     // Background
     const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, "#0c0f1a");
-    bg.addColorStop(1, "#111827");
+    bg.addColorStop(0, BRAND.night);
+    bg.addColorStop(1, "#202531");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
@@ -1170,7 +1242,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   const [activeDot, setActiveDot] = useState(0);
   /* Stable randomised exit directions for hero + 6 sections (assigned once per page load) */
   const exitDirsRef = useRef<number[]>(Array.from({ length: 9 }, () => (Math.random() > 0.5 ? 1 : -1)));
-  useReveal(`${isDark}-${factTab}-${watchTab}-${fundingRegion}-${maAcquireeRegion}-${maAcquirerRegion}-${fundingYear}-${maYear}-${isLoading}`);
+  useReveal(`${isDark}-${valueMode}-${watchTab}-${fundingRegion}-${maAcquireeRegion}-${maAcquirerRegion}-${fundingYear}-${maYear}-${isLoading}`);
 
   /* Preview: the editor asks to jump to the part being edited. Uses Lenis like
      the nav does, so the smooth-scroll position stays in sync. */
@@ -1278,7 +1350,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
     /* ── 5. Lenis scroll → lightweight effects (no skew, no RAF conflict) ── */
     const getSections = () =>
       // Same order as the nav items below, so the highlighted link matches the section.
-      ["#trends","#ecomap","#unicorns","#dealflow"]
+      ["#dealflow","#unicorns","#trends","#ecomap"]
         .map(id => document.querySelector(id) as HTMLElement | null)
         .filter(Boolean) as HTMLElement[];
 
@@ -1389,7 +1461,6 @@ export default function ReportGSTVCR26({ content, preview = false }: {
 
   const s = data?.summary;
   const totalFundingB = s ? (s.total_funding_m / 1000).toFixed(1) : "—";
-  const totalCountry = data?.topCountries.slice(0, 8).reduce((sum, c) => sum + c.total_m, 0) || 1;
 
   const regionLabels: Record<string, string> = { NA: "North America", EU: "Europe", APAC: "Asia Pacific", ROW: "Rest of World" };
 
@@ -1405,7 +1476,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
 
   const sectionLabel = (text: string) => (
     <p
-      style={{ fontFamily: "'DM Mono',monospace", fontSize: 15, letterSpacing: 5, color: BRAND.pink, textTransform: "uppercase", marginBottom: 14 }}
+      style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 15, letterSpacing: 5, color: BRAND.pink, textTransform: "uppercase", marginBottom: 14 }}
       className="text-[20px]">{text}</p>
   );
   const sectionTitle = (text: string, size = "clamp(42px,6vw,88px)") => (
@@ -1418,25 +1489,92 @@ export default function ReportGSTVCR26({ content, preview = false }: {
         const active = fundingYear === yr;
         return (
           <button key={yr} onClick={() => setFundingYear(yr)} style={{
-            fontFamily: "'DM Mono',monospace", fontSize: 9, letterSpacing: 1,
+            fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1,
             padding: "4px 13px", borderRadius: 14, border: "none", cursor: "pointer",
             background: active ? BRAND.pink : "transparent",
             color: active ? "#fff" : t.textMuted,
             fontWeight: active ? 700 : 400,
             transition: "all 0.18s", outline: "none",
           }}>
-            {yr === "last5" ? "LAST 5 YRS" : "2026 (JAN–OCT)"}
+            {yr === "last5" ? "2022–2026" : "2026"}
           </button>
         );
       })}
     </div>
   );
 
-  const fundingHeader = (text: string, size = "clamp(26px,3vw,40px)") => (
+  /** One table style for every list in the report (brand v1.9: Navy header, CommitMono labels, 16px names). */
+  const TBL = {
+    wrap: { border: `1px solid ${t.border}`, borderRadius: 6, overflow: "hidden" } as React.CSSProperties,
+    head: { display: "grid", gap: 16, padding: "12px 20px", background: BRAND.darkTitle, color: "#fff", fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase" } as React.CSSProperties,
+    row: (i: number): React.CSSProperties => ({ display: "grid", gap: 16, alignItems: "center", padding: "14px 20px", borderTop: i === 0 ? "none" : `1px solid ${t.border}` }),
+    rank: { fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted } as React.CSSProperties,
+    name: { fontSize: 16, fontWeight: 600, color: t.titleColor } as React.CSSProperties,
+    mono: { fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.text } as React.CSSProperties,
+    value: { fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 14, fontWeight: 600, color: t.titleColor, textAlign: "right", whiteSpace: "nowrap" } as React.CSSProperties,
+  };
+  const tableLogo = (url: string | null | undefined, name: string) => (
+    <div style={{ width: 28, height: 28, borderRadius: 4, overflow: "hidden", position: "relative", display: "flex", alignItems: "center", justifyContent: "center", background: BRAND.slate, color: "#fff", fontFamily: "'Bebas Neue',sans-serif", fontSize: 14 }}>
+      {name.charAt(0)}
+      {url && <img src={url} alt="" width={28} height={28} style={{ objectFit: "contain", position: "absolute", inset: 0, width: "100%", height: "100%", background: "#fff" }} onError={e => { e.currentTarget.style.display = "none"; }} />}
+    </div>
+  );
+
+  const fundingHeader = (text: string, size = "clamp(26px,3vw,40px)", extra?: React.ReactNode) => (
     <div style={{ display: "flex", alignItems: "flex-end", gap: 16, flexWrap: "wrap", marginBottom: 0 }}>
       <h2 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: size, lineHeight: 0.92, color: t.titleColor, margin: 0 }}>{text}</h2>
       <YearPill />
+      {extra}
     </div>
+  );
+  const measureLabels: Record<ValueMode, string> = {
+    total: DATA_HEADER.totalToggle ?? DATA_HEADER_DEFAULT.totalToggle,
+    funding: DATA_HEADER.fundingToggle ?? DATA_HEADER_DEFAULT.fundingToggle,
+    ma: DATA_HEADER.maToggle ?? DATA_HEADER_DEFAULT.maToggle,
+  };
+  /** Funding-only API builds have no breakdowns: show funding and no toggle. */
+  const bd = data?.breakdowns;
+  const measureToggle = (value: ValueMode, onChange: (v: ValueMode) => void) =>
+    bd ? <MeasureToggle value={value} onChange={(v) => { onChange(v); trackVCR26("tab_switch", { tab: "measure", value: v }); }} labels={measureLabels} t={t} /> : null;
+  const regionRows = bd ? bd.regions[regionMode] : (data?.regionSplit ?? []);
+  const regionDenom = bd ? bd.periodGlobal_m[regionMode] : (data?.periodGlobalFunding_m ?? 0);
+  const countryRows = bd ? bd.countries[countryMode] : (data?.topCountries ?? []);
+  const sectorRows = bd ? bd.sectors[sectorMode] : [];
+  /** Byline for the Total and M&A views (the Funding view uses the live captions). */
+  const mixCaption = (kind: "region" | "country" | "sector", mode: ValueMode): string => {
+    if (!bd) return "";
+    const what = mode === "ma" ? "disclosed M&A value" : "funding and disclosed M&A value";
+    const period = fundingYear === "2026" ? "2026" : "2022–2026";
+    const scope = fundingRegion ? ` in ${regionLabels[fundingRegion] ?? fundingRegion}` : "";
+    const pct = (v: number, d: number) => (d > 0 ? `${((v / d) * 100).toFixed(1)}%` : "–");
+    if (kind === "region") {
+      const rows = [...bd.regions[mode]].sort((a, b) => b.total_m - a.total_m);
+      const d = bd.periodGlobal_m[mode];
+      if (fundingRegion) {
+        const r = rows.find(x => x.region === fundingRegion);
+        return r ? `${regionLabels[r.region] ?? r.region} accounts for ${pct(r.total_m, d)} of global ${what} in ${period} (${fmt(r.total_m)} across ${r.deals} deals).` : `No ${what} recorded${scope} in ${period}.`;
+      }
+      const [a, b] = rows;
+      if (!a) return `No ${what} recorded in ${period}.`;
+      return `${regionLabels[a.region] ?? a.region} leads with ${pct(a.total_m, d)} of ${what} in ${period} (${fmt(a.total_m)})` + (b ? `, ahead of ${regionLabels[b.region] ?? b.region} at ${pct(b.total_m, d)} (${fmt(b.total_m)}).` : ".");
+    }
+    if (kind === "country") {
+      const rows = bd.countries[mode];
+      const d = fundingRegion ? (bd.regions[mode].find(x => x.region === fundingRegion)?.total_m ?? 0) : bd.periodGlobal_m[mode];
+      const [a, b] = rows;
+      if (!a) return `No ${what} recorded${scope} in ${period}.`;
+      return `${a.country} accounts for ${pct(a.total_m, d)} of ${what}${scope} in ${period} (${fmt(a.total_m)} across ${a.deals} deals)` + (b ? `; ${b.country} follows with ${pct(b.total_m, d)} (${fmt(b.total_m)}).` : ".");
+    }
+    const rows = [...bd.sectors[mode]].sort((a, b) => b.total_m - a.total_m);
+    const d = rows.reduce((sum, r) => sum + r.total_m, 0);
+    const name = (k: string) => (({ "Activity & Performance": "Athlete Tech", "Fans & Content": "Fan Tech", "Management & Organisation": "Executive Tech" } as Record<string, string>)[k] ?? k);
+    const [a, b] = rows;
+    if (!a) return `No ${what} recorded${scope} in ${period}.`;
+    return `'${name(a.sector)}' accounts for ${pct(a.total_m, d)} of ${what}${scope} in ${period} (${fmt(a.total_m)})` + (b ? `, followed by '${name(b.sector)}' at ${pct(b.total_m, d)} (${fmt(b.total_m)}).` : ".");
+  };
+  /** Shown under a chart in Total or M&A view: how M&A is attributed there. */
+  const maNote = (text: string) => (
+    <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, lineHeight: 1.6, margin: "16px 0 0", maxWidth: "none" }}>{text}</p>
   );
 
   const MaYearPill = () => (
@@ -1445,14 +1583,14 @@ export default function ReportGSTVCR26({ content, preview = false }: {
         const active = maYear === yr;
         return (
           <button key={yr} onClick={() => setMaYear(yr)} style={{
-            fontFamily: "'DM Mono',monospace", fontSize: 9, letterSpacing: 1,
+            fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1,
             padding: "4px 13px", borderRadius: 14, border: "none", cursor: "pointer",
             background: active ? BRAND.pink : "transparent",
             color: active ? "#fff" : t.textMuted,
             fontWeight: active ? 700 : 400,
             transition: "all 0.18s", outline: "none",
           }}>
-            {yr === "last5" ? "LAST 5 YRS" : "2026 (JAN–OCT)"}
+            {yr === "last5" ? "2022–2026" : "2026"}
           </button>
         );
       })}
@@ -1478,16 +1616,8 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             <SourceBadge chartId="CHART-07" source="dm_test (Sector SUM) · sm_test (Sector COUNT) · ma_test_new (deal count 2024)" />
           </div>
 
-          {/* ── Single "Trend" tab (Nov 2026: the Deep Dives tab and its articles were
-               removed; each trend now opens its own deep dive). ── */}
-          <div style={{ display: "flex", marginTop: 40, marginBottom: 40, borderBottom: `2px solid ${t.border}` }}>
-            <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 26, letterSpacing: 2, padding: isMobile ? "8px 18px 10px" : "10px 36px 13px", borderBottom: `3px solid ${BRAND.pink}`, color: BRAND.pink, marginBottom: -2 }}>
-              {TRENDS_HEADER.trendsTab}
-            </div>
-          </div>
-
           {/* ── Tab description ── */}
-          <p style={{ margin: "0 0 32px", fontSize: 15, lineHeight: 1.7, color: t.text }}>
+          <p style={{ margin: "16px 0 40px", fontSize: 16, lineHeight: 1.7, color: t.textMuted }}>
             {TRENDS_HEADER.trendsIntro}
           </p>
 
@@ -1508,17 +1638,17 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                         {TREND_ICONS[trend.icon]}
                       </div>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontFamily: "'DM Mono',monospace", fontSize: 9, letterSpacing: 2, color: BRAND.pink }}>{trend.tag}</div>
+                        <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2, color: BRAND.pink }}>{trend.tag}</div>
                         <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 24, lineHeight: 1.1, color: t.titleColor }}>{trend.title}</div>
                       </div>
-                      <div style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, letterSpacing: 2, color: t.textMuted, flexShrink: 0 }}>{String(i + 1).padStart(2, "0")}</div>
+                      <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2, color: t.textMuted, flexShrink: 0 }}>{String(i + 1).padStart(2, "0")}</div>
                     </div>
                     <div style={{ fontSize: 13, lineHeight: 1.6, color: t.textMuted, flex: 1 }}>{trend.summary}</div>
                     <div style={{ display: "flex", alignItems: "center", gap: 12, paddingTop: 14, borderTop: `1px solid ${t.border}` }}>
                       <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 40, lineHeight: 1, color: BRAND.pink, flexShrink: 0 }}>{trend.stat}</div>
-                      <div style={{ fontSize: 11, lineHeight: 1.4, color: t.textMuted }}>{trend.statLabel}</div>
+                      <div style={{ fontSize: 12, lineHeight: 1.4, color: t.textMuted }}>{trend.statLabel}</div>
                     </div>
-                    {!isPdf && <div style={{ fontSize: 11, fontFamily: "'DM Mono',monospace", letterSpacing: 1, color: isOpen ? BRAND.darkTitle : t.textMuted }}>{isOpen ? "CLOSE ✕" : "DEEP DIVE →"}</div>}
+                    {!isPdf && <div style={{ fontSize: 12, fontFamily: "'CommitMono','DM Mono',monospace", letterSpacing: 1, color: isOpen ? BRAND.darkTitle : t.textMuted }}>{isOpen ? "CLOSE ✕" : "DEEP DIVE →"}</div>}
                   </button>
                 );
               })}
@@ -1565,13 +1695,13 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                   <h2 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 28 : 38, lineHeight: 1, color: "#fff", margin: 0 }}>{PEAK_COPY.title}</h2>
                 </div>
-                <p style={{ fontSize: isMobile ? 10 : 11, letterSpacing: 1.5, color: "#c9a0e8", margin: "2px 0 0", textTransform: "uppercase" }}>{PEAK_COPY.subtitle}</p>
+                <p style={{ fontSize: isMobile ? 12 : 12, letterSpacing: 1.5, color: "#c9a0e8", margin: "2px 0 0", textTransform: "uppercase" }}>{PEAK_COPY.subtitle}</p>
               </div>
             </div>
             {!isMobile && (
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
 {PEAK_COPY.stats.map((stat, i) => (
-                  <span key={stat} style={{ fontSize: 10, letterSpacing: 1, color: "#fff", whiteSpace: "nowrap" }}>
+                  <span key={stat} style={{ fontSize: 12, letterSpacing: 1, color: "#fff", whiteSpace: "nowrap" }}>
                     <span style={{ color: "#fff", fontWeight: 700 }}>{stat.split(" ")[0]}</span>{" " + stat.split(" ").slice(1).join(" ")}
                     {i < PEAK_COPY.stats.length - 1 && <span style={{ color: "rgba(255,255,255,0.3)", margin: "0 6px" }}>|</span>}
                   </span>
@@ -1600,7 +1730,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 {/* Text */}
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   {PEAK_COPY.about.map((text, i, all) => (
-                    <p key={i} style={{ fontSize: 12, color: "#fff", fontFamily: "'Open Sans',sans-serif", fontWeight: i === all.length - 1 ? 700 : 400, letterSpacing: i === all.length - 1 ? 0.5 : 0, lineHeight: 1.7, margin: 0 }}>{text}</p>
+                    <p key={i} style={{ fontSize: 12, color: "#fff", fontFamily: "'new-frank','Open Sans',sans-serif", fontWeight: i === all.length - 1 ? 700 : 400, letterSpacing: i === all.length - 1 ? 0.5 : 0, lineHeight: 1.7, margin: 0 }}>{text}</p>
                   ))}
                 </div>
                 {/* Tracks */}
@@ -1610,7 +1740,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                       <div style={{ width: 28, height: 28, borderRadius: "50%", border: "1px solid rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(255,255,255,0.08)", flexShrink: 0 }}>
                         <Icon size={13} color="#e8d5f5" strokeWidth={1.5} />
                       </div>
-                      <span style={{ fontSize: 10, color: "#fff", fontWeight: 600, lineHeight: 1.2 }}>{label.replace("\n", " ")}</span>
+                      <span style={{ fontSize: 12, color: "#fff", fontWeight: 600, lineHeight: 1.2 }}>{label.replace("\n", " ")}</span>
                     </div>
                   ))}
                 </div>
@@ -1619,7 +1749,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "#fff", borderRadius: 8, padding: isMobile ? "10px 14px" : "10px 20px", gap: 16, marginTop: 8 }}>
                 <div>
                   <p style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 14 : 16, color: BRAND.darkTitle, margin: 0, lineHeight: 1.2 }}>{PEAK_COPY.ctaTitle}</p>
-                  <p style={{ fontSize: isMobile ? 9 : 10, color: BRAND.slate, margin: "2px 0 0", fontStyle: "italic" }}>{PEAK_COPY.ctaSubtitle}</p>
+                  <p style={{ fontSize: isMobile ? 12 : 12, color: BRAND.slate, margin: "2px 0 0", fontStyle: "italic" }}>{PEAK_COPY.ctaSubtitle}</p>
                 </div>
                 <a href={PEAK_COPY.ctaUrl} target="_blank" rel="noopener noreferrer"
                   style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 13, letterSpacing: 2, color: "#fff", background: BRAND.pink, padding: "8px 28px", borderRadius: 50, textDecoration: "none", whiteSpace: "nowrap", flexShrink: 0 }}>
@@ -1635,16 +1765,16 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             <div style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", borderLeft: "3px solid #c9a0e8", borderRadius: 8, padding: isMobile ? "14px 14px" : "16px 20px" }}>
               <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 6 }}>
                 <h4 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 16, color: "#fff", margin: 0, letterSpacing: 1 }}>{PEAK_COPY.swcTitle}</h4>
-                <span style={{ fontSize: 9, color: "#c9a0e8", letterSpacing: 1.5, textTransform: "uppercase", whiteSpace: "nowrap" }}>{PEAK_COPY.swcBadge}</span>
+                <span style={{ fontSize: 12, color: "#c9a0e8", letterSpacing: 1.5, textTransform: "uppercase", whiteSpace: "nowrap" }}>{PEAK_COPY.swcBadge}</span>
               </div>
-              <p style={{ fontSize: 11, color: "#fff", lineHeight: 1.5, margin: "0 0 10px" }}>{PEAK_COPY.swcIntro}</p>
+              <p style={{ fontSize: 12, color: "#fff", lineHeight: 1.5, margin: "0 0 10px" }}>{PEAK_COPY.swcIntro}</p>
               {(() => {
                 const sectors = ["athletes", "fans", "executives"] as const;
                 const sectorLabels = { athletes: "Athlete Tech", fans: "Fan Tech", executives: "Executive Tech" };
                 return (
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "6px 12px" }}>
                     {sectors.map(sector => (
-                      <span key={sector} style={{ fontSize: 9, letterSpacing: 1.5, color: "#c9a0e8", textTransform: "uppercase", fontWeight: 600 }}>{sectorLabels[sector]}</span>
+                      <span key={sector} style={{ fontSize: 12, letterSpacing: 1.5, color: "#c9a0e8", textTransform: "uppercase", fontWeight: 600 }}>{sectorLabels[sector]}</span>
                     ))}
                     {[0, 1, 2].map(row => (
                       sectors.map(sector => {
@@ -1667,9 +1797,9 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             <div style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", borderLeft: "3px solid #c9a0e8", borderRadius: 8, padding: isMobile ? "14px 14px" : "16px 20px" }}>
               <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 6 }}>
                 <h4 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 16, color: "#fff", margin: 0, letterSpacing: 1 }}>{PEAK_COPY.groundbreakersTitle}</h4>
-                <span style={{ fontSize: 9, color: "#c9a0e8", letterSpacing: 1.5, textTransform: "uppercase", whiteSpace: "nowrap" }}>{PEAK_COPY.groundbreakersBadge}</span>
+                <span style={{ fontSize: 12, color: "#c9a0e8", letterSpacing: 1.5, textTransform: "uppercase", whiteSpace: "nowrap" }}>{PEAK_COPY.groundbreakersBadge}</span>
               </div>
-              <p style={{ fontSize: 11, color: "#fff", lineHeight: 1.5, margin: "0 0 10px" }}>{PEAK_COPY.groundbreakersIntro}</p>
+              <p style={{ fontSize: 12, color: "#fff", lineHeight: 1.5, margin: "0 0 10px" }}>{PEAK_COPY.groundbreakersIntro}</p>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "6px 12px" }}>
                 {GROUNDBREAKERS_ORGS.map(org => {
                   const lUrl = org.domain ? `https://www.google.com/s2/favicons?sz=128&domain=${org.domain}` : null;
@@ -1686,7 +1816,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
 
           {/* ── Row 4: Partners bar ── */}
           <div className="stx-reveal" style={{ padding: "8px 20px" }}>
-            <p style={{ fontSize: 9, letterSpacing: 2.5, color: "#c9a0e8", textTransform: "uppercase", margin: "0 0 6px", textAlign: "center" }}>{PEAK_COPY.partnersTitle}</p>
+            <p style={{ fontSize: 12, letterSpacing: 2.5, color: "#c9a0e8", textTransform: "uppercase", margin: "0 0 6px", textAlign: "center" }}>{PEAK_COPY.partnersTitle}</p>
             {(() => {
               const allPartners = [...PEAK_PARTNERS_TIER1, ...PEAK_PARTNERS_TIER2, ...PEAK_PARTNERS_TIER3];
               const row1 = allPartners.slice(0, 12);
@@ -1734,7 +1864,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               <div className="stx-reveal">
                 {sectionLabel(INNOVATORS_HEADER.eyebrow)}
                 {sectionTitle(INNOVATORS_HEADER.title)}
-                <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 15, color: t.textMuted, marginTop: 16, lineHeight: 1.65 }}>
+                <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 16, color: t.textMuted, marginTop: 16, lineHeight: 1.65 }}>
                   {INNOVATORS_HEADER.intro}
                 </p>
               </div>
@@ -1748,14 +1878,14 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 ].map(r => (
                   <div key={r.label} style={{ display: "flex", alignItems: "center", gap: 7 }}>
                     <div style={{ width: 10, height: 10, borderRadius: "50%", background: r.color }} />
-                    <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase" }}>{r.label}</span>
+                    <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase" }}>{r.label}</span>
                   </div>
                 ))}
               </div>
 
               {/* Card grid */}
               {innovators.length === 0 ? (
-                <div style={{ textAlign: "center", padding: "60px 0", color: t.textMuted, fontFamily: "'DM Mono',monospace", fontSize: 12, letterSpacing: 2 }}>
+                <div style={{ textAlign: "center", padding: "60px 0", color: t.textMuted, fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2 }}>
                   LOADING INNOVATORS…
                 </div>
               ) : (
@@ -1807,7 +1937,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                         {/* Name + Company */}
                         <div>
                           <p style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 13 : 15, color: t.text, lineHeight: 1.1, marginBottom: 3 }}>{person.name}</p>
-                          <p style={{ fontFamily: "'DM Mono',monospace", fontSize: 9, letterSpacing: 1, color: ringColor, lineHeight: 1.3, textTransform: "uppercase" }}>{person.company}</p>
+                          <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1, color: ringColor, lineHeight: 1.3, textTransform: "uppercase" }}>{person.company}</p>
                         </div>
                       </div>
                     );
@@ -1863,7 +1993,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                       width: isMobile ? "100%" : 480,
                       zIndex: 9000,
                       background: isDark
-                        ? `linear-gradient(135deg, #0c0f1a 0%, #111827 100%)`
+                        ? `linear-gradient(135deg, #12141B 0%, #202531 100%)`
                         : `linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)`,
                       boxShadow: `-8px 0 40px rgba(0,0,0,0.3), 0 0 0 1px ${isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)"}`,
                       display: "flex",
@@ -1885,7 +2015,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                       <div style={{ display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 0 }}>
                         <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 14, letterSpacing: 2, color: BRAND.pink, flexShrink: 0 }}>SportsTechX</div>
                         <div style={{ height: 3, flex: 1, borderRadius: 2, background: `linear-gradient(90deg, ${BRAND.pink}44, ${accent}44, transparent)` }} />
-                        <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 8, letterSpacing: 1.5, color: t.textMuted, textTransform: "uppercase", whiteSpace: "nowrap" }}>GSTVCR 2026</span>
+                        <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1.5, color: t.textMuted, textTransform: "uppercase", whiteSpace: "nowrap" }}>GSTVCR 2026</span>
                       </div>
                       <div style={{ display: "flex", gap: 6, flexShrink: 0, alignItems: "center" }}>
                         {/* Download PNG */}
@@ -2010,7 +2140,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                                 borderLeftStyle: "solid" as const,
                               }}>
                                 <p style={{ fontSize: 12, fontWeight: 700, color: accent, marginBottom: 10 }}>{q.label}</p>
-                                <p style={{ fontSize: 14, color: t.text, lineHeight: 1.85 }}>
+                                <p style={{ fontSize: 16, color: t.text, lineHeight: 1.85 }}>
                                   {q.answer}
                                 </p>
                               </div>
@@ -2059,15 +2189,15 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             <div style={{ display: isMobile ? "none" : "flex", gap: 14, marginLeft: "auto", marginBottom: 10, flexShrink: 0 }}>
               {([["Athlete Tech", BRAND.athletes], ["Executive Tech", BRAND.execs], ["Fan Tech", BRAND.fans]] as const).map(([label, color]) => (
                 <div key={label} style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  <span style={{ color, fontSize: 9, lineHeight: 1 }}>●</span>
-                  <span style={{ fontSize: 10, fontFamily: "'DM Mono',monospace", color: t.textMuted, letterSpacing: 0.5 }}>{label}</span>
+                  <span style={{ color, fontSize: 12, lineHeight: 1 }}>●</span>
+                  <span style={{ fontSize: 12, fontFamily: "'CommitMono','DM Mono',monospace", color: t.textMuted, letterSpacing: 0.5 }}>{label}</span>
                 </div>
               ))}
             </div>
           </div>
 
           {/* ── Tab description ── */}
-          <p style={{ margin: "0 0 32px", fontSize: 15, lineHeight: 1.7, color: t.text, }}>
+          <p style={{ margin: "0 0 32px", fontSize: 16, lineHeight: 1.7, color: t.text, }}>
             {watchTab === "innovators"
               ? STARTUPS_HEADER.innovatorsIntro
               : watchTab === "peak"
@@ -2124,13 +2254,13 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                             )}
                           </div>
                           <div style={{ flex: 1, minWidth: 0 }}>
-                            <span style={{ fontSize: 16, fontWeight: 700, color: t.text, fontFamily: "'Open Sans',sans-serif", display: "block" }}>{c.name}</span>
-                            <span style={{ fontSize: 11, color: t.textMuted, fontFamily: "'DM Mono',monospace" }}>{c.countryFlag} {c.city}</span>
+                            <span style={{ fontSize: 16, fontWeight: 700, color: t.text, fontFamily: "'new-frank','Open Sans',sans-serif", display: "block" }}>{c.name}</span>
+                            <span style={{ fontSize: 12, color: t.textMuted, fontFamily: "'CommitMono','DM Mono',monospace" }}>{c.countryFlag} {c.city}</span>
                           </div>
                         </div>
 
                         {/* Description */}
-                        <p style={{ fontSize: 13, color: t.textMuted, lineHeight: 1.6, margin: 0, fontFamily: "'Open Sans',sans-serif" }}>{c.description}</p>
+                        <p style={{ fontSize: 16, color: t.textMuted, lineHeight: 1.6, margin: 0, fontFamily: "'new-frank','Open Sans',sans-serif" }}>{c.description}</p>
 
                       </div>
                     </CardWrapper>
@@ -2144,7 +2274,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
           <div style={{
             marginTop: 56,
             padding: isMobile ? "32px 20px" : "40px 48px",
-            background: isDark ? "#0c0f1a" : BRAND.darkTitle,
+            background: isDark ? BRAND.night : BRAND.darkTitle,
             display: "flex", flexDirection: isMobile ? "column" : "row",
             alignItems: "center", justifyContent: "center", gap: isMobile ? 16 : 32,
             borderRadius: 12, position: "relative", overflow: "hidden",
@@ -2158,7 +2288,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             <img src="/landing/atlas-wordmark-white.svg" alt="SportsTechX Atlas" style={{ width: isMobile ? 120 : 160, opacity: 0.9, position: "relative", zIndex: 1, flexShrink: 0, objectFit: "contain" }} />
             <div style={{ position: "relative", zIndex: 1, textAlign: isMobile ? "center" : "left" }}>
               <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 26, color: "#fff", lineHeight: 1.2, marginBottom: 4 }}>{STARTUPS_HEADER.ctaTitle}</div>
-              <div style={{ fontSize: isMobile ? 11 : 12, color: "rgba(255,255,255,0.6)" }}>{STARTUPS_HEADER.ctaText}</div>
+              <div style={{ fontSize: isMobile ? 12 : 12, color: "rgba(255,255,255,0.6)" }}>{STARTUPS_HEADER.ctaText}</div>
             </div>
             <a href={STARTUPS_HEADER.ctaUrl} target="_blank" rel="noopener noreferrer" style={{
               position: "relative", zIndex: 1,
@@ -2182,7 +2312,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
 
       {/* ── ECOSYSTEM MAP: INVESTORS, INNOVATION & PROGRAMS ──────────────── */}
       <div id="ecomap">
-        <Suspense fallback={<div style={{ height: 500, background: t.bgSec, display: "flex", alignItems: "center", justifyContent: "center" }}><span style={{ fontFamily: "'DM Mono',monospace", fontSize: 12, color: t.textMuted, letterSpacing: 2 }}>LOADING ECOSYSTEM MAP…</span></div>}>
+        <Suspense fallback={<div style={{ height: 500, background: t.bg, display: "flex", alignItems: "center", justifyContent: "center" }}><span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, letterSpacing: 2 }}>LOADING ECOSYSTEM MAP…</span></div>}>
           <EcosystemMapSection t={t} isDark={isDark} isMobile={isMobile} eyebrow={ECOMAP.eyebrow} title={ECOMAP.title} intro={ECOMAP.intro || undefined} />
         </Suspense>
       </div>
@@ -2211,7 +2341,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                   <h2 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 26 : 36, lineHeight: 1, color: "#fff", margin: 0 }}>{NGSC.title}</h2>
                 </div>
-                <p style={{ fontFamily: "'DM Mono',monospace", fontSize: isMobile ? 9 : 10, letterSpacing: 2, color: BRAND.ngsc, margin: "2px 0 0", textTransform: "uppercase" }}>{NGSC.dateLine}</p>
+                <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: isMobile ? 12 : 12, letterSpacing: 2, color: BRAND.ngsc, margin: "2px 0 0", textTransform: "uppercase" }}>{NGSC.dateLine}</p>
               </div>
             </div>
             {!isMobile && (
@@ -2251,7 +2381,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             </div>
             {/* About text */}
             <div style={{ display: "flex", flexDirection: "column", justifyContent: "center" }}>
-              <p style={{ fontFamily: "'DM Mono',monospace", fontSize: 8, letterSpacing: 3, color: BRAND.ngsc, textTransform: "uppercase", margin: "0 0 8px" }}>{NGSC.aboutLabel}</p>
+              <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 3, color: BRAND.ngsc, textTransform: "uppercase", margin: "0 0 8px" }}>{NGSC.aboutLabel}</p>
               <p style={{ fontSize: 12, color: "#c8c8c8", lineHeight: 1.7, margin: "0 0 8px" }}>
                 {NGSC.about1}
               </p>
@@ -2286,7 +2416,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                     {NGSC.registerLabel}
                   </a>
                   <a href={NGSC.websiteUrl} target="_blank" rel="noopener noreferrer"
-                    style={{ fontFamily: "'DM Mono',monospace", fontSize: 9, letterSpacing: 1.5, color: BRAND.ngsc, border: `1px solid ${BRAND.ngsc}55`, padding: "7px 14px", borderRadius: 50, textDecoration: "none" }}>
+                    style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1.5, color: BRAND.ngsc, border: `1px solid ${BRAND.ngsc}55`, padding: "7px 14px", borderRadius: 50, textDecoration: "none" }}>
                     {NGSC.websiteLabel}
                   </a>
                 </div>
@@ -2303,7 +2433,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             </div>
             {/* Right: program highlights */}
             <div style={{ display: "flex", flexDirection: "column", justifyContent: "center" }}>
-              <p style={{ fontFamily: "'DM Mono',monospace", fontSize: 8, letterSpacing: 3, color: BRAND.ngsc, textTransform: "uppercase", margin: "0 0 8px" }}>{NGSC.programLabel}</p>
+              <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 3, color: BRAND.ngsc, textTransform: "uppercase", margin: "0 0 8px" }}>{NGSC.programLabel}</p>
               <p style={{ fontSize: 12, color: "#c8c8c8", lineHeight: 1.7, margin: 0 }}>
                 {NGSC.program}
               </p>
@@ -2315,8 +2445,16 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       </div>
 
     </>),
+    gpBullhound: (<>
+      {/* ── GP BULLHOUND PARTNER FEATURE (same component and copy as the VC Benchmark report) ── */}
+      <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px" }}>
+        <div className="stx-report gstvcr26-partner">
+          <PartnerFeature id="partner-gp-bullhound" content={ov?.gpBullhound ?? { ...GP_BULLHOUND_DEFAULT, mosaicCaption: { text: "Magic AI, winner of the 2026 Allstars Award for Sports Tech Company of the Year", linkText: "Magic AI", href: "https://magic.fit/" } }} />
+        </div>
+      </div>
+    </>),
     data: (<>
-      <div style={{ height: 1, background: `linear-gradient(to right,transparent,${BRAND.ngsc}55,transparent)`, margin: isMobile ? "24px 0" : "40px 0" }} />
+      <div style={{ height: 1, background: `linear-gradient(to right,transparent,${BRAND.pink}55,transparent)`, margin: isMobile ? "24px 0" : "40px 0" }} />
 
       {/* ── FACTS & FIGURES: FUNDING + M&A TABS ─────────────────────────── */}
       <div id="dealflow" style={{ background: t.bg, padding: isMobile ? "48px 0" : "88px 0" }}>
@@ -2325,64 +2463,64 @@ export default function ReportGSTVCR26({ content, preview = false }: {
           <div className="stx-reveal">
             {sectionLabel(DATA_HEADER.eyebrow)}
             {sectionTitle(DATA_HEADER.title)}
-            <p style={{ fontSize: 15, color: t.textMuted, lineHeight: 1.7, maxWidth: 600, marginTop: 16 }}>
+            <p style={{ fontSize: 16, color: t.textMuted, lineHeight: 1.7, maxWidth: "none", marginTop: 16 }}>
               {DATA_HEADER.intro}
             </p>
           </div>
           {dataInFullError && (
-            <p role="status" style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, letterSpacing: 1, color: BRAND.pink, marginTop: 16 }}>
+            <p role="status" style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1, color: BRAND.pink, marginTop: 16 }}>
               Couldn't load the live data for this section. Please refresh the page.
             </p>
           )}
 
-          {/* ── Tab Switcher ── */}
-          <div style={{ display: "flex", marginTop: 40, marginBottom: 56, borderBottom: `2px solid ${t.border}` }}>
-            {([["funding", DATA_HEADER.equityTab], ["ma", DATA_HEADER.maTab]] as const).map(([key, tab]) => {
-              const active = factTab === key;
-              return (
-                <button key={key}
-                  onClick={() => setFactTab(key)}
-                  style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 26, letterSpacing: 2, padding: isMobile ? "8px 18px 10px" : "10px 36px 13px", background: "none", border: "none", borderBottom: active ? `3px solid ${BRAND.pink}` : "3px solid transparent", color: active ? BRAND.pink : t.textMuted, cursor: "pointer", transition: "color 0.2s, border-color 0.2s", marginBottom: -2, outline: "none" }}>
-                  {tab}
-                </button>
-              );
-            })}
+          {/* ── Lead chart: Total / Funding / M&A by year, 2022 to Oct 2026, global ── */}
+          <div style={{ marginTop: 40 }} className="stx-reveal">
+            <div style={{ display: "flex", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
+              <h2 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(26px,3vw,40px)", lineHeight: 0.92, color: t.titleColor, margin: 0 }}>{DATA_HEADER.valueByYear ?? DATA_HEADER_DEFAULT.valueByYear}</h2>
+              <MeasureToggle value={valueMode} onChange={setValueMode} labels={measureLabels} t={t} />
+            </div>
+            <SourceBadge chartId="CHART-02" source="deals (equity, excl. debt) + M&A · GROUP BY year · 1 Jan 2022 – 31 Oct 2026 · global" />
+            {(() => {
+              const bars = valueYearBars(summaryFull?.captionContext, valueMode);
+              const last = bars.find(b => b.year === PARTIAL_YEAR);
+              const prev = bars.find(b => b.year === PARTIAL_YEAR - 1);
+              const what = valueMode === "funding" ? "funding" : valueMode === "ma" ? "disclosed M&A value" : "funding and disclosed M&A value";
+              return (<>
+                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, marginBottom: 56 }}>
+                  {last && prev ? `Jan–Oct 2026 ${what}: ${fmt(last.total_m)} across ${last.deals} deals. Projected full year: ${fmt(last.projected_m ?? 0)}, against ${fmt(prev.total_m)} in 2025.` : ""}
+                </p>
+                {bars.length ? <YearBarChart data={bars} t={t} isPdf={isPdf} /> : (
+                  <div style={{ height: 260, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 4 }} />
+                )}
+                <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 0.5, color: t.textMuted, lineHeight: 1.6, marginTop: 12 }}>
+                  {DATA_HEADER.projectionNote ?? DATA_HEADER_DEFAULT.projectionNote}
+                </p>
+              </>);
+            })()}
           </div>
 
           {/* ════════════════════════════════════════
-              FUNDING TAB
+              FUNDING BREAKDOWNS
           ════════════════════════════════════════ */}
-          {(isPdf || factTab === "funding") && (
+          <div style={{ marginTop: 72 }}>
             <div>
               {/* Continent filter */}
               <ContinentFilterBar value={fundingRegion} onChange={setFundingRegion} t={t} label="Filter by continent" />
 
-              {/* CHART-02: Funding By Year */}
-              <div className="stx-reveal">
-                {fundingHeader(DATA_HEADER.fundingByYear)}
-                <SourceBadge chartId="CHART-02" source="dm_test · SUM(Round_Amount_USD) GROUP BY Deal_Year · VC_Date 2021–2025" />
-                <p style={{ fontSize: 14, color: t.textMuted, maxWidth: 580, lineHeight: 1.8, marginBottom: 40 }}>
-                  {captions?.fundingByYear ?? ""}
-                </p>
-              </div>
-              {data ? <YearBarChart data={fundingYearBars(data.fundingByYear ?? [], fundingYear, data.captionContext?.fundingJanOct2025)} t={t} isPdf={isPdf} /> : (
-                <div style={{ height: 260, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 4 }} />
-              )}
-
               {/* CHART-06: Regional Share */}
-              <div style={{ marginTop: 48 }} className="stx-reveal">
-                {fundingHeader(DATA_HEADER.regionalShare, "clamp(22px,2.8vw,36px)")}
+              <div style={{ marginTop: 24 }} className="stx-reveal">
+                {fundingHeader(DATA_HEADER.regionalShare, "clamp(22px,2.8vw,36px)", measureToggle(regionMode, setRegionMode))}
                 <SourceBadge chartId="CHART-06" source="dm_test · SUM(Round_Amount_USD) GROUP BY VC_Report_Region" />
-                <p style={{ fontSize: 14, color: t.textMuted, maxWidth: 580, lineHeight: 1.8, marginBottom: 20 }}>
-                  {captions?.regionalShare ?? ""}
+                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, margin: "16px 0 16px" }}>
+                  {regionMode === "funding" || !bd ? (captions?.regionalShare ?? "") : mixCaption("region", regionMode)}
                 </p>
                 <div style={{ display: "grid", gridTemplateColumns: isMobile ? "repeat(2,1fr)" : "repeat(4,1fr)", gap: 2, marginTop: 20 }}>
-                  {data?.regionSplit.map(r => (
+                  {regionRows.map(r => (
                     <div key={r.region} style={{ background: t.bgCard, padding: "24px 28px", border: `1px solid ${t.border}` }}>
-                      <div style={{ fontFamily: "'DM Mono',monospace", fontSize: 9, letterSpacing: 3, color: t.textMuted, textTransform: "uppercase", marginBottom: 10 }}>{regionLabels[r.region] || r.region}</div>
+                      <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 3, color: t.textMuted, textTransform: "uppercase", marginBottom: 10 }}>{regionLabels[r.region] || r.region}</div>
                       <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 38, color: t.titleColor, lineHeight: 1 }}>{fmt(r.total_m)}</div>
-                      <div style={{ fontSize: 11, color: t.textMuted, marginTop: 6, fontFamily: "'DM Mono',monospace" }}>
-                        {data?.periodGlobalFunding_m ? pctText(pctOf(r.total_m, data.periodGlobalFunding_m)) : "—"} global · {r.deals} deals
+                      <div style={{ fontSize: 12, color: t.textMuted, marginTop: 6, fontFamily: "'CommitMono','DM Mono',monospace" }}>
+                        {regionDenom ? pctText(pctOf(r.total_m, regionDenom)) : "—"} global · {r.deals} deals
                       </div>
                     </div>
                   ))}
@@ -2391,23 +2529,47 @@ export default function ReportGSTVCR26({ content, preview = false }: {
 
               {/* CHART-03: Top Countries */}
               <div style={{ marginTop: 72 }} className="stx-reveal">
-                {fundingHeader(DATA_HEADER.topCountries)}
-                <SourceBadge chartId="CHART-03" source="dm_test · SUM(Round_Amount_USD) GROUP BY Country · VC_Date 2021–2025" />
-                <p style={{ fontSize: 14, color: t.textMuted, maxWidth: 580, lineHeight: 1.8, marginBottom: 20 }}>
-                  {captions?.topCountries ?? ""}
+                {fundingHeader(DATA_HEADER.topCountries, undefined, measureToggle(countryMode, setCountryMode))}
+                <SourceBadge chartId="CHART-03" source="dm_test · SUM(Round_Amount_USD) GROUP BY Country · VC_Date 2022–Oct 2026" />
+                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, margin: "16px 0 16px" }}>
+                  {countryMode === "funding" || !bd ? (captions?.topCountries ?? "") : mixCaption("country", countryMode)}
                 </p>
-                <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: "4px 48px" }}>
-                  {data?.topCountries.slice(0, 10).map((c, i) => (
-                    <ProgressRow key={c.country} t={t} label={c.country} value={fmt(c.total_m)} pct={(c.total_m / totalCountry) * 100} emoji={getCountryFlag(c.country)} delay={i * 70} isPdf={isPdf} />
-                  ))}
-                </div>
+                {countryRows.length > 0 && (() => {
+                  const top = countryRows.slice(0, 10);
+                  const maxC = Math.max(1, ...top.map(c => c.total_m));
+                  const cols = isMobile ? "28px 1fr 92px" : "40px 220px 1fr 150px 90px";
+                  return (
+                    <div role="table" aria-label="Top countries" style={TBL.wrap}>
+                      <div role="row" style={{ ...TBL.head, gridTemplateColumns: cols }}>
+                        <span role="columnheader">#</span><span role="columnheader">Country</span>{!isMobile && <span role="columnheader">Share of total</span>}<span role="columnheader" style={{ textAlign: "right" }}>Amount</span>{!isMobile && <span role="columnheader" style={{ textAlign: "right" }}>Deals</span>}
+                      </div>
+                      {top.map((c, i) => (
+                        <div key={c.country} role="row" style={{ ...TBL.row(i), gridTemplateColumns: cols }}>
+                          <span role="cell" style={TBL.rank}>{String(i + 1).padStart(2, "0")}</span>
+                          <span role="cell" style={TBL.name}>{flagImg(c.country, 18)}{c.country}</span>
+                          {!isMobile && (
+                            <div role="cell" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                              <div style={{ flex: 1, height: 10, background: t.bgCard, borderRadius: 2 }}>
+                                <div style={{ width: `${(c.total_m / maxC) * 100}%`, height: "100%", background: BRAND.pink, borderRadius: 2 }} />
+                              </div>
+                              <span style={{ ...TBL.mono, minWidth: 44, textAlign: "right" }}>{regionDenom ? pctText(pctOf(c.total_m, regionDenom)) : ""}</span>
+                            </div>
+                          )}
+                          <span role="cell" style={TBL.value}>{fmt(c.total_m)}</span>
+                          {!isMobile && <span role="cell" style={{ ...TBL.mono, textAlign: "right" }}>{c.deals}</span>}
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
+                {maNote("M&A counted by the acquired company's region and country.")}
               </div>
 
               {/* Atlas CTA Banner , same style as ecosystem map */}
               <div style={{
                 marginTop: 56, marginBottom: 56,
                 padding: isMobile ? "32px 20px" : "40px 48px",
-                background: isDark ? "#0c0f1a" : BRAND.darkTitle,
+                background: isDark ? BRAND.night : BRAND.darkTitle,
                 display: "flex", flexDirection: isMobile ? "column" : "row",
                 alignItems: "center", justifyContent: "center", gap: isMobile ? 16 : 32,
                 borderRadius: 12, position: "relative", overflow: "hidden",
@@ -2421,7 +2583,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 <img src="/landing/atlas-wordmark-white.svg" alt="SportsTechX Atlas" style={{ width: isMobile ? 120 : 160, opacity: 0.9, position: "relative", zIndex: 1, flexShrink: 0, objectFit: "contain" }} />
                 <div style={{ position: "relative", zIndex: 1, textAlign: isMobile ? "center" : "left" }}>
                   <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 26, color: "#fff", lineHeight: 1.2, marginBottom: 4 }}>{DATA_HEADER.ctaTitle}</div>
-                  <div style={{ fontSize: isMobile ? 11 : 12, color: "rgba(255,255,255,0.6)" }}>
+                  <div style={{ fontSize: isMobile ? 12 : 12, color: "rgba(255,255,255,0.6)" }}>
                     {DATA_HEADER.ctaText}
                   </div>
                 </div>
@@ -2440,12 +2602,26 @@ export default function ReportGSTVCR26({ content, preview = false }: {
 
               {/* CHART-04: Sector Split */}
               <div style={{ marginTop: 72 }} className="stx-reveal">
-                {fundingHeader(DATA_HEADER.sectorSplit)}
-                <SourceBadge chartId="CHART-04" source="dm_test · SUM(Round_Amount_USD) GROUP BY Sector → Sub-Sector → Sub-Sub-Sector · VC_Date 2021–2025" />
-                <p style={{ fontSize: 14, color: t.textMuted, maxWidth: 580, lineHeight: 1.8, marginBottom: 20 }}>
-                  {captions?.sectorSplit ?? ""}
+                {fundingHeader(DATA_HEADER.sectorSplit, undefined, measureToggle(sectorMode, setSectorMode))}
+                <SourceBadge chartId="CHART-04" source="dm_test · SUM(Round_Amount_USD) GROUP BY Sector → Sub-Sector → Sub-Sub-Sector · VC_Date 2022–Oct 2026" />
+                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, margin: "16px 0 16px" }}>
+                  {sectorMode === "funding" || !bd ? (captions?.sectorSplit ?? "") : mixCaption("sector", sectorMode)}
                 </p>
-                {data?.sectorDrilldown && data.sectorDrilldown.length > 0 ? (
+                {bd && sectorMode !== "funding" ? (
+                  <Suspense fallback={<div style={{ height: 260, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6 }} />}>
+                    <SectorBubbleChart
+                      data={sectorRows.map(r => ({ sector: r.sector, sub_sector: null, sub_sub_sector: null, total_m: r.total_m, deals: r.deals }))}
+                      drill={false}
+                      theme={{ bg: t.bgSec, text: t.text, textMuted: t.textMuted, border: t.border, bgCard: t.bgCard, titleColor: t.titleColor }}
+                      brandColors={{ pink: BRAND.pink, teal: BRAND.teal, tealBright: BRAND.tealBright, navy: BRAND.navy, lightBlue: BRAND.lightBlue, slate: BRAND.slate }}
+                      sectorColors={{ "Activity & Performance": BRAND.athletes, "Fans & Content": BRAND.fans, "Management & Organisation": BRAND.execs }}
+                      sectorSecondaryColors={{ "Activity & Performance": BRAND.athletesSec, "Fans & Content": BRAND.fansSec, "Management & Organisation": BRAND.execsSec }}
+                      sectorLabels={{ "Activity & Performance": "Athlete Tech", "Fans & Content": "Fan Tech", "Management & Organisation": "Executive Tech" }}
+                      isPdf={isPdf}
+                      isMobile={isMobile}
+                    />
+                  </Suspense>
+                ) : data?.sectorDrilldown && data.sectorDrilldown.length > 0 ? (
                   <Suspense fallback={<div style={{ height: 460, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6 }} />}>
                     <SectorBubbleChart
                       data={data.sectorDrilldown}
@@ -2455,28 +2631,44 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                       sectorSecondaryColors={{ "Activity & Performance": BRAND.athletesSec, "Fans & Content": BRAND.fansSec, "Management & Organisation": BRAND.execsSec }}
                       sectorLabels={{ "Activity & Performance": "Athlete Tech", "Fans & Content": "Fan Tech", "Management & Organisation": "Executive Tech" }}
                       isPdf={isPdf}
+                      isMobile={isMobile}
                     />
                   </Suspense>
                 ) : (
                   <div style={{ height: 460, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6 }} />
                 )}
+                {maNote(DATA_HEADER.maAttribution ?? DATA_HEADER_DEFAULT.maAttribution)}
               </div>
 
+              {/* Deal size bands — Raise / Scout only; follows the funding period and continent filter */}
+              <TierGate block="dealSizeBands" bypass={preview} header={<div style={{ marginTop: 72 }}>{fundingHeader(DATA_HEADER.dealSizeBands ?? DATA_HEADER_DEFAULT.dealSizeBands)}</div>} t={t} isMobile={isMobile}>
+                <DealSizeBandsSection
+                  period={fundingYear}
+                  region={fundingRegion}
+                  header={fundingHeader(DATA_HEADER.dealSizeBands ?? DATA_HEADER_DEFAULT.dealSizeBands)}
+                  caption={DATA_HEADER.dealSizeBandsCaption ?? DATA_HEADER_DEFAULT.dealSizeBandsCaption}
+                  t={t}
+                  isMobile={isMobile}
+                />
+              </TierGate>
+
               {/* Sub-Sector Snapshot — live per sub-sector (all of them in the PDF) */}
-              <SubSectorSnapshotSection
-                period={fundingYear}
-                region={fundingRegion}
-                header={fundingHeader(DATA_HEADER.subSectorSnapshot)}
-                t={t}
-                isMobile={isMobile}
-                isPdf={isPdf}
-              />
+              <TierGate block="subSectorSnapshot" bypass={preview} header={fundingHeader(DATA_HEADER.subSectorSnapshot)} t={t} isMobile={isMobile}>
+                <SubSectorSnapshotSection
+                  period={fundingYear}
+                  region={fundingRegion}
+                  header={fundingHeader(DATA_HEADER.subSectorSnapshot)}
+                  t={t}
+                  isMobile={isMobile}
+                  isPdf={isPdf}
+                />
+              </TierGate>
 
               {/* CHART-05: Top Funded Companies — one top-20 list; follows the Equity continent filter (all continents in the PDF) */}
               <div style={{ marginTop: 72 }} className="stx-reveal">
                 {fundingHeader(DATA_HEADER.topFunded)}
                 <SourceBadge chartId="CHART-05" source="dm_test · SUM(Round_Amount_USD) GROUP BY Name · top 20" />
-                <p style={{ fontSize: 14, color: t.textMuted, maxWidth: 580, lineHeight: 1.8, marginBottom: 20 }}>
+                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, margin: "16px 0 16px" }}>
                   {captions?.topFunded ?? ""}
                 </p>
                 {(() => {
@@ -2486,40 +2678,36 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                   }
                   const half = Math.ceil(companies.length / 2);
                   const columns = isMobile ? [companies] : [companies.slice(0, half), companies.slice(half)];
+                  const cols = isMobile ? "28px 1fr 84px" : "40px 1fr 96px";
                   return (
-                    <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 2, marginTop: 24 }}>
+                    <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 16, marginTop: 24, alignItems: "start" }}>
                       {columns.map((col, ci) => (
-                        <div key={ci} style={{ background: t.bgCard, padding: isMobile ? 16 : 28, border: `1px solid ${t.border}` }}>
+                        <div key={ci} role="table" aria-label={`Top funded companies ${ci ? "11 to 20" : "1 to 10"}`} style={TBL.wrap}>
+                          <div role="row" style={{ ...TBL.head, gridTemplateColumns: cols }}>
+                            <span role="columnheader">#</span><span role="columnheader">Company</span><span role="columnheader" style={{ textAlign: "right" }}>Funding</span>
+                          </div>
                           {col.map((co, j) => {
                             const rank = (isMobile ? 0 : ci * half) + j + 1;
                             const logoUrl = companyLogoSrc(co.logo_url, co.website);
                             const displayName = co.name.replace(/\s*\(formerly [^)]+\)/, "");
                             const href = websiteHref(co.website);
-                            const place = [co.country, co.region ? regionLabels[co.region] : null].filter(Boolean).join(" · ");
-                            const logoEl = (
-                              <div style={{ width: 26, height: 26, borderRadius: 4, overflow: "hidden", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
-                                {logoUrl && <img src={logoUrl} alt="" width={26} height={26} style={{ objectFit: "contain", position: "absolute", top: 0, left: 0, zIndex: 1, background: "#fff", borderRadius: 4 }} onError={(e) => { e.currentTarget.style.display = "none"; }} />}
-                                <div style={{ width: 26, height: 26, display: "flex", alignItems: "center", justifyContent: "center", background: BRAND.teal, borderRadius: 4, color: "#fff", fontWeight: 700, fontSize: 11, fontFamily: "'Bebas Neue',sans-serif" }}>{displayName.charAt(0)}</div>
-                              </div>
-                            );
+                            const place = co.city || co.country || "";
+                            const flag = flagImg(co.country);
+                            const logoEl = tableLogo(logoUrl, displayName);
                             return (
-                              <div key={co.name} style={{ padding: isMobile ? "10px 0" : "12px 0", borderBottom: `1px solid ${t.border}`, display: "flex", alignItems: "flex-start", gap: isMobile ? 8 : 10, breakInside: "avoid" }}>
-                                <div style={{ marginTop: 2, flexShrink: 0 }}>
-                                  {href ? <a href={href} target="_blank" rel="noopener noreferrer">{logoEl}</a> : logoEl}
-                                </div>
-                                <div style={{ flex: 1, minWidth: 0 }}>
-                                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                                    <span style={{ color: BRAND.slate, fontFamily: "'DM Mono',monospace", fontSize: 10, minWidth: 22 }}>#{rank}</span>
-                                    <span style={{ color: t.text, fontWeight: 600, fontSize: isMobile ? 12 : 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{displayName}</span>
-                                    <span style={{ fontFamily: "'DM Mono',monospace", fontSize: isMobile ? 11 : 12, color: BRAND.pink, fontWeight: 700, flexShrink: 0, marginLeft: "auto" }}>{fmt(co.total_m)}</span>
+                              <div key={co.name} role="row" style={{ ...TBL.row(j), gridTemplateColumns: cols, breakInside: "avoid", padding: "12px 20px" }}>
+                                <span role="cell" style={TBL.rank}>{String(rank).padStart(2, "0")}</span>
+                                <div role="cell" style={{ display: "flex", gap: 12, minWidth: 0, alignItems: "center" }}>
+                                  <div style={{ flexShrink: 0 }}>{href ? <a href={href} target="_blank" rel="noopener noreferrer">{logoEl}</a> : logoEl}</div>
+                                  <div style={{ minWidth: 0, flex: 1 }}>
+                                    <div style={{ display: "flex", alignItems: "baseline", gap: 10, minWidth: 0, whiteSpace: "nowrap" }}>
+                                      <span style={{ ...TBL.name, overflow: "hidden", textOverflow: "ellipsis", flexShrink: 1, minWidth: 0 }}>{displayName}</span>
+                                      {place && <span style={{ ...TBL.mono, color: t.textMuted, flexShrink: 0 }}>{flag}{place}</span>}
+                                    </div>
+                                    {co.description && <div title={co.description} style={{ fontSize: 14, color: t.textMuted, lineHeight: 1.5, marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{co.description}</div>}
                                   </div>
-                                  {place && (
-                                    <div style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, color: t.textMuted, letterSpacing: "0.04em", textTransform: "uppercase", marginTop: 3 }}>{place}</div>
-                                  )}
-                                  {co.description && (
-                                    <div style={{ fontSize: 11, color: t.textMuted, lineHeight: 1.4, marginTop: 3 }}>{co.description}</div>
-                                  )}
                                 </div>
+                                <span role="cell" style={TBL.value}>{fmt(co.total_m)}</span>
                               </div>
                             );
                           })}
@@ -2531,12 +2719,12 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               </div>
 
             </div>
-          )}
+          </div>
 
           {/* ════════════════════════════════════════
-              M&A TAB
+              M&A BREAKDOWNS
           ════════════════════════════════════════ */}
-          {(isPdf || factTab === "ma") && (
+          <div style={{ marginTop: 88 }}>
             <div>
               {/* Acquiree + Acquirer continent filters */}
               <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 24, marginBottom: 12 }}>
@@ -2544,77 +2732,55 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 <ContinentFilterBar value={maAcquirerRegion} onChange={setMaAcquirerRegion} t={t} label="Acquirer continent" />
               </div>
 
-              {/* CHART-08: M&A By Year */}
-              <div className="stx-reveal">
-                {maHeader(DATA_HEADER.maByYear)}
-                <SourceBadge chartId="CHART-08" source="ma_test_new · SUM(round_amount_usd) GROUP BY acquisition_year · date 2021–2025" />
-                <p style={{ fontSize: 14, color: t.textMuted, maxWidth: 580, lineHeight: 1.8, marginBottom: 40 }}>
-                  {captions?.maByYear ?? ""}
-                </p>
-              </div>
-              {data ? <YearBarChart data={(data.maByYear || []).filter(d => d.year >= 2021 && d.year <= PARTIAL_YEAR)} t={t} isPdf={isPdf} /> : (
-                <div style={{ height: 260, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 4 }} />
-              )}
-
               {/* CHART-09: Notable Acquisitions */}
               {(() => {
                 const maDeals = maDealsQuery.data?.topMaDeals || [];
-                const cols09 = isMobile ? "1fr auto" : "1fr 120px 1fr 120px 70px 100px";
+                const cols09 = isMobile ? "1fr auto" : "1.2fr 150px 1fr 150px 60px 96px";
                 return (
                   <div style={{ marginTop: 72 }} className="stx-reveal">
                     {maHeader(DATA_HEADER.notableAcquisitions)}
-                    <SourceBadge chartId="CHART-09" source="ma_test_new · WHERE round_amount_usd > 0 · ORDER BY round_amount_usd DESC · date 2021–2025" />
-                    <p style={{ fontSize: 14, color: t.textMuted, maxWidth: 580, lineHeight: 1.8, marginBottom: 20 }}>
+                    <SourceBadge chartId="CHART-09" source="ma_test_new · WHERE round_amount_usd > 0 · ORDER BY round_amount_usd DESC · date 2022–Oct 2026" />
+                    <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, margin: "16px 0 16px" }}>
                       {captions?.notableAcquisitions ?? ""}
                     </p>
-                    <div style={{ marginTop: 24, border: `1px solid ${t.border}`, overflow: "hidden", borderRadius: 4 }}>
-                      <div style={{ display: "grid", gridTemplateColumns: cols09, gap: "0 12px", padding: "12px 20px", background: isDark ? "rgba(43,61,143,0.35)" : BRAND.darkTitle, fontFamily: "'DM Mono',monospace", fontSize: 9, letterSpacing: 2, color: BRAND.white, textTransform: "uppercase" }}>
-                        <span>Acquiree</span>{!isMobile && <span>Location</span>}{!isMobile && <span>Acquirer</span>}{!isMobile && <span>Location</span>}{!isMobile && <span>Year</span>}<span style={{ textAlign: "right" }}>Value</span>
+                    <div role="table" aria-label="Notable acquisitions" style={{ ...TBL.wrap, marginTop: 24 }}>
+                      <div role="row" style={{ ...TBL.head, gridTemplateColumns: cols09 }}>
+                        <span role="columnheader">Acquiree</span>{!isMobile && <span role="columnheader">Location</span>}{!isMobile && <span role="columnheader">Acquirer</span>}{!isMobile && <span role="columnheader">Location</span>}{!isMobile && <span role="columnheader">Year</span>}<span role="columnheader" style={{ textAlign: "right" }}>Value</span>
                       </div>
                       {maDealsQuery.isLoading && (
-                        <div style={{ padding: "24px 20px", fontSize: 13, color: t.textMuted, textAlign: "center" }}>Loading…</div>
+                        <div style={{ padding: "24px 20px", fontSize: 16, color: t.textMuted, textAlign: "center" }}>Loading…</div>
                       )}
                       {!maDealsQuery.isLoading && maDeals.slice(0, 10).map((d, i) => {
                         const eeHref = websiteHref(d.acquiree_website);
                         const logoUrl = companyLogoSrc(d.acquiree_logo_url, d.acquiree_website);
-                        const eeFlag = d.acquiree_country ? getCountryFlag(d.acquiree_country) : null;
-                        const erFlag = d.acquirer_country ? getCountryFlag(d.acquirer_country) : null;
+                        const eeFlag = flagImg(d.acquiree_country);
+                        const erFlag = flagImg(d.acquirer_country);
                         const erHref = websiteHref(d.acquirer_website);
                         const erLogoUrl = companyLogoSrc(d.acquirer_logo_url, d.acquirer_website);
                         return (
-                          <div key={i} style={{ display: "grid", gridTemplateColumns: cols09, gap: "0 12px", padding: "14px 20px", borderTop: `1px solid ${t.border}`, fontSize: 13, background: i % 2 === 0 ? "transparent" : t.tableRowAlt, alignItems: "center" }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-                              <a href={eeHref} target="_blank" rel="noopener noreferrer" style={{ flexShrink: 0, textDecoration: "none" }}>
-                                <div style={{ width: 26, height: 26, borderRadius: 4, overflow: "hidden", position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                                  {logoUrl && <img src={logoUrl} alt="" width={26} height={26} style={{ objectFit: "contain", position: "absolute", inset: 0, width: "100%", height: "100%", background: "#fff", borderRadius: 4 }} onError={e => { e.currentTarget.style.display = "none"; }} />}
-                                  <div style={{ width: 26, height: 26, background: BRAND.teal, borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: 11, fontFamily: "'Bebas Neue',sans-serif" }}>{d.acquiree_name.charAt(0)}</div>
-                                </div>
-                              </a>
-                              <span style={{ color: t.text, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: isMobile ? "normal" : "nowrap" }}>
+                          <div key={i} role="row" style={{ ...TBL.row(i), gridTemplateColumns: cols09 }}>
+                            <div role="cell" style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+                              <a href={eeHref} target="_blank" rel="noopener noreferrer" style={{ flexShrink: 0, textDecoration: "none" }}>{tableLogo(logoUrl, d.acquiree_name)}</a>
+                              <span style={{ ...TBL.name, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: isMobile ? "normal" : "nowrap" }}>
                                 {d.acquiree_name}
-                                {isMobile && <span style={{ display: "block", fontFamily: "'DM Mono',monospace", fontSize: 10, color: t.textMuted, fontWeight: 400 }}>{eeFlag} {d.acquiree_city || d.acquiree_country} · {d.acquirer_name} · {d.acquisition_year}</span>}
+                                {isMobile && <span style={{ ...TBL.mono, display: "block", color: t.textMuted, fontWeight: 400, marginTop: 4 }}>{eeFlag}{d.acquiree_city || d.acquiree_country} · {d.acquirer_name} · {d.acquisition_year}</span>}
                               </span>
                             </div>
-                            {!isMobile && <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, color: t.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{eeFlag && <span style={{ marginRight: 4 }}>{eeFlag}</span>}{d.acquiree_city || d.acquiree_country || "—"}</span>}
+                            {!isMobile && <span role="cell" style={{ ...TBL.mono, color: t.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{eeFlag}{d.acquiree_city || d.acquiree_country || "—"}</span>}
                             {!isMobile && (
-                              <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-                                <a href={erHref} target="_blank" rel="noopener noreferrer" style={{ flexShrink: 0, textDecoration: "none" }}>
-                                  <div style={{ width: 26, height: 26, borderRadius: 4, overflow: "hidden", position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                                    {erLogoUrl && <img src={erLogoUrl} alt="" width={26} height={26} style={{ objectFit: "contain", position: "absolute", inset: 0, width: "100%", height: "100%", background: "#fff", borderRadius: 4 }} onError={e => { e.currentTarget.style.display = "none"; }} />}
-                                    <div style={{ width: 26, height: 26, background: BRAND.slate, borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: 11, fontFamily: "'Bebas Neue',sans-serif" }}>{d.acquirer_name.charAt(0)}</div>
-                                  </div>
-                                </a>
-                                <span style={{ color: t.textMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{d.acquirer_name}</span>
+                              <div role="cell" style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+                                <a href={erHref} target="_blank" rel="noopener noreferrer" style={{ flexShrink: 0, textDecoration: "none" }}>{tableLogo(erLogoUrl, d.acquirer_name)}</a>
+                                <span style={{ fontSize: 16, color: t.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{d.acquirer_name}</span>
                               </div>
                             )}
-                            {!isMobile && <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, color: t.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{erFlag && <span style={{ marginRight: 4 }}>{erFlag}</span>}{d.acquirer_city || d.acquirer_country || "—"}</span>}
-                            {!isMobile && <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, color: t.textMuted }}>{d.acquisition_year}</span>}
-                            <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 12, color: BRAND.pink, fontWeight: 700, textAlign: "right" }}>{fmt(d.amount_m ?? 0)}</span>
+                            {!isMobile && <span role="cell" style={{ ...TBL.mono, color: t.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{erFlag}{d.acquirer_city || d.acquirer_country || "—"}</span>}
+                            {!isMobile && <span role="cell" style={{ ...TBL.mono, color: t.textMuted }}>{d.acquisition_year}</span>}
+                            <span role="cell" style={TBL.value}>{fmt(d.amount_m ?? 0)}</span>
                           </div>
                         );
                       })}
                       {!maDealsQuery.isLoading && maDeals.length === 0 && (
-                        <div style={{ padding: "24px 20px", fontSize: 13, color: t.textMuted, textAlign: "center" }}>No acquisitions found for the selected period.</div>
+                        <div style={{ padding: "24px 20px", fontSize: 16, color: t.textMuted, textAlign: "center" }}>No acquisitions found for the selected period.</div>
                       )}
                     </div>
                   </div>
@@ -2622,7 +2788,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               })()}
 
             </div>
-          )}
+          </div>
 
         </div>
       </div>
@@ -2642,12 +2808,14 @@ export default function ReportGSTVCR26({ content, preview = false }: {
     .filter((id) => id in PARTS && !GSTVCR26_HIDDEN_PARTS.includes(id));
 
   return (
-    <div ref={reportContainerRef} style={{ background: t.bg, color: t.text, fontFamily: "'Open Sans','system-ui',sans-serif", overflowX: "hidden", minHeight: "100vh", transition: "background 0.35s, color 0.35s" }}>
+    <div ref={reportContainerRef} style={{ background: t.bg, color: t.text, fontFamily: "'new-frank','Open Sans',system-ui,sans-serif", overflowX: "hidden", minHeight: "100vh", transition: "background 0.35s, color 0.35s" }}>
       {/* ── NAV (shared with every custom report — only the section links differ) ── */}
       <ReportNav ref={navRef}
-        items={[{ href: "#trends", label: NAV.insights }, { href: "#ecomap", label: NAV.ecosystem }, { href: "#unicorns", label: NAV.unicorns ?? "Unicorns" }, { href: "#dealflow", label: NAV.data }]}
+        items={[{ href: "#dealflow", label: NAV.data }, { href: "#unicorns", label: NAV.unicorns ?? "Unicorns" }, { href: "#trends", label: NAV.insights }, { href: "#ecomap", label: NAV.ecosystem }]}
         activeIndex={activeDot} isDark={isDark} isMobile={isMobile} hidden={authGateActive || isPdf} theme={t}
         pdf={{ url: GSTVCR26_PDF_URL, file: "GSTVCR26-LITE.pdf", label: NAV.downloadPdf }}
+        byline
+        brandType
         mobileOpen={mobileMenuOpen} onToggleMobile={() => setMobileMenuOpen(o => !o)} onToggleDark={() => setIsDark((d: boolean) => !d)}
         onNavigate={(href, label, mobile) => {
           trackVCR26("nav_click", mobile ? { section: label, mobile: true } : { section: label });
@@ -2668,7 +2836,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
           position: "fixed", bottom: isMobile ? 20 : 32, right: isMobile ? 20 : 32, zIndex: 140,
           background: BRAND.pink, color: "#fff", border: "none", borderRadius: 50,
           padding: isMobile ? "10px 16px" : "10px 20px",
-          fontFamily: "'DM Mono',monospace", fontSize: 10, letterSpacing: 2, textTransform: "uppercase",
+          fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2, textTransform: "uppercase",
           cursor: "pointer", boxShadow: "0 4px 20px rgba(237,26,94,0.4)",
           opacity: showBackToTop ? 1 : 0, pointerEvents: showBackToTop ? "auto" : "none",
           transform: showBackToTop ? "translateY(0)" : "translateY(12px)",
@@ -2679,62 +2847,43 @@ export default function ReportGSTVCR26({ content, preview = false }: {
         <span style={{ fontSize: 14, lineHeight: 1 }}>↑</span> BACK TO TOP
       </button>}
       {/* ── HERO ────────────────────────────────────────────────────────── */}
-      <section id="stx-hero" style={{ minHeight: isPdf ? "auto" : "100vh", height: isPdf ? "auto" : (isMobile ? "100svh" : "100vh"), position: "relative", display: "flex", alignItems: "center", overflow: "hidden", background: isDark ? "#0c0f1a" : BRAND.darkTitle, margin: 0, padding: isPdf ? "60px 0" : 0, width: "100%" }}>
-        <ParticleCanvas dark={isDark} />
-        {/* Radial overlay */}
-        <div style={{ position: "absolute", inset: 0, background: isDark ? "radial-gradient(ellipse at 25% 50%,transparent 0%,rgba(12,15,26,0.6) 100%)" : "radial-gradient(ellipse at 25% 50%,transparent 0%,rgba(45,59,73,0.5) 100%)" }} />
-        {/* Diagonal accent lines */}
-        <div style={{ position: "absolute", top: 0, left: "38%", width: 2, height: "140%", background: `linear-gradient(to bottom, transparent 10%, rgba(237,26,94,0.15) 50%, transparent 90%)`, transform: "rotate(15deg)", transformOrigin: "top center", pointerEvents: "none" }} />
-        <div style={{ position: "absolute", top: 0, left: "42%", width: 1, height: "140%", background: `linear-gradient(to bottom, transparent 15%, rgba(237,26,94,0.08) 50%, transparent 85%)`, transform: "rotate(12deg)", transformOrigin: "top center", pointerEvents: "none" }} />
+      <section id="stx-hero" style={{ minHeight: isPdf ? "auto" : "100vh", height: isPdf ? "auto" : (isMobile ? "100svh" : "100vh"), position: "relative", display: "flex", alignItems: "center", overflow: "hidden", background: `linear-gradient(110deg, ${BRAND.night} 0%, ${BRAND.darkTitle} 55%, #31384C 100%)`, margin: 0, padding: isPdf ? "60px 0" : 0, width: "100%" }}>
+        <ParticleCanvas dark />
         {/* Grid dot pattern */}
-        <div style={{ position: "absolute", inset: 0, opacity: isDark ? 0.06 : 0.08, backgroundImage: "radial-gradient(circle, currentColor 1px, transparent 1px)", backgroundSize: "32px 32px", color: "#fff", pointerEvents: "none" }} />
-        {/* Soft pink glow behind cards area */}
-        <div style={{ position: "absolute", top: "20%", right: "10%", width: "50%", height: "60%", background: "radial-gradient(ellipse, rgba(237,26,94,0.08) 0%, transparent 70%)", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", inset: 0, opacity: 0.05, backgroundImage: "radial-gradient(circle, currentColor 1px, transparent 1px)", backgroundSize: "32px 32px", color: "#fff", pointerEvents: "none" }} />
 
         <div ref={heroContentRef} style={{
           position: "relative", zIndex: 2, width: "100%", maxWidth: 1360, margin: "0 auto",
           padding: isMobile ? "0px 20px" : "120px 48px 80px",
-          display: "flex", alignItems: isMobile ? "center" : "flex-start", justifyContent: isMobile ? "center" : undefined, gap: isMobile ? 0 : 64,
+          display: "flex", alignItems: "center", gap: isMobile ? 0 : 64,
           flexDirection: isMobile ? "column" : "row", willChange: "transform",
         }}>
           {/* Left , Title (on mobile this is the only thing in the hero) */}
-          <div style={{ flex: isMobile ? "none" : "1 1 auto", maxWidth: isMobile ? "100%" : "50%" }}>
-            <h1 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? "clamp(64px,18vw,96px)" : "clamp(72px,8vw,130px)", lineHeight: 0.92, letterSpacing: -1, margin: 0 }}>
-              <span style={{ display: "block", background: "linear-gradient(135deg,#fff 0%,rgba(255,255,255,0.7) 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-                {HERO.titleLine1}
-              </span>
-              <span style={{ display: "block", background: `linear-gradient(135deg,${BRAND.pink},#ff6b9d)`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-                {HERO.titleLine2}
-              </span>
-              <span style={{ display: "block", background: "linear-gradient(135deg,#fff 0%,rgba(255,255,255,0.7) 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-                {HERO.titleLine3}
-              </span>
-              <span style={{ display: "block", background: "linear-gradient(135deg,#fff 0%,rgba(255,255,255,0.7) 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-                {HERO.titleLine4}{" "}
-                <span style={{ background: `linear-gradient(135deg,${BRAND.pink},#ff6b9d)`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>{HERO.titleYear}</span>
-              </span>
+          <div style={{ flex: isMobile ? "none" : "1 1 auto", maxWidth: isMobile ? "100%" : "50%", color: "#fff" }}>
+            <h1 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 64 : "clamp(64px,7vw,96px)", lineHeight: 0.92, margin: 0, fontWeight: 400 }}>
+              <span style={{ display: "block" }}>{HERO.titleLine1}</span>
+              <span style={{ display: "block", color: BRAND.pink }}>{HERO.titleLine2}</span>
+              <span style={{ display: "block" }}>{HERO.titleLine3}</span>
+              <span style={{ display: "block" }}>{HERO.titleLine4}{" "}<span style={{ color: BRAND.pink }}>{HERO.titleYear}</span></span>
             </h1>
             {/* Accent bar */}
-            <div style={{ width: 48, height: 3, background: `linear-gradient(to right,${BRAND.pink},#ff6b9d)`, borderRadius: 2, marginTop: 24 }} />
-            <p style={{ fontSize: isMobile ? 12 : 13, fontWeight: 500, lineHeight: 1.7, color: "rgba(255,255,255,0.85)", marginTop: 16, maxWidth: 560 }}>{HERO.intro}</p>
+            <div style={{ width: 48, height: 4, background: BRAND.pink, borderRadius: 1, marginTop: 24 }} />
+            <p style={{ fontSize: 16, lineHeight: 1.6, color: "rgba(255,255,255,0.85)", marginTop: 16, maxWidth: 560 }}>{HERO.intro}</p>
             {/* Logos */}
-            <div style={{ display: "flex", alignItems: "flex-start", gap: 28, marginTop: 28, flexWrap: "wrap" }}>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 9, color: "rgba(190,208,227,0.45)", letterSpacing: 2, textTransform: "uppercase" }}>{HERO.presentedBy}</span>
-                <img src="/landing/atlas-wordmark-white.svg" alt="SportsTechX" style={{ height: 33, opacity: 0.9 }} />
-              </div>
-              <div style={{ width: 1, alignSelf: "stretch", background: "rgba(190,208,227,0.2)" }} />
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 9, color: "rgba(190,208,227,0.45)", letterSpacing: 2, textTransform: "uppercase" }}>{HERO.poweredBy}</span>
-                <img src={isThisReport ? "/peak-logo-nav.webp" : "/peak-logo.jpeg"} alt="PEAK" style={{ height: isThisReport ? 28 : 36, borderRadius: 6, opacity: 0.9 }} />
-              </div>
+            <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 10 : 14, flexWrap: "wrap", marginTop: 28, opacity: 0.9 }}>
+              <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: "rgba(255,255,255,0.6)", letterSpacing: "0.08em", textTransform: "uppercase" }}>{HERO.presentedBy}</span>
+              <img src="/landing/atlas-wordmark-white.svg" alt="Atlas" style={{ height: isMobile ? 24 : 30 }} />
+              <span className="stx-byline" style={{ fontSize: isMobile ? 13 : 15, color: "rgba(255,255,255,0.75)" }}>by</span>
+              <a href="https://sportstechx.com" target="_blank" rel="noopener noreferrer" aria-label="SportsTechX" style={{ display: "inline-flex" }}>
+                <img src="/stx_white_horizontal.png" alt="SportsTechX" style={{ height: isMobile ? 26 : 32, width: "auto" }} />
+              </a>
             </div>
           </div>
 
           {/* Right , Summary cards (desktop only , on mobile these are in a separate section below) */}
           {!isMobile && <div style={{ flex: "0 1 580px", display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 12, minWidth: 0 }}>
             {summaryCards.map((card) => (
-              <SummaryCardView key={card.id} card={card} icon={STAT_ICONS[card.icon](isDark ? t.textMuted : BRAND.darkTitle)} t={t} isDark={isDark} compact={false} isPdf={isPdf} onOpen={openSummaryTarget} />
+              <SummaryCardView key={card.id} card={card} icon={STAT_ICONS[card.icon](DARK.textMuted)} t={DARK} isDark compact={false} isPdf={isPdf} onOpen={openSummaryTarget} />
             ))}
           </div>}
         </div>
@@ -2742,12 +2891,12 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       </section>
       {/* ── Mobile Summary Cards (separate section , horizontal rows) ── */}
       {isMobile && (
-        <section style={{ minHeight: "100svh", display: "flex", alignItems: "center", justifyContent: "center", background: isDark ? "#0c0f1a" : BRAND.darkTitle, padding: "40px 16px", position: "relative", overflow: "hidden" }}>
+        <section style={{ minHeight: "100svh", display: "flex", alignItems: "center", justifyContent: "center", background: BRAND.night, padding: "40px 16px", position: "relative", overflow: "hidden" }}>
           {/* Subtle background pattern */}
           <div style={{ position: "absolute", inset: 0, opacity: isDark ? 0.04 : 0.06, backgroundImage: "radial-gradient(circle, currentColor 1px, transparent 1px)", backgroundSize: "32px 32px", color: "#fff", pointerEvents: "none" }} />
           <div style={{ position: "relative", zIndex: 1, width: "100%", height: "calc(100svh - 140px)", display: "flex", flexDirection: "column", gap: 10 }}>
             {summaryCards.map((card) => (
-              <SummaryCardView key={card.id} card={card} icon={STAT_ICONS[card.icon](isDark ? t.textMuted : BRAND.darkTitle)} t={t} isDark={isDark} compact isPdf={isPdf} onOpen={openSummaryTarget} />
+              <SummaryCardView key={card.id} card={card} icon={STAT_ICONS[card.icon](DARK.textMuted)} t={DARK} isDark compact isPdf={isPdf} onOpen={openSummaryTarget} />
             ))}
           </div>
         </section>
@@ -2783,24 +2932,31 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       */}
 
 
+      {/* ── ABOUT THIS REPORT + REPORT PARTNERS (shared report template, above the first charts) ── */}
+      <ReportAbout content={ABOUT} theme={t} isDark={isDark} isMobile={isMobile}
+        onAnchor={(href) => { const el = document.querySelector(href); if (el) lenisRef.current?.scrollTo(el as HTMLElement, { offset: -72, duration: 1.4 }); }} />
+
       {partOrder.map((id) => <React.Fragment key={id}>{PARTS[id]}</React.Fragment>)}
 
+      {/* ── METHODOLOGY (shared report template) ── */}
+      <ReportMethodologyNote content={METHODOLOGY} theme={t} isMobile={isMobile} />
+
       {/* ── CLOSING QUOTE ───────────────────────────────────────────────── */}
-      <div id="closing" style={{ background: isDark ? BRAND.darkTitle : BRAND.lightBlue, padding: isMobile ? "48px 0" : "88px 0" }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px", textAlign: "center" }}>
-          <p style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(28px,4vw,52px)", lineHeight: 1.1, maxWidth: 860, margin: "0 auto 24px", color: isDark ? BRAND.white : BRAND.darkTitle }}>
-            {CLOSING.quote}
+      <div id="closing" style={{ background: isDark ? BRAND.darkTitle : BRAND.cream, padding: isMobile ? "48px 0 32px" : "88px 0 40px" }}>
+        <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px" }}>
+          <p style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(28px,4vw,52px)", lineHeight: 1.1, maxWidth: "none", margin: 0, color: isDark ? BRAND.white : BRAND.darkTitle }}>
+            {(() => {
+              /* Last sentence on its own line ("It is the infrastructure of modern sport.") */
+              const parts = String(CLOSING.quote).split(/(?<=[.!?])\s+/);
+              if (parts.length < 2) return CLOSING.quote;
+              return <>{parts.slice(0, -1).join(" ")}<br />{parts[parts.length - 1]}</>;
+            })()}
           </p>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-            <a href="https://www.atlas.sportstechx.com" target="_blank" rel="noopener noreferrer" style={{ lineHeight: 0 }}>
-              <img src={isDark ? "/landing/atlas-wordmark-white.svg" : "/landing/atlas-wordmark-dark.svg"} alt="Atlas" style={{ height: isMobile ? 26 : 32, opacity: 0.9 }} />
-            </a>
-            <cite style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, letterSpacing: 2, color: BRAND.pink, fontStyle: "normal" }}>
-              {CLOSING.cite}
-            </cite>
-          </div>
         </div>
       </div>
+
+      {/* ── CREDITS + IMPRINT (shared report template), continuing the closing block ── */}
+      <ReportCredits content={CREDITS} theme={{ ...t, text: isDark ? BRAND.white : BRAND.darkTitle, textMuted: isDark ? "rgba(255,255,255,0.65)" : t.textMuted }} isMobile={isMobile} background={isDark ? BRAND.darkTitle : BRAND.cream} compactTop />
 
       {/* ── FOOTER (the exact Atlas landing footer) ─────────────────────── */}
       <div className="lp"><LandingFooter /></div>

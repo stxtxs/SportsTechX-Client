@@ -36,6 +36,8 @@ export interface PartnerFeatureContent {
   person: { name: string; role: string; photo: string; alt: string };
   images: PartnerImage[];
   mosaicAria: string;
+  /** Optional byline under the images; `linkText` inside `text` links to `href`. */
+  mosaicCaption?: { text: string; linkText?: string; href?: string };
 }
 
 const ASSETS = "/reports/benchmark26/gp-bullhound";

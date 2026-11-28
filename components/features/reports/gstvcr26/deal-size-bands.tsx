@@ -25,6 +25,8 @@ const LABELS: Record<Band, string> = {
   undisclosed: "Undisclosed amount",
 };
 const MONO = "'CommitMono','DM Mono',monospace";
+/** Share figures are highlighted in brand Red so both % columns read at a glance. */
+const pct = (n: number | null) => n == null ? null : <span style={{ color: BRAND.pink, fontWeight: 700 }}> · {n}%</span>;
 
 export function DealSizeBandsSection({ period, region, header, caption, t, isMobile }: {
   period: Period;
@@ -58,6 +60,7 @@ export function DealSizeBandsSection({ period, region, header, caption, t, isMob
           </div>
           {rows.map((r, i) => {
             const share = total && r.band !== "undisclosed" ? Math.round((r.total_m / total) * 100) : null;
+            const dealShare = deals ? Math.round((r.deals / deals) * 100) : null;
             return (
               <div key={r.band} role="row" style={{ display: "grid", gridTemplateColumns: isMobile ? "110px 1fr" : "160px 1fr 1fr", gap: 16, alignItems: "center", padding: "14px 20px", borderTop: i ? `1px solid ${t.border}` : "none" }}>
                 <span role="cell" style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", color: t.titleColor }}>{LABELS[r.band]}</span>
@@ -69,17 +72,17 @@ export function DealSizeBandsSection({ period, region, header, caption, t, isMob
                       <div style={{ flex: isMobile ? "none" : 1, width: isMobile ? "100%" : undefined, height: 10, background: t.bgCard, borderRadius: 2 }}>
                         <div style={{ width: `${(r.total_m / max) * 100}%`, height: "100%", background: BRAND.pink, borderRadius: 2 }} />
                       </div>
-                      <span style={{ fontFamily: MONO, fontSize: 12, color: t.text, minWidth: isMobile ? 64 : 110, textAlign: "right" }}>{money(r.total_m)}{share != null ? ` · ${share}%` : ""}</span>
+                      <span style={{ fontFamily: MONO, fontSize: 12, color: t.text, minWidth: isMobile ? 64 : 110, textAlign: "right" }}>{money(r.total_m)}{pct(share)}</span>
                     </div>
                   )}
-                  {isMobile && <div style={{ fontFamily: MONO, fontSize: 12, color: t.textMuted, marginTop: 4 }}>{r.deals} rounds</div>}
+                  {isMobile && <div style={{ fontFamily: MONO, fontSize: 12, color: t.textMuted, marginTop: 4 }}>{r.deals} rounds{pct(dealShare)}</div>}
                 </div>
                 {!isMobile && (
                   <div role="cell" style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <div style={{ flex: 1, height: 10, background: t.bgCard, borderRadius: 2 }}>
                       <div style={{ width: `${(r.deals / maxDeals) * 100}%`, height: "100%", background: BRAND.darkTitle, opacity: 0.55, borderRadius: 2 }} />
                     </div>
-                    <span style={{ fontFamily: MONO, fontSize: 12, color: t.text, minWidth: 40, textAlign: "right" }}>{r.deals}</span>
+                    <span style={{ fontFamily: MONO, fontSize: 12, color: t.text, minWidth: 72, textAlign: "right" }}>{r.deals}{pct(dealShare)}</span>
                   </div>
                 )}
               </div>

@@ -46,6 +46,8 @@ import { Users, Building2, Activity, Bot, Trophy, TrendingUp, Lightbulb, BarChar
 import { ArrowsPointingInIcon, ClockIcon, PaperAirplaneIcon, CurrencyDollarIcon, SparklesIcon, UserGroupIcon, GlobeAltIcon, ArrowTrendingUpIcon, MinusCircleIcon, ArrowsRightLeftIcon } from "@heroicons/react/24/outline";
 import { INNOVATORS_DATA } from "../gster26/data/gster26-innovators-data";
 import { getCountryFlag } from "./flags";
+import { countryToIso } from "@/lib/countries";
+
 import { track } from "@/lib/analytics";
 import { ReportNav } from "../report-nav";
 import { dataInFullCaptions } from "./captions";
@@ -56,6 +58,13 @@ import { DealSizeBandsSection } from "./deal-size-bands";
 import { toReportSectorKeys } from "./sector-keys";
 import { renameSectorLabels } from "./sector-labels";
 import { money, millions, pctOf, pctText, round1 } from "./format";
+
+/** Image flag (flagcdn), so it renders on Windows too, where emoji flags show as letters. */
+const flagImg = (country?: string | null, size = 16) => {
+  const iso = countryToIso(country);
+  if (!iso) return null;
+  return <img src={`https://flagcdn.com/${iso.toLowerCase()}.svg`} alt="" aria-hidden width={size} height={Math.round(size * 0.75)} loading="lazy" style={{ width: size, height: Math.round(size * 0.75), objectFit: "cover", borderRadius: 2, display: "inline-block", verticalAlign: "-1px", marginRight: 6 }} />;
+};
 
 // The downloadable "lite" PDF lives in Supabase storage (public_bucket), not in
 // the repo. `?download` makes Supabase serve it as an attachment — the HTML
@@ -2539,7 +2548,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                       {top.map((c, i) => (
                         <div key={c.country} role="row" style={{ ...TBL.row(i), gridTemplateColumns: cols }}>
                           <span role="cell" style={TBL.rank}>{String(i + 1).padStart(2, "0")}</span>
-                          <span role="cell" style={TBL.name}>{getCountryFlag(c.country)} {c.country}</span>
+                          <span role="cell" style={TBL.name}>{flagImg(c.country, 18)}{c.country}</span>
                           {!isMobile && (
                             <div role="cell" style={{ display: "flex", alignItems: "center", gap: 10 }}>
                               <div style={{ flex: 1, height: 10, background: t.bgCard, borderRadius: 2 }}>
@@ -2684,7 +2693,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                             const displayName = co.name.replace(/\s*\(formerly [^)]+\)/, "");
                             const href = websiteHref(co.website);
                             const place = co.city || co.country || "";
-                            const flag = co.country ? getCountryFlag(co.country) : null;
+                            const flag = flagImg(co.country);
                             const logoEl = tableLogo(logoUrl, displayName);
                             return (
                               <div key={co.name} role="row" style={{ ...TBL.row(j), gridTemplateColumns: cols, breakInside: "avoid", padding: "12px 20px" }}>
@@ -2694,7 +2703,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                                   <div style={{ minWidth: 0, flex: 1 }}>
                                     <div style={{ display: "flex", alignItems: "baseline", gap: 10, minWidth: 0, whiteSpace: "nowrap" }}>
                                       <span style={{ ...TBL.name, overflow: "hidden", textOverflow: "ellipsis", flexShrink: 1, minWidth: 0 }}>{displayName}</span>
-                                      {place && <span style={{ ...TBL.mono, color: t.textMuted, flexShrink: 0 }}>{flag && <span style={{ marginRight: 4 }}>{flag}</span>}{place}</span>}
+                                      {place && <span style={{ ...TBL.mono, color: t.textMuted, flexShrink: 0 }}>{flag}{place}</span>}
                                     </div>
                                     {co.description && <div title={co.description} style={{ fontSize: 14, color: t.textMuted, lineHeight: 1.5, marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{co.description}</div>}
                                   </div>
@@ -2745,8 +2754,8 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                       {!maDealsQuery.isLoading && maDeals.slice(0, 10).map((d, i) => {
                         const eeHref = websiteHref(d.acquiree_website);
                         const logoUrl = companyLogoSrc(d.acquiree_logo_url, d.acquiree_website);
-                        const eeFlag = d.acquiree_country ? getCountryFlag(d.acquiree_country) : null;
-                        const erFlag = d.acquirer_country ? getCountryFlag(d.acquirer_country) : null;
+                        const eeFlag = flagImg(d.acquiree_country);
+                        const erFlag = flagImg(d.acquirer_country);
                         const erHref = websiteHref(d.acquirer_website);
                         const erLogoUrl = companyLogoSrc(d.acquirer_logo_url, d.acquirer_website);
                         return (
@@ -2755,17 +2764,17 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                               <a href={eeHref} target="_blank" rel="noopener noreferrer" style={{ flexShrink: 0, textDecoration: "none" }}>{tableLogo(logoUrl, d.acquiree_name)}</a>
                               <span style={{ ...TBL.name, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: isMobile ? "normal" : "nowrap" }}>
                                 {d.acquiree_name}
-                                {isMobile && <span style={{ ...TBL.mono, display: "block", color: t.textMuted, fontWeight: 400, marginTop: 4 }}>{eeFlag} {d.acquiree_city || d.acquiree_country} · {d.acquirer_name} · {d.acquisition_year}</span>}
+                                {isMobile && <span style={{ ...TBL.mono, display: "block", color: t.textMuted, fontWeight: 400, marginTop: 4 }}>{eeFlag}{d.acquiree_city || d.acquiree_country} · {d.acquirer_name} · {d.acquisition_year}</span>}
                               </span>
                             </div>
-                            {!isMobile && <span role="cell" style={{ ...TBL.mono, color: t.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{eeFlag && <span style={{ marginRight: 4 }}>{eeFlag}</span>}{d.acquiree_city || d.acquiree_country || "—"}</span>}
+                            {!isMobile && <span role="cell" style={{ ...TBL.mono, color: t.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{eeFlag}{d.acquiree_city || d.acquiree_country || "—"}</span>}
                             {!isMobile && (
                               <div role="cell" style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
                                 <a href={erHref} target="_blank" rel="noopener noreferrer" style={{ flexShrink: 0, textDecoration: "none" }}>{tableLogo(erLogoUrl, d.acquirer_name)}</a>
                                 <span style={{ fontSize: 16, color: t.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{d.acquirer_name}</span>
                               </div>
                             )}
-                            {!isMobile && <span role="cell" style={{ ...TBL.mono, color: t.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{erFlag && <span style={{ marginRight: 4 }}>{erFlag}</span>}{d.acquirer_city || d.acquirer_country || "—"}</span>}
+                            {!isMobile && <span role="cell" style={{ ...TBL.mono, color: t.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{erFlag}{d.acquirer_city || d.acquirer_country || "—"}</span>}
                             {!isMobile && <span role="cell" style={{ ...TBL.mono, color: t.textMuted }}>{d.acquisition_year}</span>}
                             <span role="cell" style={TBL.value}>{fmt(d.amount_m ?? 0)}</span>
                           </div>

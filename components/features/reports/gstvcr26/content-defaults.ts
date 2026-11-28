@@ -550,7 +550,7 @@ export const METHODOLOGY_DEFAULT = {
 
 /** Thank-you line and imprint, last block before the site footer (shared ReportCredits). */
 export const CREDITS_DEFAULT = {
-  thanks: "With thanks to the SportsTechX team, our report partner GP Bullhound, and every founder and investor who shared their view of the market.",
+  thanks: "With thanks to the SportsTechX team, our report partner GP Bullhound, and everyone who takes the time to read our reports.",
   imprintHeading: "Imprint",
   imprint: {
     publisher: "SportsTechX GmbH, Berlin",

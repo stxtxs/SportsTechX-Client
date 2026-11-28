@@ -155,9 +155,12 @@ interface Props {
   formatValue?: (v: number) => string;
   dealLabel?: string;
   isPdf?: boolean;
+  /** false: sector rows only (Total and M&A views have no sub-sector data). */
+  drill?: boolean;
+  isMobile?: boolean;
 }
 
-export default function SectorDrilldownChart({ data, theme, brandColors, sectorColors, sectorSecondaryColors, sectorLabels, formatValue, dealLabel, isPdf = false }: Props) {
+export default function SectorDrilldownChart({ data, theme, brandColors, sectorColors, sectorSecondaryColors, sectorLabels, formatValue, dealLabel, isPdf = false, drill = true, isMobile = false }: Props) {
   const fmtVal = formatValue ?? fmt;
   const secLabel = dealLabel ?? 'deals';
   const hierarchy = buildHierarchy(data);
@@ -185,137 +188,102 @@ export default function SectorDrilldownChart({ data, theme, brandColors, sectorC
     });
   };
 
-  return (
-    <div style={{ width: '100%' }}>
-      {hierarchy.map((sector, si) => {
-        const isOpen = openSectors.has(sector.label);
-        const secColor = getSectorColor(sector.label);
+  const caret = (open: boolean, color: string) => (
+    <span aria-hidden style={{
+      fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color,
+      display: 'inline-block', width: 14, transition: 'transform 0.25s',
+      transform: open ? 'rotate(90deg)' : 'rotate(0deg)',
+    }}>▶</span>
+  );
+  const pctOf = (v: number) => `${((v / totalSector) * 100).toFixed(1)}%`;
+  const numbers = (v: number, deals: number, color: string, size: number) => (
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, flexShrink: 0 }}>
+      {!isMobile && <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: theme.textMuted }}>{deals} {secLabel} · {pctOf(v)}</span>}
+      <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: size, color, fontWeight: 700, minWidth: isMobile ? 0 : 72, textAlign: 'right' }}>{fmtVal(v)}</span>
+    </div>
+  );
 
+  /* One box per sector. Sub-sectors and sub-sub-sectors open inside the same box,
+     as indented rows without their own borders. `drill={false}` shows sectors only. */
+  return (
+    <div style={{ width: '100%', display: 'grid', gap: 10 }}>
+      {hierarchy.map((sector, si) => {
+        const canOpen = drill && sector.subs.some(sub => sub.label !== 'Other' || sub.subSubs.length > 1);
+        const isOpen = canOpen && openSectors.has(sector.label);
+        const secColor = getSectorColor(sector.label);
+        const subColor = getSectorSecColor(sector.label);
         return (
-          <div key={sector.label} style={{ marginBottom: 2 }}>
-            {/* Sector row */}
+          <div key={sector.label} style={{ border: `1px solid ${isOpen ? secColor + '55' : theme.border}`, borderRadius: 6, transition: 'border-color 0.2s' }}>
             <div
-              onClick={() => toggleSector(sector.label)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                cursor: 'pointer',
-                padding: '10px 14px',
-                background: isOpen ? `${secColor}10` : 'transparent',
-                border: `1px solid ${isOpen ? secColor + '44' : theme.border}`,
-                borderRadius: 4,
-                transition: 'all 0.2s',
-                userSelect: 'none',
-              }}
+              role={canOpen ? 'button' : undefined}
+              tabIndex={canOpen ? 0 : undefined}
+              aria-expanded={canOpen ? isOpen : undefined}
+              onClick={() => canOpen && toggleSector(sector.label)}
+              onKeyDown={(e) => { if (canOpen && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleSector(sector.label); } }}
+              style={{ padding: isMobile ? '14px 14px' : '16px 20px', cursor: canOpen ? 'pointer' : 'default', userSelect: 'none' }}
             >
-              <div style={{ flex: 1 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{
-                      fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2,
-                      color: isOpen ? secColor : theme.textMuted,
-                      textTransform: 'uppercase', minWidth: 18,
-                      transition: 'transform 0.25s',
-                      display: 'inline-block',
-                      transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)',
-                    }}>▶</span>
-                    <span style={{ fontSize: 14, fontWeight: 600, color: theme.text }}>{getSectorLabel(sector.label)}</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                    <span style={{ fontSize: 12, color: theme.textMuted }}>{((sector.value / totalSector) * 100).toFixed(1)}%</span>
-                    <span style={{ fontSize: 13, color: secColor, fontWeight: 700 }}>{fmtVal(sector.value)}</span>
-                  </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                  {canOpen && caret(isOpen, isOpen ? secColor : theme.textMuted)}
+                  <span style={{ width: 10, height: 10, borderRadius: '50%', background: secColor, flexShrink: 0 }} />
+                  <span style={{ fontSize: 16, fontWeight: 600, color: theme.titleColor }}>{getSectorLabel(sector.label)}</span>
                 </div>
-                <AnimBar pct={(sector.value / totalSector) * 100} color={secColor} trackColor={theme.border} height={3} delay={si * 60} isPdf={isPdf} />
+                {numbers(sector.value, sector.deals, secColor, 14)}
               </div>
+              <AnimBar pct={(sector.value / totalSector) * 100} color={secColor} trackColor={theme.border} height={6} delay={si * 60} isPdf={isPdf} />
             </div>
 
-            {/* Sub-sectors */}
-            <Collapsible open={isOpen}>
-              <div style={{ paddingLeft: 20, paddingTop: 4 }}>
-                {sector.subs.map((sub, subi) => {
-                  const subKey = `${sector.label}::${sub.label}`;
-                  const isSubOpen = openSubs.has(subKey);
-                  const subColor = getSectorSecColor(sector.label);
-
-                  return (
-                    <div key={sub.label} style={{ marginBottom: 2 }}>
-                      {/* Sub-sector row */}
-                      <div
-                        onClick={(e) => { e.stopPropagation(); toggleSub(subKey); }}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          cursor: sub.subSubs.length > 0 ? 'pointer' : 'default',
-                          padding: '8px 12px',
-                          background: isSubOpen ? `${subColor}10` : 'transparent',
-                          border: `1px solid ${isSubOpen ? subColor + '44' : theme.border}`,
-                          borderRadius: 3,
-                          transition: 'all 0.2s',
-                          userSelect: 'none',
-                        }}
-                      >
-                        <div style={{ flex: 1 }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                              {sub.subSubs.length > 0 && (
-                                <span style={{
-                                  fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1,
-                                  color: isSubOpen ? subColor : theme.textMuted,
-                                  textTransform: 'uppercase', minWidth: 14,
-                                  transition: 'transform 0.25s',
-                                  display: 'inline-block',
-                                  transform: isSubOpen ? 'rotate(90deg)' : 'rotate(0deg)',
-                                }}>▶</span>
-                              )}
-                              <span style={{ fontSize: 12, color: theme.text }}>{sub.label}</span>
+            {canOpen && (
+              <Collapsible open={isOpen}>
+                <div style={{ padding: isMobile ? '0 14px 12px 20px' : '0 20px 14px 44px', display: 'grid', gap: 2 }}>
+                  {sector.subs.map((sub, subi) => {
+                    const subKey = `${sector.label}::${sub.label}`;
+                    const subCanOpen = sub.subSubs.length > 0 && !(sub.subSubs.length === 1 && sub.subSubs[0].label === 'Other');
+                    const isSubOpen = subCanOpen && openSubs.has(subKey);
+                    return (
+                      <div key={sub.label}>
+                        <div
+                          role={subCanOpen ? 'button' : undefined}
+                          tabIndex={subCanOpen ? 0 : undefined}
+                          aria-expanded={subCanOpen ? isSubOpen : undefined}
+                          onClick={(e) => { e.stopPropagation(); if (subCanOpen) toggleSub(subKey); }}
+                          onKeyDown={(e) => { if (subCanOpen && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleSub(subKey); } }}
+                          style={{ padding: '8px 0', cursor: subCanOpen ? 'pointer' : 'default', userSelect: 'none' }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                              {subCanOpen ? caret(isSubOpen, isSubOpen ? subColor : theme.textMuted) : <span style={{ width: 14 }} />}
+                              <span style={{ fontSize: 16, color: theme.text }}>{sub.label}</span>
                             </div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                              <span style={{ fontSize: 12, color: theme.textMuted }}>{((sub.value / totalSector) * 100).toFixed(1)}%</span>
-                              <span style={{ fontSize: 12, color: subColor, fontWeight: 700 }}>{fmtVal(sub.value)}</span>
-                            </div>
+                            {numbers(sub.value, sub.deals, theme.text, 12)}
                           </div>
-                          <AnimBar pct={(sub.value / totalSector) * 100} color={subColor} trackColor={theme.border} height={2} delay={subi * 45} isPdf={isPdf} />
+                          <div style={{ paddingLeft: 22 }}>
+                            <AnimBar pct={(sub.value / totalSector) * 100} color={subColor} trackColor={theme.border} height={3} delay={subi * 45} isPdf={isPdf} />
+                          </div>
                         </div>
-                      </div>
-
-                      {/* Sub-sub-sectors */}
-                      {sub.subSubs.length > 0 && (
-                        <Collapsible open={isSubOpen}>
-                          <div style={{ paddingLeft: 20, paddingTop: 3, paddingBottom: 6 }}>
-                            {sub.subSubs.map((ss, ssi) => (
-                              <div key={ss.label} style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                padding: '7px 12px',
-                                marginBottom: 2,
-                                background: 'transparent',
-                                border: `1px solid ${theme.border}`,
-                                borderRadius: 3,
-                              }}>
-                                <div style={{ flex: 1 }}>
-                                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <span style={{ fontSize: 12, color: theme.textMuted }}>{ss.label}</span>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                                      <span style={{ fontSize: 12, color: theme.textMuted }}>{((ss.value / totalSector) * 100).toFixed(1)}%</span>
-                                      <span style={{ fontSize: 12, color: subColor, fontWeight: 700 }}>{fmtVal(ss.value)}</span>
-                                    </div>
+                        {subCanOpen && (
+                          <Collapsible open={isSubOpen}>
+                            <div style={{ paddingLeft: isMobile ? 22 : 22, paddingBottom: 6, display: 'grid', gap: 2 }}>
+                              {sub.subSubs.map((ss, ssi) => (
+                                <div key={ss.label} style={{ padding: '6px 0' }}>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                                    <span style={{ fontSize: 14, color: theme.textMuted, paddingLeft: isMobile ? 0 : 22 }}>{ss.label}</span>
+                                    {numbers(ss.value, ss.deals, theme.textMuted, 12)}
                                   </div>
-                                  <AnimBar pct={(ss.value / totalSector) * 100} color={`${subColor}88`} trackColor={theme.border} height={2} delay={ssi * 30} isPdf={isPdf} />
+                                  <div style={{ paddingLeft: 22 }}>
+                                    <AnimBar pct={(ss.value / totalSector) * 100} color={`${subColor}99`} trackColor={theme.border} height={2} delay={ssi * 30} isPdf={isPdf} />
+                                  </div>
                                 </div>
-                              </div>
-                            ))}
-                          </div>
-                        </Collapsible>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </Collapsible>
+                              ))}
+                            </div>
+                          </Collapsible>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </Collapsible>
+            )}
           </div>
         );
       })}

@@ -1498,7 +1498,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   const TBL = {
     wrap: { border: `1px solid ${t.border}`, borderRadius: 6, overflow: "hidden" } as React.CSSProperties,
     head: { display: "grid", gap: 16, padding: "12px 20px", background: BRAND.darkTitle, color: "#fff", fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase" } as React.CSSProperties,
-    row: (i: number): React.CSSProperties => ({ display: "grid", gap: 16, alignItems: "center", padding: "14px 20px", borderTop: `1px solid ${t.border}`, background: i % 2 ? t.tableRowAlt : "transparent" }),
+    row: (i: number): React.CSSProperties => ({ display: "grid", gap: 16, alignItems: "center", padding: "14px 20px", borderTop: i === 0 ? "none" : `1px solid ${t.border}` }),
     rank: { fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted } as React.CSSProperties,
     name: { fontSize: 16, fontWeight: 600, color: t.titleColor } as React.CSSProperties,
     mono: { fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.text } as React.CSSProperties,
@@ -1531,6 +1531,38 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   const regionDenom = bd ? bd.periodGlobal_m[regionMode] : (data?.periodGlobalFunding_m ?? 0);
   const countryRows = bd ? bd.countries[countryMode] : (data?.topCountries ?? []);
   const sectorRows = bd ? bd.sectors[sectorMode] : [];
+  /** Byline for the Total and M&A views (the Funding view uses the live captions). */
+  const mixCaption = (kind: "region" | "country" | "sector", mode: ValueMode): string => {
+    if (!bd) return "";
+    const what = mode === "ma" ? "disclosed M&A value" : "funding and disclosed M&A value";
+    const period = fundingYear === "2026" ? "2026" : "2022–2026";
+    const scope = fundingRegion ? ` in ${regionLabels[fundingRegion] ?? fundingRegion}` : "";
+    const pct = (v: number, d: number) => (d > 0 ? `${((v / d) * 100).toFixed(1)}%` : "–");
+    if (kind === "region") {
+      const rows = [...bd.regions[mode]].sort((a, b) => b.total_m - a.total_m);
+      const d = bd.periodGlobal_m[mode];
+      if (fundingRegion) {
+        const r = rows.find(x => x.region === fundingRegion);
+        return r ? `${regionLabels[r.region] ?? r.region} accounts for ${pct(r.total_m, d)} of global ${what} in ${period} (${fmt(r.total_m)} across ${r.deals} deals).` : `No ${what} recorded${scope} in ${period}.`;
+      }
+      const [a, b] = rows;
+      if (!a) return `No ${what} recorded in ${period}.`;
+      return `${regionLabels[a.region] ?? a.region} leads with ${pct(a.total_m, d)} of ${what} in ${period} (${fmt(a.total_m)})` + (b ? `, ahead of ${regionLabels[b.region] ?? b.region} at ${pct(b.total_m, d)} (${fmt(b.total_m)}).` : ".");
+    }
+    if (kind === "country") {
+      const rows = bd.countries[mode];
+      const d = fundingRegion ? (bd.regions[mode].find(x => x.region === fundingRegion)?.total_m ?? 0) : bd.periodGlobal_m[mode];
+      const [a, b] = rows;
+      if (!a) return `No ${what} recorded${scope} in ${period}.`;
+      return `${a.country} accounts for ${pct(a.total_m, d)} of ${what}${scope} in ${period} (${fmt(a.total_m)} across ${a.deals} deals)` + (b ? `; ${b.country} follows with ${pct(b.total_m, d)} (${fmt(b.total_m)}).` : ".");
+    }
+    const rows = [...bd.sectors[mode]].sort((a, b) => b.total_m - a.total_m);
+    const d = rows.reduce((sum, r) => sum + r.total_m, 0);
+    const name = (k: string) => (({ "Activity & Performance": "Athlete Tech", "Fans & Content": "Fan Tech", "Management & Organisation": "Executive Tech" } as Record<string, string>)[k] ?? k);
+    const [a, b] = rows;
+    if (!a) return `No ${what} recorded${scope} in ${period}.`;
+    return `'${name(a.sector)}' accounts for ${pct(a.total_m, d)} of ${what}${scope} in ${period} (${fmt(a.total_m)})` + (b ? `, followed by '${name(b.sector)}' at ${pct(b.total_m, d)} (${fmt(b.total_m)}).` : ".");
+  };
   /** Shown under a chart in Total or M&A view: how M&A is attributed there. */
   const maNote = (mode: ValueMode, text: string) => mode !== "funding" && bd ? (
     <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, lineHeight: 1.6, margin: "0 0 16px", maxWidth: "none" }}>{text}</p>
@@ -2408,7 +2440,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       {/* ── GP BULLHOUND PARTNER FEATURE (same component and copy as the VC Benchmark report) ── */}
       <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px" }}>
         <div className="stx-report gstvcr26-partner">
-          <PartnerFeature id="partner-gp-bullhound" content={ov?.gpBullhound ?? GP_BULLHOUND_DEFAULT} />
+          <PartnerFeature id="partner-gp-bullhound" content={ov?.gpBullhound ?? { ...GP_BULLHOUND_DEFAULT, mosaicCaption: { text: "Magic AI, winner of the Allstars Award for Sports Tech Company of the Year", linkText: "Magic AI", href: "https://magic.fit/" } }} />
         </div>
       </div>
     </>),
@@ -2470,8 +2502,8 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               <div style={{ marginTop: 24 }} className="stx-reveal">
                 {fundingHeader(DATA_HEADER.regionalShare, "clamp(22px,2.8vw,36px)", measureToggle(regionMode, setRegionMode))}
                 <SourceBadge chartId="CHART-06" source="dm_test · SUM(Round_Amount_USD) GROUP BY VC_Report_Region" />
-                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, marginBottom: 20 }}>
-                  {regionMode === "funding" || !bd ? (captions?.regionalShare ?? "") : ""}
+                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, margin: "16px 0 16px" }}>
+                  {regionMode === "funding" || !bd ? (captions?.regionalShare ?? "") : mixCaption("region", regionMode)}
                 </p>
                 {maNote(regionMode, "M&A counted by the acquired company's region.")}
                 <div style={{ display: "grid", gridTemplateColumns: isMobile ? "repeat(2,1fr)" : "repeat(4,1fr)", gap: 2, marginTop: 20 }}>
@@ -2491,8 +2523,8 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               <div style={{ marginTop: 72 }} className="stx-reveal">
                 {fundingHeader(DATA_HEADER.topCountries, undefined, measureToggle(countryMode, setCountryMode))}
                 <SourceBadge chartId="CHART-03" source="dm_test · SUM(Round_Amount_USD) GROUP BY Country · VC_Date 2022–Oct 2026" />
-                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, marginBottom: 20 }}>
-                  {countryMode === "funding" || !bd ? (captions?.topCountries ?? "") : ""}
+                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, margin: "16px 0 16px" }}>
+                  {countryMode === "funding" || !bd ? (captions?.topCountries ?? "") : mixCaption("country", countryMode)}
                 </p>
                 {maNote(countryMode, "M&A counted by the acquired company's country.")}
                 {countryRows.length > 0 && (() => {
@@ -2564,19 +2596,24 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               <div style={{ marginTop: 72 }} className="stx-reveal">
                 {fundingHeader(DATA_HEADER.sectorSplit, undefined, measureToggle(sectorMode, setSectorMode))}
                 <SourceBadge chartId="CHART-04" source="dm_test · SUM(Round_Amount_USD) GROUP BY Sector → Sub-Sector → Sub-Sub-Sector · VC_Date 2022–Oct 2026" />
-                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, marginBottom: 20 }}>
-                  {sectorMode === "funding" || !bd ? (captions?.sectorSplit ?? "") : ""}
+                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, margin: "16px 0 16px" }}>
+                  {sectorMode === "funding" || !bd ? (captions?.sectorSplit ?? "") : mixCaption("sector", sectorMode)}
                 </p>
                 {maNote(sectorMode, DATA_HEADER.maAttribution ?? DATA_HEADER_DEFAULT.maAttribution)}
                 {bd && sectorMode !== "funding" ? (
-                  <div style={{ display: "grid", gap: 4, maxWidth: 720 }}>
-                    {(() => {
-                      const denom = sectorRows.reduce((s2, r) => s2 + r.total_m, 0) || 1;
-                      return sectorRows.map((r, i) => (
-                        <ProgressRow key={r.sector} t={t} label={({ "Activity & Performance": "Athlete Tech", "Fans & Content": "Fan Tech", "Management & Organisation": "Executive Tech" } as Record<string, string>)[r.sector] ?? r.sector} value={`${fmt(r.total_m)} · ${r.deals} deals`} pct={(r.total_m / denom) * 100} delay={i * 70} isPdf={isPdf} />
-                      ));
-                    })()}
-                  </div>
+                  <Suspense fallback={<div style={{ height: 260, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6 }} />}>
+                    <SectorBubbleChart
+                      data={sectorRows.map(r => ({ sector: r.sector, sub_sector: null, sub_sub_sector: null, total_m: r.total_m, deals: r.deals }))}
+                      drill={false}
+                      theme={{ bg: t.bgSec, text: t.text, textMuted: t.textMuted, border: t.border, bgCard: t.bgCard, titleColor: t.titleColor }}
+                      brandColors={{ pink: BRAND.pink, teal: BRAND.teal, tealBright: BRAND.tealBright, navy: BRAND.navy, lightBlue: BRAND.lightBlue, slate: BRAND.slate }}
+                      sectorColors={{ "Activity & Performance": BRAND.athletes, "Fans & Content": BRAND.fans, "Management & Organisation": BRAND.execs }}
+                      sectorSecondaryColors={{ "Activity & Performance": BRAND.athletesSec, "Fans & Content": BRAND.fansSec, "Management & Organisation": BRAND.execsSec }}
+                      sectorLabels={{ "Activity & Performance": "Athlete Tech", "Fans & Content": "Fan Tech", "Management & Organisation": "Executive Tech" }}
+                      isPdf={isPdf}
+                      isMobile={isMobile}
+                    />
+                  </Suspense>
                 ) : data?.sectorDrilldown && data.sectorDrilldown.length > 0 ? (
                   <Suspense fallback={<div style={{ height: 460, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6 }} />}>
                     <SectorBubbleChart
@@ -2587,6 +2624,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                       sectorSecondaryColors={{ "Activity & Performance": BRAND.athletesSec, "Fans & Content": BRAND.fansSec, "Management & Organisation": BRAND.execsSec }}
                       sectorLabels={{ "Activity & Performance": "Athlete Tech", "Fans & Content": "Fan Tech", "Management & Organisation": "Executive Tech" }}
                       isPdf={isPdf}
+                      isMobile={isMobile}
                     />
                   </Suspense>
                 ) : (
@@ -2622,7 +2660,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               <div style={{ marginTop: 72 }} className="stx-reveal">
                 {fundingHeader(DATA_HEADER.topFunded)}
                 <SourceBadge chartId="CHART-05" source="dm_test · SUM(Round_Amount_USD) GROUP BY Name · top 20" />
-                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, marginBottom: 20 }}>
+                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, margin: "16px 0 16px" }}>
                   {captions?.topFunded ?? ""}
                 </p>
                 {(() => {
@@ -2645,20 +2683,23 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                             const logoUrl = companyLogoSrc(co.logo_url, co.website);
                             const displayName = co.name.replace(/\s*\(formerly [^)]+\)/, "");
                             const href = websiteHref(co.website);
-                            const place = [co.country, co.region ? regionLabels[co.region] : null].filter(Boolean).join(" · ");
+                            const place = co.city || co.country || "";
+                            const flag = co.country ? getCountryFlag(co.country) : null;
                             const logoEl = tableLogo(logoUrl, displayName);
                             return (
-                              <div key={co.name} role="row" style={{ ...TBL.row(j), gridTemplateColumns: cols, alignItems: "start", breakInside: "avoid" }}>
-                                <span role="cell" style={{ ...TBL.rank, paddingTop: 4 }}>{String(rank).padStart(2, "0")}</span>
-                                <div role="cell" style={{ display: "flex", gap: 12, minWidth: 0 }}>
-                                  <div style={{ flexShrink: 0, marginTop: 1 }}>{href ? <a href={href} target="_blank" rel="noopener noreferrer">{logoEl}</a> : logoEl}</div>
-                                  <div style={{ minWidth: 0 }}>
-                                    <div style={{ ...TBL.name, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{displayName}</div>
-                                    {place && <div style={{ ...TBL.mono, color: t.textMuted, textTransform: "uppercase", letterSpacing: "0.08em", marginTop: 4 }}>{place}</div>}
-                                    {co.description && <div style={{ fontSize: 14, color: t.textMuted, lineHeight: 1.5, marginTop: 4 }}>{co.description}</div>}
+                              <div key={co.name} role="row" style={{ ...TBL.row(j), gridTemplateColumns: cols, breakInside: "avoid", padding: "12px 20px" }}>
+                                <span role="cell" style={TBL.rank}>{String(rank).padStart(2, "0")}</span>
+                                <div role="cell" style={{ display: "flex", gap: 12, minWidth: 0, alignItems: "center" }}>
+                                  <div style={{ flexShrink: 0 }}>{href ? <a href={href} target="_blank" rel="noopener noreferrer">{logoEl}</a> : logoEl}</div>
+                                  <div style={{ minWidth: 0, flex: 1 }}>
+                                    <div style={{ display: "flex", alignItems: "baseline", gap: 10, minWidth: 0, whiteSpace: "nowrap" }}>
+                                      <span style={{ ...TBL.name, overflow: "hidden", textOverflow: "ellipsis", flexShrink: 1, minWidth: 0 }}>{displayName}</span>
+                                      {place && <span style={{ ...TBL.mono, color: t.textMuted, flexShrink: 0 }}>{flag && <span style={{ marginRight: 4 }}>{flag}</span>}{place}</span>}
+                                    </div>
+                                    {co.description && <div title={co.description} style={{ fontSize: 14, color: t.textMuted, lineHeight: 1.5, marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{co.description}</div>}
                                   </div>
                                 </div>
-                                <span role="cell" style={{ ...TBL.value, paddingTop: 2 }}>{fmt(co.total_m)}</span>
+                                <span role="cell" style={TBL.value}>{fmt(co.total_m)}</span>
                               </div>
                             );
                           })}
@@ -2691,7 +2732,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                   <div style={{ marginTop: 72 }} className="stx-reveal">
                     {maHeader(DATA_HEADER.notableAcquisitions)}
                     <SourceBadge chartId="CHART-09" source="ma_test_new · WHERE round_amount_usd > 0 · ORDER BY round_amount_usd DESC · date 2022–Oct 2026" />
-                    <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, marginBottom: 20 }}>
+                    <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, margin: "16px 0 16px" }}>
                       {captions?.notableAcquisitions ?? ""}
                     </p>
                     <div role="table" aria-label="Notable acquisitions" style={{ ...TBL.wrap, marginTop: 24 }}>
@@ -2893,9 +2934,9 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       <ReportMethodologyNote content={METHODOLOGY} theme={t} isMobile={isMobile} />
 
       {/* ── CLOSING QUOTE ───────────────────────────────────────────────── */}
-      <div id="closing" style={{ background: isDark ? BRAND.darkTitle : BRAND.cream, padding: isMobile ? "48px 0" : "88px 0" }}>
+      <div id="closing" style={{ background: isDark ? BRAND.darkTitle : BRAND.cream, padding: isMobile ? "48px 0 32px" : "88px 0 40px" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px" }}>
-          <p style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(28px,4vw,52px)", lineHeight: 1.1, maxWidth: "none", margin: "0 0 24px", color: isDark ? BRAND.white : BRAND.darkTitle }}>
+          <p style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(28px,4vw,52px)", lineHeight: 1.1, maxWidth: "none", margin: 0, color: isDark ? BRAND.white : BRAND.darkTitle }}>
             {(() => {
               /* Last sentence on its own line ("It is the infrastructure of modern sport.") */
               const parts = String(CLOSING.quote).split(/(?<=[.!?])\s+/);
@@ -2903,14 +2944,6 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               return <>{parts.slice(0, -1).join(" ")}<br />{parts[parts.length - 1]}</>;
             })()}
           </p>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8 }}>
-            <a href="https://www.atlas.sportstechx.com" target="_blank" rel="noopener noreferrer" style={{ lineHeight: 0 }}>
-              <img src={isDark ? "/landing/atlas-wordmark-white.svg" : "/landing/atlas-wordmark-dark.svg"} alt="Atlas" style={{ height: isMobile ? 26 : 32, opacity: 0.9 }} />
-            </a>
-            <cite style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2, color: BRAND.pink, fontStyle: "normal" }}>
-              {CLOSING.cite}
-            </cite>
-          </div>
         </div>
       </div>
 

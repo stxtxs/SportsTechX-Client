@@ -214,7 +214,7 @@ function SnapshotBars({ bars, t }: { bars: { year: number; total_m: number; deal
           <div key={b.year} style={{ flex: 1, textAlign: "center", fontFamily: MONO, fontSize: 12, color: t.textMuted }}>{b.year}</div>
         ))}
       </div>
-      <div style={{ display: "flex", gap: 10, marginTop: 8, background: t.tableRowAlt, borderRadius: 4, padding: "6px 0" }}>
+      <div style={{ display: "flex", gap: 10, marginTop: 8, borderTop: `1px solid ${t.border}`, padding: "6px 0" }}>
         {bars.map((b) => (
           <div key={b.year} style={{ flex: 1, textAlign: "center", fontFamily: MONO, fontSize: 12, color: t.text }}>{b.deals}</div>
         ))}
@@ -277,13 +277,13 @@ function RankTable({ title, headers, rows, t }: { title: string; headers: string
   return (
     <div>
       <BlockTitle t={t}>{title}</BlockTitle>
-      <div style={{ border: `1px solid ${t.border}`, borderRadius: 4, overflow: "hidden", marginTop: 8 }}>
-        <div style={{ display: "grid", gridTemplateColumns: "28px 1.6fr 1fr 1.1fr", gap: "0 10px", padding: "10px 14px", background: BRAND.darkTitle, fontFamily: MONO, fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", color: "#fff" }}>
+      <div style={{ border: `1px solid ${t.border}`, borderRadius: 6, overflow: "hidden", marginTop: 8 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "28px 1.6fr 1fr 1.1fr", gap: "0 10px", padding: "12px 14px", background: BRAND.darkTitle, fontFamily: MONO, fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", color: "#fff" }}>
           {headers.map((h) => <span key={h}>{h}</span>)}
         </div>
         {rows.length === 0 && <div style={{ padding: "16px 14px", fontSize: 13, color: t.textMuted }}>No data for this selection.</div>}
         {rows.map((r, i) => (
-          <div key={i} style={{ display: "grid", gridTemplateColumns: "28px 1.6fr 1fr 1.1fr", gap: "0 10px", padding: "12px 14px", borderTop: `1px solid ${t.border}`, background: i % 2 ? t.tableRowAlt : "transparent", fontSize: 13, color: t.textMuted, alignItems: "center" }}>
+          <div key={i} style={{ display: "grid", gridTemplateColumns: "28px 1.6fr 1fr 1.1fr", gap: "0 10px", padding: "12px 14px", borderTop: i === 0 ? "none" : `1px solid ${t.border}`, fontSize: 14, color: t.textMuted, alignItems: "center" }}>
             {r.map((cell, j) => <span key={j} style={{ minWidth: 0 }}>{cell}</span>)}
           </div>
         ))}

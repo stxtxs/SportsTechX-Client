@@ -2738,7 +2738,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 9, color: "rgba(190,208,227,0.45)", letterSpacing: 2, textTransform: "uppercase" }}>{HERO.presentedBy}</span>
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, alignSelf: "flex-start", opacity: 0.9 }}>
                   <img src="/landing/atlas-wordmark-white.svg" alt="Atlas" style={{ height: 33 }} />
-                  <span className="stx-byline" style={{ fontSize: 15, color: "rgba(255,255,255,0.75)" }}>By SportsTechX</span>
+                  <a href="https://sportstechx.com" target="_blank" rel="noopener noreferrer" className="stx-byline" style={{ fontSize: 15, color: "rgba(255,255,255,0.75)", textDecoration: "none" }}>By SportsTechX ↗</a>
                 </div>
               </div>
             </div>

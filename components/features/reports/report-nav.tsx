@@ -51,7 +51,7 @@ export const ReportNav = forwardRef<HTMLElement, Props>(function ReportNav(
 						<a href="https://www.atlas.sportstechx.com" target="_blank" rel="noopener noreferrer" style={{ lineHeight: 0 }}>
 							<img src={isDark ? '/landing/atlas-wordmark-white.svg' : '/landing/atlas-wordmark-dark.svg'} alt="Atlas" style={{ height: isMobile ? 22 : 28, display: 'block' }} />
 						</a>
-						<a href="https://sportstechx.com" target="_blank" rel="noopener noreferrer" className="stx-byline" style={{ fontSize: isMobile ? 11 : 13, color: t.textMuted, textDecoration: 'none' }}>By SportsTechX</a>
+						<a href="https://sportstechx.com" target="_blank" rel="noopener noreferrer" className="stx-byline" style={{ fontSize: isMobile ? 11 : 13, color: t.textMuted, textDecoration: 'none' }}>By SportsTechX ↗</a>
 					</div>
 				) : (
 					<a href="https://www.atlas.sportstechx.com" target="_blank" rel="noopener noreferrer" style={{ lineHeight: 0, flexShrink: 0 }}>

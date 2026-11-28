@@ -27,7 +27,7 @@ import { UnicornsMap } from "./unicorns-map";
 type SectionTheme = { bg: string; bgSec: string; bgCard: string; text: string; textMuted: string; border: string; titleColor: string };
 type CompanyLink = { domain: string; slug: string | null; logo_url: string | null; total_raised_m: number; rounds: number };
 
-const MONO = "'DM Mono',monospace";
+const MONO = "'CommitMono','DM Mono',monospace";
 const DISPLAY = "'Bebas Neue',sans-serif";
 const UP = BRAND.teal;
 const DOWN = BRAND.pink;
@@ -37,7 +37,7 @@ const MODEL_COLORS = { B2C: BRAND.b2c, B2B: BRAND.b2b, B2B2C: BRAND.slate } as c
 export interface UnicornsCopy { eyebrow: string; title: string; intro: string }
 
 const eyebrow = (text: string, color: string = BRAND.teal): React.ReactNode => (
-  <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 3, color, textTransform: "uppercase", marginBottom: 14 }}>{text}</div>
+  <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 3, color, textTransform: "uppercase", marginBottom: 14 }}>{text}</div>
 );
 const card = (t: SectionTheme): React.CSSProperties => ({ background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 10, padding: 20, breakInside: "avoid" });
 const companyHref = (link: CompanyLink | undefined): string | undefined => (link?.slug ? `/companies/${link.slug}` : undefined);
@@ -51,7 +51,7 @@ function Logo({ name, domain, link, size = 28 }: { name: string; domain: string;
   const [failed, setFailed] = useState(false);
   const src = companyLogoSrc(link?.logo_url, `https://${domain}`);
   return (
-    <div style={{ width: size, height: size, borderRadius: 6, background: "#fff", border: "1px solid #e5e7eb", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0, fontFamily: MONO, fontSize: 10, color: BRAND.darkTitle }}>
+    <div style={{ width: size, height: size, borderRadius: 6, background: "#fff", border: "1px solid #e5e7eb", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0, fontFamily: MONO, fontSize: 12, color: BRAND.darkTitle }}>
       {/* Favicons from many external hosts; next/image would need each host allow-listed. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {src && !failed ? <img src={src} alt="" width={size - 8} height={size - 8} onError={() => setFailed(true)} style={{ objectFit: "contain" }} /> : name.slice(0, 2).toUpperCase()}
@@ -62,7 +62,7 @@ function Logo({ name, domain, link, size = 28 }: { name: string; domain: string;
 function CompanyName({ name, link, t }: { name: string; link?: CompanyLink; t: SectionTheme }) {
   const href = companyHref(link);
   const style: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: t.titleColor, textDecoration: "none" };
-  return href ? <a href={href} target="_blank" rel="noopener noreferrer" style={style}>{name} <span style={{ color: BRAND.pink, fontSize: 11 }}>↗</span></a> : <span style={style}>{name}</span>;
+  return href ? <a href={href} target="_blank" rel="noopener noreferrer" style={style}>{name} <span style={{ color: BRAND.pink, fontSize: 12 }}>↗</span></a> : <span style={style}>{name}</span>;
 }
 
 /** 100%-wide stacked bar with a legend underneath. */
@@ -72,13 +72,13 @@ function MixBar<K extends string>({ title, parts, colors, labels, by, t }: {
   const total = parts.reduce((s, p) => s + p[by], 0);
   return (
     <div>
-      <div style={{ fontFamily: MONO, fontSize: 9, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase", marginBottom: 8 }}>{title}</div>
+      <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase", marginBottom: 8 }}>{title}</div>
       <div style={{ display: "flex", height: 14, borderRadius: 3, overflow: "hidden" }}>
         {parts.filter((p) => p[by] > 0).map((p) => <div key={p.key} style={{ width: pct(p[by], total), background: colors[p.key] }} />)}
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", marginTop: 8 }}>
         {parts.filter((p) => p[by] > 0).map((p) => (
-          <span key={p.key} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, color: t.text }}>
+          <span key={p.key} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: t.text }}>
             <span style={{ width: 8, height: 8, borderRadius: 2, background: colors[p.key] }} />
             {labels[p.key]} <span style={{ fontFamily: MONO, color: t.textMuted }}>{by === "count" ? p.count : billions(p.value)} · {pct(p[by], total)}</span>
           </span>
@@ -105,13 +105,13 @@ function MoversChart({ rows, t }: { rows: Unicorn[]; t: SectionTheme }) {
               <div style={{ position: "relative", height: 16 }}>
                 <div style={{ position: "absolute", left: "50%", top: -2, bottom: -2, width: 1, background: t.border }} />
                 <div style={{ position: "absolute", top: 2, height: 12, borderRadius: 2, background: up ? UP : DOWN, width: w, ...(up ? { left: "50%" } : { right: "50%" }) }} />
-                <div style={{ position: "absolute", top: 0, fontFamily: MONO, fontSize: 10, color: up ? UP : DOWN, ...(up ? { right: 0 } : { left: 0 }) }}>{up ? "+" : ""}{m.delta.toFixed(1)}</div>
+                <div style={{ position: "absolute", top: 0, fontFamily: MONO, fontSize: 12, color: up ? UP : DOWN, ...(up ? { right: 0 } : { left: 0 }) }}>{up ? "+" : ""}{m.delta.toFixed(1)}</div>
               </div>
             </div>
           );
         })}
       </div>
-      <div style={{ fontSize: 11, lineHeight: 1.5, color: t.textMuted, marginTop: 12 }}>
+      <div style={{ fontSize: 12, lineHeight: 1.5, color: t.textMuted, marginTop: 12 }}>
         Listed companies are marked to market; private ones move only on a new round or deal. DAZN and Topgolf are left out: their 2025 figures were corrected, not revalued.
       </div>
     </div>
@@ -136,9 +136,9 @@ function InOut({ links, t, isMobile }: { links: Map<string, CompanyLink>; t: Sec
                 <Logo name={x.name} domain={x.domain} link={links.get(x.domain)} size={20} />
                 <div style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   <CompanyName name={x.name} link={links.get(x.domain)} t={t} />
-                  <span style={{ fontSize: 11, color: t.textMuted, marginLeft: 6 }}>{x.short}</span>
+                  <span style={{ fontSize: 12, color: t.textMuted, marginLeft: 6 }}>{x.short}</span>
                 </div>
-                <span style={{ fontFamily: MONO, fontSize: 11, color: g.color, flexShrink: 0 }}>{x.value}</span>
+                <span style={{ fontFamily: MONO, fontSize: 12, color: g.color, flexShrink: 0 }}>{x.value}</span>
               </div>
             ))}
           </div>
@@ -164,17 +164,17 @@ function UnicornList({ rows, links, t, showAll, isPdf }: { rows: Unicorn[]; link
         const raised = link && link.total_raised_m > 0 ? ` · ${money(link.total_raised_m)} raised` : "";
         return (
           <div key={r.name} title={`${r.basis}${raised}`} style={{ display: "grid", gridTemplateColumns: "22px 28px 1fr auto 44px", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: `1px solid ${t.border}`, breakInside: "avoid" }}>
-            <span style={{ fontFamily: MONO, fontSize: 10, color: t.textMuted }}>{list.indexOf(r) + 1}</span>
+            <span style={{ fontFamily: MONO, fontSize: 12, color: t.textMuted }}>{list.indexOf(r) + 1}</span>
             <Logo name={r.name} domain={r.domain} link={link} />
             <div style={{ minWidth: 0 }}>
               <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><CompanyName name={r.name} link={link} t={t} /></div>
-              <div style={{ fontSize: 10, color: t.textMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              <div style={{ fontSize: 12, color: t.textMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 <span style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", background: SECTOR_COLORS[r.sector], marginRight: 5 }} />
                 {getCountryFlag(r.country)} {r.city} · {STATUS_LABELS[r.status]}
               </div>
             </div>
             <a href={r.source} target="_blank" rel="noopener noreferrer" style={{ fontFamily: DISPLAY, fontSize: 20, color: t.titleColor, textDecoration: "none", textAlign: "right" }}>{billions(r.val2026)}</a>
-            <span style={{ fontFamily: MONO, fontSize: 10, textAlign: "right", color: delta === null ? BRAND.pink : delta > 0 ? UP : DOWN }}>{deltaText}</span>
+            <span style={{ fontFamily: MONO, fontSize: 12, textAlign: "right", color: delta === null ? BRAND.pink : delta > 0 ? UP : DOWN }}>{deltaText}</span>
           </div>
         );
       })}
@@ -206,7 +206,7 @@ export function UnicornsSection({ copy, t, isDark, isMobile, isPdf }: { copy: Un
     { value: String(stale.length), label: `private unicorns still carry a valuation set in ${STALE_MARK_YEAR} or earlier` },
   ];
   const tabStyle = (active: boolean): React.CSSProperties => ({
-    fontFamily: MONO, fontSize: 9, letterSpacing: 0.5, textTransform: "uppercase", whiteSpace: "nowrap",
+    fontFamily: MONO, fontSize: 12, letterSpacing: 0.5, textTransform: "uppercase", whiteSpace: "nowrap",
     padding: "5px 8px", borderRadius: 14, cursor: "pointer",
     border: `1px solid ${active ? BRAND.pink : t.border}`, background: active ? `${BRAND.pink}12` : "transparent", color: active ? BRAND.pink : t.textMuted,
   });
@@ -216,14 +216,14 @@ export function UnicornsSection({ copy, t, isDark, isMobile, isPdf }: { copy: Un
       <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px", display: "flex", flexDirection: "column", gap: 24 }}>
         <div className="stx-reveal" style={{ display: "flex", justifyContent: "space-between", gap: isMobile ? 24 : 40, flexDirection: isMobile ? "column" : "row" }}>
           <div>
-            <p style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 4, color: BRAND.pink, textTransform: "uppercase", marginBottom: 14 }}>{copy.eyebrow}</p>
+            <p style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 4, color: BRAND.pink, textTransform: "uppercase", marginBottom: 14 }}>{copy.eyebrow}</p>
             <h2 style={{ fontFamily: DISPLAY, fontSize: "clamp(42px,6vw,88px)", lineHeight: 0.92, color: t.titleColor, whiteSpace: "pre-line", margin: 0 }}>{copy.title}</h2>
           </div>
           <div style={{ maxWidth: isMobile ? "100%" : 440, paddingTop: isMobile ? 0 : 28 }}>
-            <p style={{ fontSize: 13, color: t.textMuted, lineHeight: 1.8, margin: "0 0 16px" }}>{copy.intro}</p>
+            <p style={{ fontSize: 16, color: t.textMuted, lineHeight: 1.8, margin: "0 0 16px" }}>{copy.intro}</p>
             <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
               {bySector(UNICORNS).map((s) => (
-                <span key={s.key} style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: MONO, fontSize: 10, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase" }}>
+                <span key={s.key} style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: MONO, fontSize: 12, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase" }}>
                   <span style={{ width: 10, height: 10, borderRadius: "50%", background: SECTOR_COLORS[s.key] }} />{sectorLabels[s.key]}
                   <span style={{ color: SECTOR_COLORS[s.key], background: `${SECTOR_COLORS[s.key]}15`, padding: "1px 7px", borderRadius: 8 }}>{s.count}</span>
                 </span>
@@ -257,11 +257,11 @@ export function UnicornsSection({ copy, t, isDark, isMobile, isPdf }: { copy: Un
             )}
             <UnicornList rows={shown} links={links} t={t} showAll={showAll} isPdf={isPdf} />
             {!isPdf && shown.length > LIST_PREVIEW && (
-              <button type="button" onClick={() => setShowAll((v) => !v)} style={{ marginTop: 10, fontFamily: MONO, fontSize: 10, letterSpacing: 1, color: BRAND.pink, background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+              <button type="button" onClick={() => setShowAll((v) => !v)} style={{ marginTop: 10, fontFamily: MONO, fontSize: 12, letterSpacing: 1, color: BRAND.pink, background: "none", border: "none", cursor: "pointer", padding: 0 }}>
                 {showAll ? "SHOW TOP 8 ▲" : `SHOW ALL ${shown.length} ▼`}
               </button>
             )}
-            <div style={{ fontSize: 10, lineHeight: 1.5, color: t.textMuted, marginTop: 10 }}>
+            <div style={{ fontSize: 12, lineHeight: 1.5, color: t.textMuted, marginTop: 10 }}>
               $B, Oct–Nov 2026: market cap if listed, else the last priced round or deal. Hover a row for its basis; names open the Atlas profile.
             </div>
           </div>

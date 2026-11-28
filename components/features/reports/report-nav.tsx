@@ -13,7 +13,8 @@ import { downloadReport } from '@/lib/report-pdf';
 
 const PINK = '#ED1A5E';
 const PILL = '#f32163';
-const SANS = 'var(--font-space-grotesk), system-ui, sans-serif';
+const SANS_DEFAULT = 'var(--font-space-grotesk), system-ui, sans-serif';
+const BRAND_MONO = "'CommitMono', 'DM Mono', ui-monospace, monospace";
 
 export type ReportNavItem = { href: string; label: string };
 
@@ -35,13 +36,16 @@ type Props = {
 	onDownload?: (mobile: boolean) => void;
 	/** Show "BY SPORTSTECHX" (Bebas Neue, `.stx-byline`) under the Atlas wordmark, as on the landing nav. */
 	byline?: boolean;
+	/** Brand type (STX guidelines 01.9): CommitMono for links and buttons instead of Space Grotesk / DM Mono. */
+	brandType?: boolean;
 };
 
 export const ReportNav = forwardRef<HTMLElement, Props>(function ReportNav(
-	{ items, activeIndex, isDark, isMobile, hidden, theme: t, pdf, mobileOpen, onToggleMobile, onToggleDark, onNavigate, onDownload, byline },
+	{ items, activeIndex, isDark, isMobile, hidden, theme: t, pdf, mobileOpen, onToggleMobile, onToggleDark, onNavigate, onDownload, byline, brandType },
 	navRef,
 ) {
 	const pdfLabel = pdf?.label ?? '↓ Download PDF';
+	const SANS = brandType ? BRAND_MONO : SANS_DEFAULT;
 	const themeLabel = isDark ? 'Switch to light mode' : 'Switch to dark mode';
 	return (
 		<>
@@ -84,7 +88,7 @@ export const ReportNav = forwardRef<HTMLElement, Props>(function ReportNav(
 						</button>
 					) : pdf && (
 						<a href={pdf.url} download={pdf.file}
-							style={{ fontFamily: SANS, fontSize: 11, letterSpacing: 1.6, fontWeight: 500, color: '#fff', background: PILL, border: `1px solid ${PILL}`, padding: '8px 18px', textDecoration: 'none', textTransform: 'uppercase', transition: 'opacity 0.2s', borderRadius: 99 }}
+							style={{ fontFamily: SANS, fontSize: brandType ? 12 : 11, letterSpacing: 1.6, fontWeight: 500, color: '#fff', background: brandType ? '#ED1A5E' : PILL, border: `1px solid ${brandType ? '#ED1A5E' : PILL}`, padding: '8px 18px', textDecoration: 'none', textTransform: 'uppercase', transition: 'opacity 0.2s', borderRadius: 99 }}
 							onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.85'; }}
 							onMouseLeave={(e) => { e.currentTarget.style.opacity = '1'; }}
 							onClick={(e) => { if (pdf.slug) { e.preventDefault(); void downloadReport(pdf.slug); } onDownload?.(false); }}>{pdfLabel}</a>
@@ -96,7 +100,7 @@ export const ReportNav = forwardRef<HTMLElement, Props>(function ReportNav(
 					<div style={{ padding: '12px 20px', display: 'flex', flexDirection: 'column', gap: 4 }}>
 						{items.map(({ href, label }) => (
 							<a key={href} href={href}
-								style={{ fontSize: 12, letterSpacing: 2, textTransform: 'uppercase', color: t.textMuted, textDecoration: 'none', padding: '10px 0', borderBottom: `1px solid ${t.divider}`, fontFamily: "'DM Mono',monospace", transition: 'color 0.2s' }}
+								style={{ fontSize: 12, letterSpacing: 2, textTransform: 'uppercase', color: t.textMuted, textDecoration: 'none', padding: '10px 0', borderBottom: `1px solid ${t.divider}`, fontFamily: brandType ? BRAND_MONO : "'DM Mono',monospace", transition: 'color 0.2s' }}
 								onClick={(e) => { e.preventDefault(); onNavigate(href, label, true); }}>
 								{label}
 							</a>

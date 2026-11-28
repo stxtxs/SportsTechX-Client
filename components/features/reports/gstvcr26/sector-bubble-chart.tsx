@@ -213,7 +213,7 @@ export default function SectorDrilldownChart({ data, theme, brandColors, sectorC
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <span style={{
-                      fontFamily: "'DM Mono',monospace", fontSize: 9, letterSpacing: 2,
+                      fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2,
                       color: isOpen ? secColor : theme.textMuted,
                       textTransform: 'uppercase', minWidth: 18,
                       transition: 'transform 0.25s',
@@ -223,7 +223,7 @@ export default function SectorDrilldownChart({ data, theme, brandColors, sectorC
                     <span style={{ fontSize: 14, fontWeight: 600, color: theme.text }}>{getSectorLabel(sector.label)}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                    <span style={{ fontSize: 11, color: theme.textMuted }}>{((sector.value / totalSector) * 100).toFixed(1)}%</span>
+                    <span style={{ fontSize: 12, color: theme.textMuted }}>{((sector.value / totalSector) * 100).toFixed(1)}%</span>
                     <span style={{ fontSize: 13, color: secColor, fontWeight: 700 }}>{fmtVal(sector.value)}</span>
                   </div>
                 </div>
@@ -262,7 +262,7 @@ export default function SectorDrilldownChart({ data, theme, brandColors, sectorC
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                               {sub.subSubs.length > 0 && (
                                 <span style={{
-                                  fontFamily: "'DM Mono',monospace", fontSize: 8, letterSpacing: 1,
+                                  fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1,
                                   color: isSubOpen ? subColor : theme.textMuted,
                                   textTransform: 'uppercase', minWidth: 14,
                                   transition: 'transform 0.25s',
@@ -273,7 +273,7 @@ export default function SectorDrilldownChart({ data, theme, brandColors, sectorC
                               <span style={{ fontSize: 12, color: theme.text }}>{sub.label}</span>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                              <span style={{ fontSize: 10, color: theme.textMuted }}>{((sub.value / totalSector) * 100).toFixed(1)}%</span>
+                              <span style={{ fontSize: 12, color: theme.textMuted }}>{((sub.value / totalSector) * 100).toFixed(1)}%</span>
                               <span style={{ fontSize: 12, color: subColor, fontWeight: 700 }}>{fmtVal(sub.value)}</span>
                             </div>
                           </div>
@@ -298,10 +298,10 @@ export default function SectorDrilldownChart({ data, theme, brandColors, sectorC
                               }}>
                                 <div style={{ flex: 1 }}>
                                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <span style={{ fontSize: 11, color: theme.textMuted }}>{ss.label}</span>
+                                    <span style={{ fontSize: 12, color: theme.textMuted }}>{ss.label}</span>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                                      <span style={{ fontSize: 10, color: theme.textMuted }}>{((ss.value / totalSector) * 100).toFixed(1)}%</span>
-                                      <span style={{ fontSize: 11, color: subColor, fontWeight: 700 }}>{fmtVal(ss.value)}</span>
+                                      <span style={{ fontSize: 12, color: theme.textMuted }}>{((ss.value / totalSector) * 100).toFixed(1)}%</span>
+                                      <span style={{ fontSize: 12, color: subColor, fontWeight: 700 }}>{fmtVal(ss.value)}</span>
                                     </div>
                                   </div>
                                   <AnimBar pct={(ss.value / totalSector) * 100} color={`${subColor}88`} trackColor={theme.border} height={2} delay={ssi * 30} isPdf={isPdf} />
@@ -320,7 +320,7 @@ export default function SectorDrilldownChart({ data, theme, brandColors, sectorC
         );
       })}
 
-      <div style={{ marginTop: 14, fontSize: 10, color: theme.textMuted, display: 'flex', gap: 20, flexWrap: 'wrap' }}>
+      <div style={{ marginTop: 14, fontSize: 12, color: theme.textMuted, display: 'flex', gap: 20, flexWrap: 'wrap' }}>
         <a href="https://www.atlas.sportstechx.com/framework" target="_blank" rel="noopener noreferrer" style={{ color: brandColors.pink, textDecoration: "none" }}>Understand the Framework →</a>
       </div>
     </div>

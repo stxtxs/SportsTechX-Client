@@ -31,7 +31,7 @@ type Snapshot = {
   topCompanies: { name: string; total_m: number; deals: number; website: string | null; logo_url: string | null; city: string | null; country: string | null }[];
 };
 
-const MONO = "'DM Mono',monospace";
+const MONO = "'CommitMono','DM Mono',monospace";
 const DISPLAY = "'Bebas Neue',sans-serif";
 
 /** Sector → audience label + colours already used across the report. */
@@ -64,7 +64,7 @@ export function SubSectorSnapshotSection({ period, region, header, t, isMobile, 
   return (
     <div style={{ marginTop: 72 }} className="stx-reveal">
       {header}
-      {error && <p role="status" style={{ fontFamily: MONO, fontSize: 11, color: BRAND.pink, marginTop: 16 }}>Couldn&apos;t load the sub-sector data. Please refresh the page.</p>}
+      {error && <p role="status" style={{ fontFamily: MONO, fontSize: 12, color: BRAND.pink, marginTop: 16 }}>Couldn&apos;t load the sub-sector data. Please refresh the page.</p>}
       {!error && isLoading && !data && <div style={{ height: 520, marginTop: 24, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6 }} />}
       {snapshots.length > 0 && (isPdf ? (
         snapshots.map((s) => (
@@ -91,7 +91,7 @@ function SubSectorPicker({ snapshots, value, onChange, t, isMobile }: {
   if (isMobile) {
     return (
       <label style={{ display: "block", margin: "20px 0 8px" }}>
-        <span style={{ display: "block", fontFamily: MONO, fontSize: 9, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase", marginBottom: 8 }}>Sub-sector</span>
+        <span style={{ display: "block", fontFamily: MONO, fontSize: 12, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase", marginBottom: 8 }}>Sub-sector</span>
         <select value={value ?? ""} onChange={(e) => onChange(e.target.value)}
           style={{ width: "100%", padding: "10px 12px", fontFamily: MONO, fontSize: 12, color: t.text, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 8 }}>
           {Object.entries(groups).map(([sector, list]) => (
@@ -109,13 +109,13 @@ function SubSectorPicker({ snapshots, value, onChange, t, isMobile }: {
         const st = styleOf(sector);
         return (
           <div key={sector}>
-            <div style={{ fontFamily: MONO, fontSize: 9, letterSpacing: 2, color: st.main, textTransform: "uppercase", marginBottom: 8, fontWeight: 700 }}>{st.label}</div>
+            <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 2, color: st.main, textTransform: "uppercase", marginBottom: 8, fontWeight: 700 }}>{st.label}</div>
             <div style={{ display: "inline-flex", flexWrap: "wrap", background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 20, padding: 3, gap: 2 }}>
               {list.map((s) => {
                 const on = s.subSector === value;
                 return (
                   <button key={s.subSector} type="button" aria-pressed={on} onClick={() => onChange(s.subSector)}
-                    style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 1, padding: "5px 14px", borderRadius: 16, border: "none", cursor: "pointer", outline: "none",
+                    style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 1, padding: "5px 14px", borderRadius: 16, border: "none", cursor: "pointer", outline: "none",
                       background: on ? st.main : "transparent", color: on ? "#fff" : t.textMuted, fontWeight: on ? 700 : 400, transition: "all 0.18s" }}>
                     {s.subSector}
                   </button>
@@ -146,14 +146,14 @@ function SnapshotCard({ s, period, region, t, isMobile }: { s: Snapshot; period:
     <div style={{ marginTop: 20, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6, padding: isMobile ? 16 : 32 }}>
       <div style={{ fontFamily: DISPLAY, fontSize: isMobile ? 26 : 38, lineHeight: 1, color: BRAND.pink }}>Sub-Sector Snapshot:</div>
       <div style={{ fontFamily: DISPLAY, fontSize: isMobile ? 26 : 38, lineHeight: 1.05, color: t.titleColor, marginTop: 4 }}>{s.subSector} {periodTitle(period)}</div>
-      <div style={{ fontFamily: MONO, fontSize: 9, letterSpacing: 2, color: st.main, textTransform: "uppercase", marginTop: 8 }}>{st.label}</div>
-      <p style={{ fontSize: 14, color: t.textMuted, lineHeight: 1.8, maxWidth: 760, margin: "14px 0 0" }}>{caption}</p>
+      <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 2, color: st.main, textTransform: "uppercase", marginTop: 8 }}>{st.label}</div>
+      <p style={{ fontSize: 16, color: t.textMuted, lineHeight: 1.8, maxWidth: 760, margin: "14px 0 0" }}>{caption}</p>
 
       <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1.4fr 1fr", gap: isMobile ? 28 : 40, marginTop: 28 }}>
         <div>
           <BlockTitle t={t}>Funding Amounts</BlockTitle>
           <div style={{ display: "inline-block", background: t.bg, border: `1px solid ${t.border}`, borderRadius: 4, padding: "8px 12px", margin: "4px 0 16px" }}>
-            <div style={{ fontFamily: MONO, fontSize: 10, color: t.textMuted }}>{totalLabel}</div>
+            <div style={{ fontFamily: MONO, fontSize: 12, color: t.textMuted }}>{totalLabel}</div>
             <div style={{ fontFamily: MONO, fontSize: 14, color: BRAND.pink, fontWeight: 700, marginTop: 2 }}>{totalValue}</div>
           </div>
           <SnapshotBars bars={bars} t={t} />
@@ -203,7 +203,7 @@ function SnapshotBars({ bars, t }: { bars: { year: number; total_m: number; deal
         {bars.map((b, i) => (
           <div key={b.year} title={`${b.year === 2026 ? "2026 (Jan–Oct)" : b.year}: ${money(b.total_m)} across ${b.deals} rounds`}
             style={{ flex: 1, height: "100%", display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "center" }}>
-            <span style={{ fontFamily: MONO, fontSize: 10, color: t.textSec, fontWeight: 600, marginBottom: 4 }}>{millions(b.total_m)}</span>
+            <span style={{ fontFamily: MONO, fontSize: 12, color: t.textSec, fontWeight: 600, marginBottom: 4 }}>{millions(b.total_m)}</span>
             <div style={{ width: "100%", maxWidth: 64, height: `${(b.total_m / max) * 100}%`, minHeight: b.total_m > 0 ? 2 : 0, borderRadius: "3px 3px 0 0",
               background: i % 2 === 0 ? `linear-gradient(to top,${BRAND.teal},${BRAND.teal}cc)` : `linear-gradient(to top,${BRAND.execsSec},${BRAND.execsSec}88)` }} />
           </div>
@@ -211,15 +211,15 @@ function SnapshotBars({ bars, t }: { bars: { year: number; total_m: number; deal
       </div>
       <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
         {bars.map((b) => (
-          <div key={b.year} style={{ flex: 1, textAlign: "center", fontFamily: MONO, fontSize: 10, color: t.textMuted }}>{b.year === 2026 ? "2026 (Jan–Oct)" : b.year}</div>
+          <div key={b.year} style={{ flex: 1, textAlign: "center", fontFamily: MONO, fontSize: 12, color: t.textMuted }}>{b.year === 2026 ? "2026 (Jan–Oct)" : b.year}</div>
         ))}
       </div>
       <div style={{ display: "flex", gap: 10, marginTop: 8, background: t.tableRowAlt, borderRadius: 4, padding: "6px 0" }}>
         {bars.map((b) => (
-          <div key={b.year} style={{ flex: 1, textAlign: "center", fontFamily: MONO, fontSize: 11, color: t.text }}>{b.deals}</div>
+          <div key={b.year} style={{ flex: 1, textAlign: "center", fontFamily: MONO, fontSize: 12, color: t.text }}>{b.deals}</div>
         ))}
       </div>
-      <div style={{ fontFamily: MONO, fontSize: 9, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase", marginTop: 6 }}>Rounds per year · amounts in $M</div>
+      <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase", marginTop: 6 }}>Rounds per year · amounts in $M</div>
     </div>
   );
 }
@@ -227,7 +227,7 @@ function SnapshotBars({ bars, t }: { bars: { year: number; total_m: number; deal
 /** SVG donut + legend with % of funding. */
 function Donut({ slices, colors, t }: { slices: Slice[]; colors: (i: number, name: string) => string; t: Theme }) {
   const total = slices.reduce((a, s) => a + s.total_m, 0);
-  if (total <= 0) return <div style={{ fontFamily: MONO, fontSize: 11, color: t.textMuted, padding: "16px 0" }}>No disclosed funding for this selection.</div>;
+  if (total <= 0) return <div style={{ fontFamily: MONO, fontSize: 12, color: t.textMuted, padding: "16px 0" }}>No disclosed funding for this selection.</div>;
   const R = 52, C = 2 * Math.PI * R;
   // Each slice's arc length and where it starts (sum of the slices before it).
   const arcs = slices.map((s) => (s.total_m / total) * C);
@@ -247,7 +247,7 @@ function Donut({ slices, colors, t }: { slices: Slice[]; colors: (i: number, nam
           <div key={s.name} style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
             <span style={{ width: 10, height: 10, borderRadius: "50%", background: colors(i, s.name), flexShrink: 0, alignSelf: "center" }} />
             <span style={{ fontSize: 13, color: t.text, fontWeight: 600 }}>{s.name}</span>
-            <span style={{ fontFamily: MONO, fontSize: 11, color: t.textMuted }}>{((s.total_m / total) * 100).toFixed(1)}%</span>
+            <span style={{ fontFamily: MONO, fontSize: 12, color: t.textMuted }}>{((s.total_m / total) * 100).toFixed(1)}%</span>
           </div>
         ))}
       </div>
@@ -261,7 +261,7 @@ function CompanyCell({ name, website, logoUrl, color, t }: { name: string; websi
     <span style={{ width: 26, height: 26, borderRadius: 4, overflow: "hidden", position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- external favicon/logo URLs; same as the rest of the report */}
       {src && <img src={src} alt="" width={26} height={26} style={{ objectFit: "contain", position: "absolute", inset: 0, width: "100%", height: "100%", background: "#fff", borderRadius: 4, zIndex: 1 }} onError={(e) => { e.currentTarget.style.display = "none"; }} />}
-      <span style={{ width: 26, height: 26, background: color, borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: 11, fontFamily: DISPLAY }}>{name.charAt(0)}</span>
+      <span style={{ width: 26, height: 26, background: color, borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: 12, fontFamily: DISPLAY }}>{name.charAt(0)}</span>
     </span>
   );
   const href = websiteHref(website);
@@ -278,7 +278,7 @@ function RankTable({ title, headers, rows, t }: { title: string; headers: string
     <div>
       <BlockTitle t={t}>{title}</BlockTitle>
       <div style={{ border: `1px solid ${t.border}`, borderRadius: 4, overflow: "hidden", marginTop: 8 }}>
-        <div style={{ display: "grid", gridTemplateColumns: "28px 1.6fr 1fr 1.1fr", gap: "0 10px", padding: "10px 14px", background: BRAND.darkTitle, fontFamily: MONO, fontSize: 9, letterSpacing: 1.5, textTransform: "uppercase", color: "#fff" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "28px 1.6fr 1fr 1.1fr", gap: "0 10px", padding: "10px 14px", background: BRAND.darkTitle, fontFamily: MONO, fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", color: "#fff" }}>
           {headers.map((h) => <span key={h}>{h}</span>)}
         </div>
         {rows.length === 0 && <div style={{ padding: "16px 14px", fontSize: 13, color: t.textMuted }}>No data for this selection.</div>}

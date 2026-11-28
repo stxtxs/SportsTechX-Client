@@ -15,7 +15,7 @@ import { getUserType, useUserProfile, type UserType } from "@/hooks/use-user-pro
 import { BRAND } from "./brand";
 import { GSTVCR26_GATED_BLOCKS, type Gstvcr26GatedBlock } from "./content-defaults";
 
-const MONO = "'DM Mono',monospace";
+const MONO = "'CommitMono','DM Mono',monospace";
 const TIER_NAME: Record<UserType, string> = { explore: "Explore", raise: "Raise", scout: "Scout" };
 
 type Theme = { bgCard: string; border: string; text: string; textMuted: string; titleColor: string };
@@ -51,7 +51,7 @@ export function TierGate({ block, bypass, header, t, isMobile, children }: {
       ) : (
         <div role="note" style={{ marginTop: 24, padding: isMobile ? "24px 20px" : "32px 36px", background: t.bgCard, border: `1px solid ${t.border}`, borderLeft: `3px solid ${BRAND.pink}`, borderRadius: 6, display: "flex", flexDirection: isMobile ? "column" : "row", alignItems: isMobile ? "flex-start" : "center", justifyContent: "space-between", gap: 20 }}>
           <div style={{ maxWidth: 620 }}>
-            <p style={{ fontFamily: MONO, fontSize: 11, letterSpacing: 2, textTransform: "uppercase", color: BRAND.pink, margin: "0 0 10px" }}>
+            <p style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: BRAND.pink, margin: "0 0 10px" }}>
               Atlas {tiers}
             </p>
             <p style={{ fontSize: 16, lineHeight: 1.6, color: t.text, margin: 0 }}>{cfg.message}</p>

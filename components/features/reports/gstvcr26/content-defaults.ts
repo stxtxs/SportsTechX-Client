@@ -396,7 +396,7 @@ export const NAV_DEFAULT = {
   startups: "Startups to Watch",
   ecosystem: "Ecosystem",
   unicorns: "Unicorns",
-  data: "Data in Full",
+  data: "Investment",
   downloadPdf: "↓ Download PDF",
 };
 
@@ -409,6 +409,15 @@ export const HERO_DEFAULT = {
   titleYear: "2026",
   intro: "Welcome to the ninth edition of the most comprehensive annual review of investment, innovation, and technology in the global sports ecosystem.",
   presentedBy: "Presented by",
+  /** Cover headline (Friday preview post style). Line 1 white, line 2 Red. */
+  headline1: "FUNDING DOWN.",
+  headline2: "DEAL ACTIVITY UP.",
+  projectedLabel: "Projected 2026",
+  changeLabel: "Year-on-year change",
+  fundingLabel: "Funding",
+  dealsLabel: "Deals",
+  cta: "Read the report",
+  projectionFootnote: "Projection: Jan–Oct 2026 ÷ 10 × 12, plus 15% for reporting lag. Compared with full-year 2025.",
   poweredBy: "Powered by",
 };
 
@@ -494,20 +503,23 @@ export const NGSC_DEFAULT = {
 };
 
 export const DATA_HEADER_DEFAULT = {
-  "eyebrow": "Data in Full",
+  "eyebrow": "Investment",
   "title": "THE NUMBERS\nTHAT MATTER",
   "intro": "The complete dataset behind this year's report: every company, every deal, every number behind the story.",
   "equityTab": "Equity",
   "maTab": "Mergers & Acquisitions",
   "fundingByYear": "FUNDING BY YEAR",
-  "valueByYear": "FUNDING AND M&A BY YEAR",
+  "valueByYear": "INVESTMENT BY YEAR",
   "totalToggle": "Total",
   "fundingToggle": "Funding",
   "maToggle": "M&A",
   "projectionNote": "2026 covers 1 Jan to 31 Oct. The dashed bar is the full-year projection: Jan–Oct ÷ 10 × 12, plus 15% for reporting lag.",
-  "regionalShare": "REGIONAL SHARE OF GLOBAL DEALFLOW",
-  "topCountries": "TOP COUNTRIES BY FUNDING",
+  "regionalShare": "REGIONAL SHARE OF GLOBAL INVESTMENT",
+  "topCountries": "TOP COUNTRIES BY INVESTMENT",
   "sectorSplit": "SECTOR SPLIT BY INVESTMENT",
+  "dealSizeBands": "DEAL SIZE BANDS",
+  "dealSizeBandsCaption": "Funding split by round size. Amount and share of disclosed funding on the left, number of rounds on the right. Rounds without a disclosed amount are counted separately.",
+  "maAttribution": "M&A is counted by the acquired company's region, country and sector. M&A outside the STX sector framework is left out of the sector view.",
   "subSectorSnapshot": "SUB-SECTOR SNAPSHOT",
   "topFunded": "TOP FUNDED COMPANIES",
   "maByYear": "M&A BY YEAR",
@@ -556,6 +568,10 @@ export const GSTVCR26_HIDDEN_PARTS: readonly string[] = ['innovators', 'startups
  * <TierGate block="..."> to gate another part of the report.
  */
 export const GSTVCR26_GATED_BLOCKS = {
+  dealSizeBands: {
+    tiers: ['raise', 'scout'],
+    message: 'Deal Size Bands split funding by round size, with the amount and number of rounds in each band. They are included in Atlas Raise and Scout.',
+  },
   subSectorSnapshot: {
     tiers: ['raise', 'scout'],
     message: 'Sub-Sector Snapshots show funding and rounds by year, segments, business models, top countries and top-funded companies for each sub-sector. They are included in Atlas Raise and Scout.',

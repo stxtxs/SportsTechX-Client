@@ -43,8 +43,8 @@ type Theme = {
 
 /* ─── Brand ──────────────────────────────────────────────────────────────── */
 const BRAND = {
-  pink: "#ED1A5E", darkTitle: "#2D3B49", peach: "#FDE1D9",
-  slate: "#4D5E72", lightBlue: "#BED0E3", teal: "#76ADA7",
+  pink: "#ED1A5E", darkTitle: "#181C28", peach: "#FDE1D9",
+  slate: "#3B435E", lightBlue: "#BED0E3", teal: "#76ADA7",
   tealBright: "#6A9DA9", navy: "#2B3D8F", white: "#FFFFFF",
 };
 const TAB_COLORS: Record<TabKey, string> = {
@@ -333,7 +333,7 @@ export default function EcosystemMapSection({
         {/* Header */}
         <div className="stx-reveal" style={{ display: "flex", alignItems: isMobile ? "flex-start" : "flex-start", justifyContent: "space-between", gap: isMobile ? 24 : 40, flexDirection: isMobile ? "column" : "row", marginBottom: 28 }}>
           <div>
-            <p style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, letterSpacing: 4, color: BRAND.pink, textTransform: "uppercase", marginBottom: 14 }}>
+            <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 4, color: BRAND.pink, textTransform: "uppercase", marginBottom: 14 }}>
               {eyebrow}
             </p>
             <h2 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(42px,6vw,88px)", lineHeight: 0.92, color: t.titleColor, whiteSpace: "pre-line", margin: 0 }}>
@@ -342,11 +342,11 @@ export default function EcosystemMapSection({
           </div>
 
           <div style={{ maxWidth: isMobile ? "100%" : 420, flexShrink: 0, paddingTop: isMobile ? 0 : 28 }}>
-            <p style={{ fontSize: 13, color: t.textMuted, lineHeight: 1.8, margin: "0 0 16px 0" }}>
+            <p style={{ fontSize: 16, color: t.textMuted, lineHeight: 1.8, margin: "0 0 16px 0" }}>
               {intro ?? <>{liveData ? `${tabTotal("investors")} investors, ${tabTotal("initiatives")} initiatives, and ${tabTotal("programs")} programs` : "Investors, initiatives, and programs"} across every major region. Select a continent to explore the organisations driving sports technology forward.</>}
             </p>
             {(isLoading || loadError) && (
-              <p role="status" style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, letterSpacing: 1, color: loadError ? BRAND.pink : t.textMuted, margin: "0 0 12px 0" }}>
+              <p role="status" style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1, color: loadError ? BRAND.pink : t.textMuted, margin: "0 0 12px 0" }}>
                 {loadError ? "Couldn't load the live ecosystem data. Please refresh the page." : "Loading live ecosystem data…"}
               </p>
             )}
@@ -356,11 +356,11 @@ export default function EcosystemMapSection({
                 return (
                   <div key={key} style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <div style={{ width: 10, height: 10, borderRadius: "50%", background: TAB_COLORS[key] }} />
-                    <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase" }}>
+                    <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase" }}>
                       {TAB_LABELS[key]}
                     </span>
                     {total > 0 && (
-                      <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, color: TAB_COLORS[key], background: `${TAB_COLORS[key]}15`, padding: "1px 7px", borderRadius: 8 }}>
+                      <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: TAB_COLORS[key], background: `${TAB_COLORS[key]}15`, padding: "1px 7px", borderRadius: 8 }}>
                         {total}
                       </span>
                     )}
@@ -376,7 +376,7 @@ export default function EcosystemMapSection({
         <div ref={mapRef} className="stx-reveal" style={{ position: "relative", background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 8, overflow: "hidden" }}>
           {!mapReady && (
             <div style={{ height: H, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 11, color: t.textMuted, letterSpacing: 3 }}>LOADING MAP…</span>
+              <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, letterSpacing: 3 }}>LOADING MAP…</span>
             </div>
           )}
 
@@ -456,7 +456,7 @@ export default function EcosystemMapSection({
                     {/* Count label */}
                     {total > 0 && (
                       <text x={center.x} y={center.y + 4} textAnchor="middle"
-                        style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: Math.max(10, r * 0.7), fill: "#fff", pointerEvents: "none" }}>
+                        style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: Math.max(12, r * 0.7), fill: "#fff", pointerEvents: "none" }}>
                         {total}
                       </text>
                     )}
@@ -464,8 +464,8 @@ export default function EcosystemMapSection({
                     {/* Continent name label */}
                     <text x={center.x} y={center.y + r + 14} textAnchor="middle"
                       style={{
-                        fontFamily: "'DM Mono',monospace",
-                        fontSize: 8, letterSpacing: 1.5,
+                        fontFamily: "'CommitMono','DM Mono',monospace",
+                        fontSize: 12, letterSpacing: 1.5,
                         fill: isSelected ? BRAND.pink : isHovered ? BRAND.tealBright : isDark ? "rgba(190,208,227,0.6)" : "rgba(45,59,73,0.65)",
                         textTransform: "uppercase" as const,
                         transition: "fill 0.25s",
@@ -495,7 +495,7 @@ export default function EcosystemMapSection({
             <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 14 : 16, color: t.titleColor, lineHeight: 1.2, marginBottom: 6 }}>
               Explore by Region
             </div>
-            <div style={{ fontFamily: "'DM Mono',monospace", fontSize: 9, color: t.textMuted, lineHeight: 1.5, letterSpacing: 0.3 }}>
+            <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, lineHeight: 1.5, letterSpacing: 0.3 }}>
               Select a continent to explore investors, initiatives and programs by region.
             </div>
           </div>
@@ -517,7 +517,7 @@ export default function EcosystemMapSection({
             {(["investors", "initiatives", "programs"] as TabKey[]).map(key => (
               <div key={key} style={{ display: "flex", alignItems: "center", gap: 5 }}>
                 <div style={{ width: 7, height: 7, borderRadius: "50%", background: TAB_COLORS[key] }} />
-                <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, color: t.textMuted }}>
+                <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted }}>
                   {hoveredContinent ? (contCounts[hoveredContinent]?.[key] || 0) : 0}
                 </span>
               </div>
@@ -529,7 +529,7 @@ export default function EcosystemMapSection({
         <div style={{
           marginTop: 28,
           padding: isMobile ? "32px 20px" : "40px 48px",
-          background: isDark ? "#0c0f1a" : BRAND.darkTitle,
+          background: isDark ? "#12141B" : BRAND.darkTitle,
           display: "flex", flexDirection: isMobile ? "column" : "row",
           alignItems: "center", justifyContent: "center", gap: isMobile ? 16 : 32,
           borderRadius: 12, position: "relative", overflow: "hidden",
@@ -546,7 +546,7 @@ export default function EcosystemMapSection({
           </a>
           <div style={{ position: "relative", zIndex: 1, textAlign: isMobile ? "center" : "left" }}>
             <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 26, color: "#fff", lineHeight: 1.2, marginBottom: 4 }}>Discover the Full Ecosystem</div>
-            <div style={{ fontFamily: "'DM Mono',monospace", fontSize: isMobile ? 10 : 11, color: "rgba(255,255,255,0.6)", letterSpacing: 0.5 }}>
+            <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: isMobile ? 12 : 12, color: "rgba(255,255,255,0.6)", letterSpacing: 0.5 }}>
               1,000+ investors, accelerators, and innovation programs on Atlas
             </div>
           </div>
@@ -581,7 +581,7 @@ export default function EcosystemMapSection({
               borderBottom: `1px solid ${t.border}`,
             }}>
               <div style={{ paddingBottom: 24 }}>
-                <p style={{ fontFamily: "'DM Mono',monospace", fontSize: 9, letterSpacing: 3, color: BRAND.pink, textTransform: "uppercase", marginBottom: 8 }}>
+                <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 3, color: BRAND.pink, textTransform: "uppercase", marginBottom: 8 }}>
                   Exploring
                 </p>
                 <h3 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(28px,4vw,52px)", lineHeight: 0.95, color: t.titleColor, margin: 0 }}>
@@ -594,7 +594,7 @@ export default function EcosystemMapSection({
                     return (
                       <div key={key} style={{ display: "flex", alignItems: "center", gap: 6 }}>
                         <div style={{ width: 8, height: 8, borderRadius: "50%", background: TAB_COLORS[key] }} />
-                        <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, color: t.textMuted, textTransform: "uppercase", letterSpacing: 1 }}>
+                        <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, textTransform: "uppercase", letterSpacing: 1 }}>
                           {count} {TAB_LABELS[key]}
                         </span>
                       </div>
@@ -605,7 +605,7 @@ export default function EcosystemMapSection({
                   <div style={{ position: "relative", display: "inline-flex" }}>
                     <div style={{ display: "inline-flex", background: isDark ? "rgba(255,255,255,0.06)" : t.bgCard, border: `1px solid ${t.border}`, borderRadius: 20, padding: 3, gap: 2 }}>
                       <button style={{
-                        fontFamily: "'DM Mono',monospace", fontSize: 9, letterSpacing: 1,
+                        fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1,
                         padding: "4px 13px", borderRadius: 14, border: "none", cursor: "default",
                         background: BRAND.pink, color: "#fff", fontWeight: 700,
                         transition: "all 0.18s", outline: "none",
@@ -617,7 +617,7 @@ export default function EcosystemMapSection({
                         onMouseLeave={() => setShowAllTooltip(false)}
                         onClick={() => setShowAllTooltip(prev => !prev)}
                         style={{
-                          fontFamily: "'DM Mono',monospace", fontSize: 9, letterSpacing: 1,
+                          fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1,
                           padding: "4px 13px", borderRadius: 14, border: "none", cursor: "pointer",
                           background: "transparent", color: t.textMuted, fontWeight: 400,
                           transition: "all 0.18s", outline: "none",
@@ -631,7 +631,7 @@ export default function EcosystemMapSection({
                       <div style={{
                         position: "absolute", top: "calc(100% + 8px)", left: 0,
                         background: isDark ? "rgba(10,14,26,0.95)" : "rgba(45,59,73,0.95)",
-                        color: "#fff", fontFamily: "'DM Mono',monospace", fontSize: 10, lineHeight: 1.5,
+                        color: "#fff", fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, lineHeight: 1.5,
                         padding: "10px 14px", borderRadius: 8, zIndex: 20,
                         backdropFilter: "blur(8px)", border: `1px solid ${BRAND.pink}30`,
                         boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
@@ -650,7 +650,7 @@ export default function EcosystemMapSection({
                 </div>
               </div>
               <button onClick={() => setSelectedContinent(null)} style={{
-                fontFamily: "'DM Mono',monospace", fontSize: 10, letterSpacing: 2,
+                fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2,
                 padding: "8px 18px", border: `1px solid ${t.border}`, borderRadius: 4,
                 background: "transparent", color: t.textMuted, cursor: "pointer",
                 transition: "all 0.2s", textTransform: "uppercase", marginTop: 4,
@@ -685,7 +685,7 @@ export default function EcosystemMapSection({
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: "auto", flexShrink: 0 }}>
                 <div style={{ width: 14, height: 14, borderRadius: 3, border: `1px solid ${BRAND.pink}40`, borderLeft: `3px solid ${BRAND.pink}`, background: isDark ? "rgba(237,26,94,0.08)" : "rgba(237,26,94,0.04)" }} />
-                <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 9, color: t.textMuted, letterSpacing: 0.5, whiteSpace: "nowrap" }}>
+                <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, letterSpacing: 0.5, whiteSpace: "nowrap" }}>
                   Launched 2025/2026
                 </span>
               </div>
@@ -694,7 +694,7 @@ export default function EcosystemMapSection({
             {/* Entity grid grouped by category */}
             <div style={{ padding: isMobile ? "12px 12px 20px" : "20px 28px 28px" }}>
               {filteredEntities.length === 0 ? (
-                <div style={{ textAlign: "center", padding: "48px 0", color: t.textMuted, fontFamily: "'DM Mono',monospace", fontSize: 11, letterSpacing: 2 }}>
+                <div style={{ textAlign: "center", padding: "48px 0", color: t.textMuted, fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2 }}>
                   NO {TAB_LABELS[activeTab].toUpperCase()} FOUND
                 </div>
               ) : (
@@ -772,9 +772,9 @@ export default function EcosystemMapSection({
                                     {entity.name}
                                   </div>
                                   <div style={{ display: "flex", alignItems: "center", gap: 3, marginTop: 2 }}>
-                                    <span style={{ fontSize: 10, lineHeight: 1 }}>{countryToFlag(entity.country || "")}</span>
+                                    <span style={{ fontSize: 12, lineHeight: 1 }}>{countryToFlag(entity.country || "")}</span>
                                     <span style={{
-                                      fontFamily: "'DM Mono',monospace", fontSize: 9, color: t.textMuted,
+                                      fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted,
                                       overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                                     }}>
                                       {entity.city || entity.country || ""}
@@ -793,12 +793,12 @@ export default function EcosystemMapSection({
 
               {filteredEntities.length > 0 && data && (
                 <div style={{ marginTop: 16, textAlign: "center", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-                  <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 10, color: t.textMuted, letterSpacing: 1 }}>
+                  <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, letterSpacing: 1 }}>
                     {filteredEntities.length}/{contCounts[selectedContinent]?.[activeTab] ?? 0} {TAB_LABELS[activeTab].toUpperCase()}
                   </span>
-                  <span style={{ color: t.textMuted, fontSize: 10 }}>·</span>
+                  <span style={{ color: t.textMuted, fontSize: 12 }}>·</span>
                   <a href="https://www.atlas.sportstechx.com/investors" target="_blank" rel="noopener noreferrer" style={{
-                    fontFamily: "'DM Mono',monospace", fontSize: 10, color: BRAND.pink, letterSpacing: 0.5,
+                    fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: BRAND.pink, letterSpacing: 0.5,
                     textDecoration: "none", transition: "opacity 0.2s",
                   }}
                     onMouseEnter={e => { (e.currentTarget as HTMLElement).style.opacity = "0.7"; }}
@@ -822,7 +822,7 @@ export default function EcosystemMapSection({
           position: "fixed", bottom: isMobile ? 20 : 32, right: isMobile ? 20 : 32, zIndex: 140,
           background: BRAND.pink, color: "#fff", border: "none", borderRadius: 50,
           padding: isMobile ? "10px 16px" : "10px 20px",
-          fontFamily: "'DM Mono',monospace", fontSize: 10, letterSpacing: 2, textTransform: "uppercase",
+          fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2, textTransform: "uppercase",
           cursor: "pointer", boxShadow: `0 4px 20px rgba(237,26,94,0.4)`,
           opacity: showEcoBackToTop ? 1 : 0, pointerEvents: showEcoBackToTop ? "auto" : "none",
           transform: showEcoBackToTop ? "translateY(0)" : "translateY(12px)",

@@ -40,7 +40,9 @@ const SECTOR_STYLE: Record<string, { label: string; main: string; second: string
   "Fans & Content": { label: "Fan Tech", main: BRAND.fans, second: BRAND.fansSec },
   "Management & Organisation": { label: "Executive Tech", main: BRAND.execs, second: BRAND.execsSec },
 };
-const styleOf = (sector: string) => SECTOR_STYLE[sector] ?? { label: sector, main: BRAND.navy, second: BRAND.lightBlue };
+// The API may already send the audience label ("Athlete Tech" …), so map those too.
+for (const v of Object.values({ ...SECTOR_STYLE })) SECTOR_STYLE[v.label] = v;
+const styleOf = (sector: string) => SECTOR_STYLE[sector] ?? SECTOR_STYLE[sector?.trim()] ?? { label: sector, main: BRAND.navy, second: BRAND.lightBlue };
 const EXTRA_SLICE_COLORS = [BRAND.teal, BRAND.lightBlue, BRAND.slate, BRAND.peach];
 const MODEL_COLORS: Record<string, string> = { B2C: BRAND.b2c, B2B: BRAND.b2b, B2B2C: "#D98CA8", "Not specified": BRAND.lightBlue };
 

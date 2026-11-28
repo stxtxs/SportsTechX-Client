@@ -1573,9 +1573,9 @@ export default function ReportGSTVCR26({ content, preview = false }: {
     return `'${name(a.sector)}' accounts for ${pct(a.total_m, d)} of ${what}${scope} in ${period} (${fmt(a.total_m)})` + (b ? `, followed by '${name(b.sector)}' at ${pct(b.total_m, d)} (${fmt(b.total_m)}).` : ".");
   };
   /** Shown under a chart in Total or M&A view: how M&A is attributed there. */
-  const maNote = (mode: ValueMode, text: string) => mode !== "funding" && bd ? (
-    <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, lineHeight: 1.6, margin: "0 0 16px", maxWidth: "none" }}>{text}</p>
-  ) : null;
+  const maNote = (text: string) => (
+    <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, lineHeight: 1.6, margin: "16px 0 0", maxWidth: "none" }}>{text}</p>
+  );
 
   const MaYearPill = () => (
     <div style={{ display: "inline-flex", background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 20, padding: 3, gap: 2, flexShrink: 0, alignSelf: "center" }}>
@@ -2449,7 +2449,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       {/* ── GP BULLHOUND PARTNER FEATURE (same component and copy as the VC Benchmark report) ── */}
       <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px" }}>
         <div className="stx-report gstvcr26-partner">
-          <PartnerFeature id="partner-gp-bullhound" content={ov?.gpBullhound ?? { ...GP_BULLHOUND_DEFAULT, mosaicCaption: { text: "Magic AI, winner of the Allstars Award for Sports Tech Company of the Year", linkText: "Magic AI", href: "https://magic.fit/" } }} />
+          <PartnerFeature id="partner-gp-bullhound" content={ov?.gpBullhound ?? { ...GP_BULLHOUND_DEFAULT, mosaicCaption: { text: "Magic AI, winner of the 2026 Allstars Award for Sports Tech Company of the Year", linkText: "Magic AI", href: "https://magic.fit/" } }} />
         </div>
       </div>
     </>),
@@ -2514,7 +2514,6 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, margin: "16px 0 16px" }}>
                   {regionMode === "funding" || !bd ? (captions?.regionalShare ?? "") : mixCaption("region", regionMode)}
                 </p>
-                {maNote(regionMode, "M&A counted by the acquired company's region.")}
                 <div style={{ display: "grid", gridTemplateColumns: isMobile ? "repeat(2,1fr)" : "repeat(4,1fr)", gap: 2, marginTop: 20 }}>
                   {regionRows.map(r => (
                     <div key={r.region} style={{ background: t.bgCard, padding: "24px 28px", border: `1px solid ${t.border}` }}>
@@ -2535,7 +2534,6 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, margin: "16px 0 16px" }}>
                   {countryMode === "funding" || !bd ? (captions?.topCountries ?? "") : mixCaption("country", countryMode)}
                 </p>
-                {maNote(countryMode, "M&A counted by the acquired company's country.")}
                 {countryRows.length > 0 && (() => {
                   const top = countryRows.slice(0, 10);
                   const maxC = Math.max(1, ...top.map(c => c.total_m));
@@ -2564,6 +2562,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                     </div>
                   );
                 })()}
+                {maNote("M&A counted by the acquired company's region and country.")}
               </div>
 
               {/* Atlas CTA Banner , same style as ecosystem map */}
@@ -2608,7 +2607,6 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, margin: "16px 0 16px" }}>
                   {sectorMode === "funding" || !bd ? (captions?.sectorSplit ?? "") : mixCaption("sector", sectorMode)}
                 </p>
-                {maNote(sectorMode, DATA_HEADER.maAttribution ?? DATA_HEADER_DEFAULT.maAttribution)}
                 {bd && sectorMode !== "funding" ? (
                   <Suspense fallback={<div style={{ height: 260, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6 }} />}>
                     <SectorBubbleChart
@@ -2639,6 +2637,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 ) : (
                   <div style={{ height: 460, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6 }} />
                 )}
+                {maNote(DATA_HEADER.maAttribution ?? DATA_HEADER_DEFAULT.maAttribution)}
               </div>
 
               {/* Deal size bands — Raise / Scout only; follows the funding period and continent filter */}

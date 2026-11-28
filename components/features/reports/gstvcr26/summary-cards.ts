@@ -1,7 +1,7 @@
 /**
  * GSTVCR26 · Summary (hero) cards: one highlight per section of the report,
  * each linking to that section. Nothing here is hand-typed:
- *   Data in Full ← live Prod v2 timelines (equity + M&A value since 2021)
+ *   Data in Full ← live Prod v2 timelines (equity + M&A value since 2022)
  *   Trends       ← each trend's `highlight` (or headline stat) in ./trend-content
  *   Ecosystem    ← live ecosystem map lists
  *   Unicorns     ← ./unicorns-data
@@ -26,12 +26,12 @@ export interface SummaryCard {
 export interface EcosystemCounts { investors: number; initiatives: number; programs: number }
 
 const LOADING = "…";
-const FIRST_YEAR = 2021;
+const FIRST_YEAR = 2022;
 const LAST_MONTH = "Oct 2026";
 
 const sumFrom = (rows: YearTotal[]): number => rows.filter((r) => r.year >= FIRST_YEAR).reduce((s, r) => s + r.total_m, 0);
 
-/** Equity funding + disclosed M&A value, 2021 to the end of the report's date range. */
+/** Equity funding + disclosed M&A value, 2022 to the end of the report's date range. */
 export function fundingCard(ctx: CaptionContext | undefined): SummaryCard {
   return {
     id: "data",

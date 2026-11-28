@@ -544,6 +544,20 @@ export const GSTVCR26_PART_ORDER = ['trends', 'gpBullhound', 'ecomap', 'unicorns
 /** Parts never rendered, even if a saved partOrder still lists them. */
 export const GSTVCR26_HIDDEN_PARTS: readonly string[] = ['innovators', 'startups', 'peak', 'ngsc'];
 
+/**
+ * Blocks shown only to some Atlas tiers (see tier-gate.tsx). Other tiers see
+ * the block's heading and `message` with a link to /solutions. Admins and the
+ * admin preview always see the block. Add an entry here and wrap the block in
+ * <TierGate block="..."> to gate another part of the report.
+ */
+export const GSTVCR26_GATED_BLOCKS = {
+  subSectorSnapshot: {
+    tiers: ['raise', 'scout'],
+    message: 'Sub-Sector Snapshots show funding and rounds by year, segments, business models, top countries and top-funded companies for each sub-sector. They are included in Atlas Raise and Scout.',
+  },
+} as const satisfies Record<string, { tiers: readonly ('explore' | 'raise' | 'scout')[]; message: string }>;
+export type Gstvcr26GatedBlock = keyof typeof GSTVCR26_GATED_BLOCKS;
+
 export const GSTVCR26_DEFAULTS: Record<string, unknown> = {
   partOrder: GSTVCR26_PART_ORDER,
   innovatorResponses: INNOVATOR_RESPONSES_DEFAULT,

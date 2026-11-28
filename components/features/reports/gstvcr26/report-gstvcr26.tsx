@@ -48,6 +48,7 @@ import { ReportNav } from "../report-nav";
 import { dataInFullCaptions } from "./captions";
 import { companyLogoSrc, websiteHref } from "./logos";
 import { SubSectorSnapshotSection } from "./sub-sector-snapshot";
+import { TierGate } from "./tier-gate";
 import { toReportSectorKeys } from "./sector-keys";
 import { renameSectorLabels } from "./sector-labels";
 import { money, millions, pctOf, pctText, round1 } from "./format";
@@ -2474,14 +2475,16 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               </div>
 
               {/* Sub-Sector Snapshot — live per sub-sector (all of them in the PDF) */}
-              <SubSectorSnapshotSection
-                period={fundingYear}
-                region={fundingRegion}
-                header={fundingHeader(DATA_HEADER.subSectorSnapshot)}
-                t={t}
-                isMobile={isMobile}
-                isPdf={isPdf}
-              />
+              <TierGate block="subSectorSnapshot" bypass={preview} header={fundingHeader(DATA_HEADER.subSectorSnapshot)} t={t} isMobile={isMobile}>
+                <SubSectorSnapshotSection
+                  period={fundingYear}
+                  region={fundingRegion}
+                  header={fundingHeader(DATA_HEADER.subSectorSnapshot)}
+                  t={t}
+                  isMobile={isMobile}
+                  isPdf={isPdf}
+                />
+              </TierGate>
 
               {/* CHART-05: Top Funded Companies — one top-20 list; follows the Equity continent filter (all continents in the PDF) */}
               <div style={{ marginTop: 72 }} className="stx-reveal">
@@ -2659,6 +2662,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
         items={[{ href: "#trends", label: NAV.insights }, { href: "#ecomap", label: NAV.ecosystem }, { href: "#unicorns", label: NAV.unicorns ?? "Unicorns" }, { href: "#dealflow", label: NAV.data }]}
         activeIndex={activeDot} isDark={isDark} isMobile={isMobile} hidden={authGateActive || isPdf} theme={t}
         pdf={{ url: GSTVCR26_PDF_URL, file: "GSTVCR26-LITE.pdf", label: NAV.downloadPdf }}
+        byline
         mobileOpen={mobileMenuOpen} onToggleMobile={() => setMobileMenuOpen(o => !o)} onToggleDark={() => setIsDark((d: boolean) => !d)}
         onNavigate={(href, label, mobile) => {
           trackVCR26("nav_click", mobile ? { section: label, mobile: true } : { section: label });
@@ -2732,7 +2736,10 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             <div style={{ display: "flex", alignItems: "flex-start", gap: 28, marginTop: 28, flexWrap: "wrap" }}>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <span style={{ fontFamily: "'DM Mono',monospace", fontSize: 9, color: "rgba(190,208,227,0.45)", letterSpacing: 2, textTransform: "uppercase" }}>{HERO.presentedBy}</span>
-                <img src="/landing/atlas-wordmark-white.svg" alt="SportsTechX" style={{ height: 33, opacity: 0.9 }} />
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, alignSelf: "flex-start", opacity: 0.9 }}>
+                  <img src="/landing/atlas-wordmark-white.svg" alt="Atlas" style={{ height: 33 }} />
+                  <span className="stx-byline" style={{ fontSize: 15, color: "rgba(255,255,255,0.75)" }}>By SportsTechX</span>
+                </div>
               </div>
             </div>
           </div>

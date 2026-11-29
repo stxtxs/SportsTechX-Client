@@ -3,7 +3,7 @@
  * report computes is shown to exactly one decimal place, whatever the unit.
  *   money(12979) → "$13.0B" · money(412) → "$412.0M" · money(3.4) → "$3.4M"
  *   pctText(57.64) → "57.6%"
- * Amounts arrive in millions of USD. Editorial copy (quotes, prices, CMS text)
+ * Amounts arrive in millions of the selected report currency (USD or EUR). Editorial copy (quotes, prices, CMS text)
  * is left as written.
  */
 
@@ -12,10 +12,22 @@ const ONE_DECIMAL = { minimumFractionDigits: 1, maximumFractionDigits: 1 } as co
 /** Round to one decimal place, as a number. */
 export const round1 = (n: number): number => Math.round(n * 10) / 10;
 
-/** "$13.0B" from 1,000M up, "$412.0M" below. */
-export function money(m: number): string {
-  if (Math.abs(m) >= 1000) return `$${(m / 1000).toFixed(1)}B`;
-  return `$${m.toFixed(1)}M`;
+export type ReportCurrency = "USD" | "EUR";
+const SYMBOL: Record<ReportCurrency, string> = { USD: "$", EUR: "€" };
+let current: ReportCurrency = "USD";
+
+/** The currency the report's live figures are shown in (set by the report's USD / EUR toggle). */
+export function setReportCurrency(c: ReportCurrency): void {
+  current = c;
+}
+export const reportCurrency = (): ReportCurrency => current;
+export const currencySymbol = (c: ReportCurrency = current): string => SYMBOL[c];
+
+/** "$13.0B" from 1,000M up, "$412.0M" below. Pass `cur` for figures that stay in one currency. */
+export function money(m: number, cur: ReportCurrency = current): string {
+  const sym = SYMBOL[cur];
+  if (Math.abs(m) >= 1000) return `${sym}${(m / 1000).toFixed(1)}B`;
+  return `${sym}${m.toFixed(1)}M`;
 }
 
 /** A millions figure for columns already headed "($M)": "1,234.0". */

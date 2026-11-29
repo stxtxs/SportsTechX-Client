@@ -20,7 +20,7 @@ const EARLIER_SERIES = [BRAND.lightBlue, BRAND.slate];
 const seriesColor = (i: number, count: number): string => (i === count - 1 ? BRAND.pink : EARLIER_SERIES[i % EARLIER_SERIES.length]);
 
 function formatValue(value: number, unit: TrendChart["unit"]): string {
-  if (unit === "usd_m") return money(value);
+  if (unit === "usd_m") return money(value, "USD");
   if (unit === "usd_b") return `$${value.toFixed(1)}B`;
   if (unit === "pct") return `${value}%`;
   return value.toLocaleString("en-US");

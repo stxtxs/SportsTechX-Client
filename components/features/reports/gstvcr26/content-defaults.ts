@@ -538,11 +538,11 @@ export const ABOUT_DEFAULT = {
 /** Methodology note at the end of the report (shared ReportMethodologyNote). */
 export const METHODOLOGY_DEFAULT = {
   heading: "Methodology",
-  intro: "The data in this report was obtained by reviewing thousands of startups, funding deals and acquisitions in global sports tech. The deal period covered is 1 January 2022 – 31 October 2026, so figures shown for 2026 cover January to October. The full-year 2026 estimate in the first chart is the January–October total ÷ 10 × 12, plus 15% for reporting lag. Companies founded before the year 2000 are excluded unless otherwise stated. All deals are reported in USD; for deals not in USD, the average conversion rate for the deal currency in the deal year was used. As far as possible, we source public-domain information for all deals included.",
+  intro: "This report covers SportsTech funding rounds and acquisitions announced between 1 January 2022 and 31 October 2026, so figures for 2026 cover January to October. Comparisons for 2026 are made against January to October 2025, so they compare like for like. The full-year 2026 estimate in the first chart is the January–October total ÷ 10 × 12, plus 15% for reporting lag. Deals recorded with a year but no exact date are counted as 1 January of that year. All amounts are in USD; deals in other currencies are converted at the rate for the deal year. The headline numbers cover the whole period and do not change with the period or region filters. As far as possible, we source public-domain information for all deals included.",
   categories: [
-    { name: "Funding", description: "Equity rounds raised by SportsTech companies. Debt rounds are excluded from every total. Rounds without a disclosed amount count towards the number of rounds only.", color: "#ED1A5E" },
-    { name: "M&A", description: "Acquisitions where the acquirer or the acquired company is a SportsTech company. Values are disclosed deal values. By region, country and sector, M&A is counted for the acquired company.", color: "#3B435E" },
-    { name: "Regions", description: "North America, Europe, Asia Pacific (Asia and Oceania) and Rest of World (South America and Africa), based on the country recorded for each deal.", color: "#181C28" },
+    { name: "Funding", description: "Equity rounds raised by SportsTech companies. Debt rounds and deals outside SportsTech are excluded from every total. Rounds without a disclosed amount count towards the number of rounds only.", color: "#ED1A5E" },
+    { name: "M&A", description: "Acquisitions where the buyer or the company bought is a SportsTech company. Values are disclosed deal values. By region, country and sector, M&A is counted for the acquired company.", color: "#3B435E" },
+    { name: "Regions", description: "Each deal is placed by the country recorded for it: North America, Europe, Asia Pacific (Asia and Oceania) and Rest of World (South America and Africa). Shares of global funding compare against all regions for the selected period.", color: "#181C28" },
   ],
   fullHref: "/reports/methodology",
   fullLink: "Full methodology ↗",

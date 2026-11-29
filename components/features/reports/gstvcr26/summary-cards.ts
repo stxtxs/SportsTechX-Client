@@ -37,7 +37,7 @@ export function fundingCard(ctx: CaptionContext | undefined): SummaryCard {
     id: "data",
     icon: "funding",
     num: ctx ? money(sumFrom(ctx.fundingTimeline) + sumFrom(ctx.maTimeline)) : LOADING,
-    label: `Invested in SportsTech through equity and M&A from ${FIRST_YEAR} to ${LAST_MONTH}`,
+    label: `Invested in sports tech through equity and M&A from ${FIRST_YEAR} to ${LAST_MONTH}`,
     target: "#dealflow",
   };
 }
@@ -62,7 +62,7 @@ export function unicornCard(): SummaryCard {
     id: "unicorns",
     icon: "unicorn",
     num: String(UNICORNS.length),
-    label: `SportsTech unicorns with a combined ${billions(sumValue(UNICORNS))} valuation`,
+    label: `Sports tech unicorns with a combined ${billions(sumValue(UNICORNS))} valuation`,
     target: "#unicorns",
   };
 }

@@ -60,6 +60,8 @@ import { renameSectorLabels } from "./sector-labels";
 import { currencySymbol, money, millions, pctOf, pctText, round1, setReportCurrency, type ReportCurrency } from "./format";
 import { useCurrencySWR } from "./use-currency-swr";
 import { sweepTheme } from "@/lib/theme-sweep";
+import { fixLiveNames } from "./display-names";
+import { convert } from "@/lib/currency";
 import { displayCurrency } from "@/lib/currency";
 
 /** Image flag (flagcdn), so it renders on Windows too, where emoji flags show as letters. */
@@ -369,6 +371,10 @@ function useWindowWidth() {
   }, []);
   return w;
 }
+
+/** House spelling in body copy: "sports tech" ("Sports tech" to open a sentence); the Market Update keeps its product name. */
+const sportsTechCopy = (s: string): string =>
+  s.replace(/SportsTech(?! Market Update)/g, (_m, i: number) => (i === 0 || /[.!?]\s*$/.test(s.slice(0, i)) ? "Sports tech" : "sports tech"));
 
 /** One decimal for every amount: $13.0B · $412.0M · $3.4M (see ./format). */
 const fmt = money;
@@ -1187,7 +1193,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   ), [summaryFull, TREND_DEEP_DIVES, ecoLists]);
   // The live API returns Atlas's current top-sector names (Athlete Tech / Fan Tech / Executive Tech);
   // this report keys its colours and "For …" labels on the names it was written with.
-  const data = useMemo(() => (liveFull ? toReportSectorKeys(liveFull) : undefined) as (ReportData & LiveDataInFull) | undefined, [liveFull]);
+  const data = useMemo(() => (liveFull ? fixLiveNames(toReportSectorKeys(liveFull)) : undefined) as (ReportData & LiveDataInFull) | undefined, [liveFull]);
   /* Chart captions are written from the live numbers (see ./captions.ts), so they
      stay true for every period / region filter and explain 2026 = Jan–Oct. */
   const captions = useMemo(() => (data?.captionContext ? dataInFullCaptions({
@@ -2498,7 +2504,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       {/* ── GP BULLHOUND PARTNER FEATURE (same component and copy as the VC Benchmark report) ── */}
       <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px" }}>
         <div className="stx-report gstvcr26-partner">
-          <PartnerFeature id="partner-gp-bullhound" content={ov?.gpBullhound ?? { ...GP_BULLHOUND_DEFAULT, mosaicCaption: { text: "Magic AI, winner of the 2026 Allstars Award for Sports Tech Company of the Year", linkText: "Magic AI", href: "https://magic.fit/" } }} />
+          <PartnerFeature id="partner-gp-bullhound" content={ov?.gpBullhound ?? { ...GP_BULLHOUND_DEFAULT, about: GP_BULLHOUND_DEFAULT.about.map(sportsTechCopy), achievementsLabel: "Recent Sports Tech deals", achievements: GP_BULLHOUND_DEFAULT.achievements.map(a => a.startsWith("Advised IMPECT") ? `Advised IMPECT on its sale to Catapult for up to ${money(convert(78, "EUR", currency, 2025))}.` : sportsTechCopy(a)), next: sportsTechCopy(GP_BULLHOUND_DEFAULT.next), mosaicCaption: { text: "Magic AI, winner of the 2026 Allstars Award for Sports Tech Company of the Year", linkText: "Magic AI", href: "https://magic.fit/" } }} />
         </div>
       </div>
     </>),
@@ -2592,7 +2598,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 {countryRows.length > 0 && (() => {
                   const top = countryRows.slice(0, 10);
                   const maxC = Math.max(1, ...top.map(c => c.total_m));
-                  const cols = isMobile ? "28px 1fr 92px" : "40px 220px 1fr 150px 90px";
+                  const cols = isMobile ? "28px minmax(0,1fr) auto" : "40px 220px 1fr 150px 90px";
                   return (
                     <div role="table" aria-label="Top countries" style={TBL.wrap}>
                       <div role="row" style={{ ...TBL.head, gridTemplateColumns: cols }}>
@@ -2601,7 +2607,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                       {top.map((c, i) => (
                         <div key={c.country} role="row" style={{ ...TBL.row(i), gridTemplateColumns: cols }}>
                           <span role="cell" style={TBL.rank}>{String(i + 1).padStart(2, "0")}</span>
-                          <span role="cell" style={TBL.name}>{flagImg(c.country, 18)}{c.country}</span>
+                          <span role="cell" style={{ ...TBL.name, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{flagImg(c.country, 18)}{c.country}</span>
                           {!isMobile && (
                             <div role="cell" style={{ display: "flex", alignItems: "center", gap: 10 }}>
                               <div style={{ flex: 1, height: 10, background: t.bgCard, borderRadius: 2 }}>
@@ -2636,7 +2642,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 <div style={{ position: "absolute", top: 0, left: "30%", width: 1, height: "140%", background: "linear-gradient(to bottom, transparent 10%, rgba(237,26,94,0.1) 50%, transparent 90%)", transform: "rotate(15deg)", transformOrigin: "top center", pointerEvents: "none" }} />
                 <div style={{ position: "absolute", inset: 0, opacity: isDark ? 0.06 : 0.08, backgroundImage: "radial-gradient(circle, currentColor 1px, transparent 1px)", backgroundSize: "24px 24px", color: "#fff", pointerEvents: "none" }} />
                 <img src="/landing/atlas-wordmark-white.svg" alt="SportsTechX Atlas" style={{ width: isMobile ? 120 : 160, opacity: 0.9, position: "relative", zIndex: 1, flexShrink: 0, objectFit: "contain" }} />
-                <div style={{ position: "relative", zIndex: 1, textAlign: isMobile ? "center" : "left" }}>
+                <div style={{ position: "relative", zIndex: 1, textAlign: isMobile ? "center" : "left", flex: isMobile ? "0 1 auto" : "1 1 260px", minWidth: 0, maxWidth: 520 }}>
                   <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 26, color: "#fff", lineHeight: 1.2, marginBottom: 4 }}>{DATA_HEADER.ctaTitle}</div>
                   <div style={{ fontSize: isMobile ? 12 : 12, color: "rgba(255,255,255,0.6)" }}>
                     {DATA_HEADER.ctaText}
@@ -2735,7 +2741,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                   }
                   const half = Math.ceil(companies.length / 2);
                   const columns = isMobile ? [companies] : [companies.slice(0, half), companies.slice(half)];
-                  const cols = isMobile ? "28px 1fr 84px" : "40px 1fr 96px";
+                  const cols = isMobile ? "28px minmax(0,1fr) auto" : "40px minmax(0,1fr) 96px";
                   return (
                     <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 16, marginTop: 24, alignItems: "start" }}>
                       {columns.map((col, ci) => (
@@ -2761,7 +2767,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                                       <span style={{ ...TBL.name, overflow: "hidden", textOverflow: "ellipsis", flexShrink: 1, minWidth: 0 }}>{displayName}</span>
                                       {place && <span style={{ ...TBL.mono, color: t.textMuted, flexShrink: 0 }}>{flag}{place}</span>}
                                     </div>
-                                    {co.description && <div title={co.description} style={{ fontSize: 14, color: t.textMuted, lineHeight: 1.5, marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{co.description}</div>}
+                                    {co.description && <div title={co.description} style={{ fontSize: 14, color: t.textMuted, lineHeight: 1.5, marginTop: 2, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{co.description}</div>}
                                   </div>
                                 </div>
                                 <span role="cell" style={TBL.value}>{fmt(co.total_m)}</span>

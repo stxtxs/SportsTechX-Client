@@ -43,7 +43,7 @@ import * as topojsonClient from "topojson-client";
 import { geoMercator, geoPath } from "d3-geo";
 import { Users, Building2, Activity, Bot, Trophy, TrendingUp, Lightbulb, BarChart3, Landmark, Globe, Menu, X } from "lucide-react";
 // Report icons follow the brand set: heroicons outline, 24px grid, 1.5 stroke (STX guidelines 01.14).
-import { ArrowsPointingInIcon, ClockIcon, PaperAirplaneIcon, CurrencyDollarIcon, SparklesIcon, UserGroupIcon, GlobeAltIcon, ArrowTrendingUpIcon, MinusCircleIcon, ArrowsRightLeftIcon } from "@heroicons/react/24/outline";
+import { ArrowsPointingInIcon, ClockIcon, PaperAirplaneIcon, CurrencyDollarIcon, SparklesIcon, UserGroupIcon, GlobeAltIcon, ArrowTrendingUpIcon, ArrowTrendingDownIcon, MinusCircleIcon, ArrowsRightLeftIcon } from "@heroicons/react/24/outline";
 import { INNOVATORS_DATA } from "../gster26/data/gster26-innovators-data";
 import { getCountryFlag } from "./flags";
 import { countryToIso } from "@/lib/countries";
@@ -330,6 +330,7 @@ const TREND_ICONS: Record<TrendDeepDive["icon"], React.ReactNode> = {
   merge: <ArrowsPointingInIcon width={32} height={32} strokeWidth={1.5} />,
   watch: <ClockIcon width={32} height={32} strokeWidth={1.5} />,
   plane: <PaperAirplaneIcon width={32} height={32} strokeWidth={1.5} />,
+  globe: <GlobeAltIcon width={32} height={32} strokeWidth={1.5} />,
 };
 
 function AccordionBody({ isOpen, windowWidth, children }: { isOpen: boolean; windowWidth: number; children: React.ReactNode }) {
@@ -484,6 +485,7 @@ const STAT_ICONS = {
   investors: heroStat(UserGroupIcon),
   globe: heroStat(GlobeAltIcon),
   trending: heroStat(ArrowTrendingUpIcon),
+  down: heroStat(ArrowTrendingDownIcon),
   placeholder: heroStat(MinusCircleIcon),
   ma: heroStat(ArrowsRightLeftIcon),
 };

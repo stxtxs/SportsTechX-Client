@@ -1,7 +1,9 @@
 /**
  * GSTVCR26 · Trends: the three trend cards and their deep dives.
  *
- * Source of truth: Google Doc "GSTVCR 2026 Trend Research Shortlist"
+ * Source of truth (Nov 2026): Notion briefs for trends 1–2 and "VC Report 2026:
+ * headline stats, About and trend 3 (for dev)"; earlier versions archived in the
+ * Notion board "VC Report 2026: trends archive". Originally from Google Doc "GSTVCR 2026 Trend Research Shortlist"
  * (Drive id 1dGUZDSTaoDugXhesqgZymUdRgw2g6hsA4AVcgHV4u7Y), section 2
  * "Detailed trend research", trends 2, 3 and 14. To re-sync after the doc
  * changes, re-read those three sections and update the matching entry below:
@@ -39,6 +41,7 @@ export type TrendChart =
 export type TrendEvidence = { who: string; what: string; date: string; why: string };
 export type TrendWatch = { name: string; country: string; note: string };
 export type TrendSource = { label: string; url: string };
+export type TrendHighlight = { num: string; label: string; icon?: "funding" | "unicorn" | "investors" | "globe" | "trending" | "down" | "ma" };
 
 export type TrendDeepDive = {
   id: string;
@@ -51,9 +54,9 @@ export type TrendDeepDive = {
   category: string;
   stat: string;
   statLabel: string;
-  /** Optional highlight for the report's Summary card; defaults to stat / statLabel. */
-  highlight?: { num: string; label: string };
-  icon: "merge" | "watch" | "plane";
+  /** Hero (Summary) cards this trend contributes, each linking to the trend; defaults to stat / statLabel. */
+  highlights?: TrendHighlight[];
+  icon: "merge" | "watch" | "plane" | "globe";
   figures: TrendFigure[];
   /** Paragraphs; an entry starting "### " is a subheading. */
   happening: string[];
@@ -77,7 +80,10 @@ const FULL_STACK: TrendDeepDive = {
   category: "Funding and M&A across all categories · M&A: Executive Tech (Team & Club Management, Media & Sponsors) · Fan Tech (Fantasy Sports & Betting)",
   stat: "−44%",
   statLabel: "equity funding, Jan–Oct 2026 vs the same months of 2025, while M&A value rose to $4.6B",
-  highlight: { num: "85%", label: "Of 2026 acquisitions (Jan–Oct) made by sports tech companies" },
+  highlights: [
+    { num: "−44%", label: "Equity funding, Jan–Oct 2026 vs the same months of 2025", icon: "down" },
+    { num: "1.6x", label: "M&A value by October, compared with all of 2025", icon: "ma" },
+  ],
   icon: "merge",
   figures: [
     { value: "−44%", label: "equity funding, Jan–Oct 2026 ($2.9B) vs the same months of 2025 ($5.1B)" },
@@ -184,7 +190,7 @@ const WRIST_TO_WALL_STREET: TrendDeepDive = {
   category: "Athlete Tech: Before / After Activity (Recovery & Injury Prevention) · For Activity: Hardware (Wearables)",
   stat: "2.1x",
   statLabel: "Before / After Activity funding, Jan–Oct 2026 vs 2025 ($738M vs $352M)",
-  highlight: { num: "$10.1B", label: "Whoop's valuation as athlete wearables turn into health platforms" },
+  highlights: [{ num: "58%", label: "Share of 2026 funding to Athlete Tech, up from 29%", icon: "trending" }],
   icon: "watch",
   figures: [
     { value: "$10.1B", label: "Whoop's valuation after a $575M Series G in March 2026, up from $3.6B in 2021" },
@@ -288,115 +294,114 @@ const WRIST_TO_WALL_STREET: TrendDeepDive = {
   ],
 };
 
-const TRAIN_WATCH_TRAVEL: TrendDeepDive = {
-  id: "train-watch-travel",
-  tag: "SPORTS & WELLNESS TOURISM",
-  title: "TRAIN, WATCH, TRAVEL",
-  headline: "Southeast Asia turns fitness and fandom into a reason to fly",
+const MAP_REDRAWS: TrendDeepDive = {
+  id: "map-redraws",
+  tag: "CAPITAL GEOGRAPHY",
+  title: "THE MAP REDRAWS",
+  headline: "Europe's 2025 spike fades as Asia-Pacific rises",
   summary:
-    "Travellers now book trips around a race, a fight camp or a retreat, and Southeast Asia is building the facilities to capture that spend faster than its startups are raising money.",
-  category: "Athlete Tech: Before / After Activity (Booking & Discovery, Coaching) · Executive Tech: Organisations & Venues (League & Event Management)",
-  stat: "$0",
-  statLabel: "raised by Southeast Asian sports tech in 2025, while race and event crowds set records",
-  highlight: { num: "$0", label: "Raised by Southeast Asian sports tech in 2025, despite record event crowds" },
-  icon: "plane",
+    "North America is back on top without raising more. Europe's record 2025 rested on three rounds, and India is now the third-largest market for sports tech funding.",
+  category: "All sectors · North America, Europe, Asia-Pacific",
+  stat: "2.5x",
+  statLabel: "Asia-Pacific funding, Jan–Oct 2026 vs the same months of 2025",
+  icon: "globe",
+  highlights: [{ num: "2.5x", label: "Asia-Pacific funding, Jan–Oct 2026 vs 2025, led by India", icon: "globe" }],
   figures: [
-    { value: "$982.4B", label: "global wellness tourism in 2025, up 11.4%; Asia's grew 15.6%" },
-    { value: "20,000+", label: "HYROX Bangkok athletes in August 2026, from 4,500 spots at the 2025 debut" },
-    { value: "$4.3M", label: "Southeast Asian sports tech equity, Jan–Oct 2026, across two rounds; zero in 2025" },
-    { value: "200", label: "golf courses Vietnam is targeting by 2030, from about 60 in 2023" },
+    { value: "63%", label: "of equity funding went to North America, Jan–Oct 2026, up from 36% a year earlier, on almost unchanged dollars ($1.80B vs $1.86B)" },
+    { value: "−81%", label: "Europe's equity funding, Jan–Oct 2026 vs 2025 ($579M vs $3.08B)" },
+    { value: "2.5x", label: "Asia-Pacific equity funding, Jan–Oct 2026 vs 2025 ($478M vs $188M), across 40 rounds vs 29" },
+    { value: "$382M", label: "raised by Indian sports tech companies in 2026, third behind the US and the UK" },
   ],
   happening: [
-    "Wellness trips are 8.1% of all trips but 18% of tourism spend, and Asia-Pacific leads with 600.5M trips. Thailand has 5,000+ Muay Thai camps, and its five-year DTV visa covers soft-power activities including Muay Thai.",
-    "Purpose-driven travel holds up as mass tourism softens, and capital is flowing into the physical layer. In Bangkok, BDMS's WellEra is a 29bn baht, 200,000 m² wellness district opening fully in 2030. Thailand's Cabinet approved a $192M Andaman health and wellness hub in Phuket. Bali opened the 41-hectare Sanur Health SEZ around a 255-bed international hospital, and new longevity retreats keep opening. Vietnam had 90+ courses in 2025, with 50+ more in planning or under construction, the largest pipeline outside the US.",
-    "The software layer is barely funded. Southeast Asian sports tech raised 2 rounds ($2.0M) in 2024, none in 2025, and 2 ($4.3M) to October 2026: Let's Game Now ($3.3M) and Vibefam ($1.0M), both in Singapore. Booking & Discovery is the region's largest category, with 26 tracked companies.",
+    "North America took 63% of sports tech equity funding between January and October 2026, up from 36% in the same months of 2025. The share moved; the money didn't. North American companies raised $1.80B, against $1.86B a year earlier. The shift came from Europe.",
+    "Europe's record 2025 rested on three rounds: DAZN twice ($1.0B and $827M) and Oura's $900M Series E, together 89% of the region's total. Without them, European funding rose from $349M to $579M (+66%). Almost all of that is the UK: British companies raised $432M, led by Matchroom ($201M). Outside the UK, European sports tech raised $147M in 2026; the next-largest country, Sweden, raised $35M.",
+    "Asia-Pacific raised $478M across 40 rounds, 2.5x the same months of 2025. India drove it: Nazara ($137M across two raises), Ultrahuman ($109M across two rounds), Temple ($54M) and Cult.fit ($47M), mostly fitness and wearables built for a domestic market, even as the real-money gaming ban took three Indian platforms off the unicorn list. Southeast Asia, by contrast, raised $4.3M across two rounds.",
   ],
   charts: [
     {
-      kind: "bars",
-      title: "HYROX Bangkok participants",
-      note: "4,500 spots sold out in 18 hours at the 2025 debut. HYROX revenue: ~$130M (2025) → $220M+ expected (2026).",
-      unit: "count",
-      items: [
-        { label: "2025 debut", value: 4500 },
-        { label: "Mar 2026", value: 17500, display: "~17,500" },
-        { label: "Aug 2026", value: 20000, display: "20,000+", highlight: true },
-      ],
-    },
-    {
       kind: "group",
-      title: "Race-weekend attendance",
-      note: "Thailand MotoGP 2026 sold out every seat (5bn baht+ estimated); attendance not yet published.",
-      unit: "count",
-      series: ["2024", "2025", "2026"],
+      title: "Funding by region, January to October",
+      note: "SportsTechX database, equity. 2025 and 2026 = January to October. Region by the country of each round.",
+      unit: "usd_m",
+      series: ["2025", "2026"],
       rows: [
-        { label: "Singapore F1", values: [269072, 300641, 301294] },
-        { label: "Thailand MotoGP", values: [205343, 224634, null], displays: [null, null, "Sold out"] },
-        { label: "Indonesia MotoGP", values: [121252, 140324, 157875] },
+        { label: "North America", values: [1856, 1805], displays: ["$1.86B", "$1.80B"] },
+        { label: "Europe", values: [3076, 579], displays: ["$3.08B", null] },
+        { label: "Asia-Pacific", values: [188, 478] },
+        { label: "Rest of World", values: [8.8, 0.1] },
       ],
     },
     {
       kind: "bars",
-      title: "Southeast Asian Sports Tech equity",
-      note: "SportsTechX database. 2026 = January to October.",
+      title: "Europe: three rounds made 2025",
+      note: "SportsTechX database, equity, January to October. Excludes DAZN's two 2025 rounds and Oura's Series E.",
       unit: "usd_m",
       items: [
-        { label: "2024 (2 rounds)", value: 2.0 },
-        { label: "2025 (0 rounds)", value: 0 },
-        { label: "2026 (2 rounds)", value: 4.3, highlight: true },
+        { label: "Europe 2025", value: 3076 },
+        { label: "Europe 2025 without DAZN and Oura", value: 349 },
+        { label: "Europe 2026", value: 579, highlight: true },
       ],
     },
     {
       kind: "bars",
-      title: "Vietnam: operational 18-hole golf courses",
-      note: "Golf tourists spend 6x more than regular tourists; golf revenue projected to pass $1B in 2025.",
-      unit: "count",
+      title: "Top countries, 2026 funding",
+      note: "SportsTechX database, equity. 2026 = January to October.",
+      unit: "usd_m",
       items: [
-        { label: "2023", value: 60, display: "~60" },
-        { label: "Early 2024", value: 80 },
-        { label: "2025", value: 90, display: "90+" },
-        { label: "2030 target", value: 200, highlight: true },
+        { label: "United States", value: 1791, highlight: true },
+        { label: "United Kingdom", value: 432 },
+        { label: "India", value: 382 },
+        { label: "Sweden", value: 35 },
+        { label: "France", value: 33 },
+        { label: "Japan", value: 32.5 },
+      ],
+    },
+    {
+      kind: "bars",
+      title: "India's largest 2026 rounds",
+      note: "SportsTechX database, equity. 2026 = January to October. Nazara: two post-IPO raises; Ultrahuman: two Series C rounds.",
+      unit: "usd_m",
+      items: [
+        { label: "Nazara Technologies", value: 137, highlight: true },
+        { label: "Ultrahuman", value: 109 },
+        { label: "Temple", value: 54 },
+        { label: "Cult.fit", value: 47 },
       ],
     },
   ],
-  evidenceTitle: "Beyond Southeast Asia",
+  evidenceTitle: "A recurring pattern",
   evidence: [
-    { who: "Japan", what: "Record 42.7M visitors in 2025; international skiers now 80% of all skiers", date: "2025/26", why: "Ski tourism hits new heights, Hakuba Valley 48% foreign" },
-    { who: "Dubai Fitness Challenge", what: "2.74M participants (2024) → 3M+ (2025)", date: "2024–2025", why: "Mass participation as a destination draw" },
-    { who: "Dubai Run", what: "278,000 → 307,000+ → 310,000+ runners", date: "Nov 2026", why: "Three straight records" },
-    { who: "Dubai Ride", what: "40,327 → record 41,836 cyclists", date: "Nov 2026", why: "Same pattern on two wheels" },
+    { who: "DAZN", what: "Two rounds, $1.0B and $827M", date: "2025", why: "One company can make a region's year" },
+    { who: "Oura", what: "$900M Series E", date: "Oct 2025", why: "Europe's record rested on mega-rounds" },
+    { who: "Whoop", what: "$575M Series G, the largest round of 2026", date: "Mar 2026", why: "The year's biggest cheque went to the US" },
+    { who: "Temple (India)", what: "$54M from Steadview and Peak XV", date: "Q1 2026", why: "India's wearable wave" },
+    { who: "Ultrahuman (India)", what: "$109M across two Series C rounds, Qualcomm among investors", date: "Feb and Sep 2026", why: "Indian hardware raises at scale" },
+    { who: "Matchroom (UK)", what: "$201M from Bruin Capital", date: "May 2026", why: "The UK carries Europe in 2026" },
   ],
   watch: [
-    { name: "HYROX", country: "Global", note: "Fitness racing format scaling fastest in Asia" },
-    { name: "BDMS Wellness Clinic", country: "Thailand", note: "Anchor of Bangkok's WellEra district" },
-    { name: "Minor Hotels (Layan Life)", country: "Thailand", note: "Medical-wellness facility in Phuket" },
-    { name: "GOCO Hospitality", country: "Thailand", note: "Acquired Fivelements Bali" },
-    { name: "Klook", country: "Hong Kong", note: "Experiences booking; withdrew its US IPO in Oct 2026" },
-    { name: "Vibefam", country: "Singapore", note: "One of two funded regional sports tech startups in 2026" },
+    { name: "Ultrahuman", country: "India", note: "Smart ring maker backed by Qualcomm" },
+    { name: "Temple", country: "India", note: "Brain-centred performance wearable for elite athletes" },
+    { name: "Cult.fit", country: "India", note: "Fitness platform spanning gyms, digital training and nutrition" },
+    { name: "Nazara Technologies", country: "India", note: "Mobile gaming and esports group" },
+    { name: "Matchroom", country: "UK", note: "Sports promoter and TV producer, the UK's largest round of 2026" },
+    { name: "Poolhouse", country: "UK", note: "Tech-enabled pool venues" },
   ],
   meaning: [
-    "Booking, registration, cross-border payments and programme software around these facilities and events is underbuilt. The demand is proven; the software serving it is still waiting for capital.",
-    "Exits so far run through hospitality M&A, and public markets are cautious: Klook grew revenue from $335.2M to $417.1M yet withdrew its US IPO in October 2026.",
+    "Regional shares swing on a handful of rounds. Read Europe's 2025 as three deals rather than a shift in where sports tech gets built.",
+    "Underlying European funding grew, but outside the UK it is thin. For continental founders, that means few local investors writing sports tech cheques; for investors, less competition for the companies that are there.",
+    "India is Asia-Pacific's growth market, and it is built on fitness and wearables for a domestic audience rather than on gaming.",
   ],
   risks:
-    "Government-funded event economics, Bali arrivals plateauing (H1 2026 down 2.4%), Thailand arrivals down two years running, and self-reported impact figures.",
+    "Small samples, where a single round can move a region's total. India's regulatory environment for gaming and real-money platforms. Undisclosed amounts are more common in 2026 (74 of 208 rounds, against 57 of 213 in 2025), so totals may still change.",
   narrative:
-    "Sport is becoming the reason to book the flight. HYROX Bangkok went from 4,500 spots to over 20,000 athletes in eighteen months, Singapore's F1 crowd passed 300,000 twice, and Indonesia's MotoGP set a third straight record. Behind the crowds sits a physical build-out. Yet in our data Southeast Asian sports tech raised nothing in 2025 and only $4.3M across two rounds in 2026. The demand is proven; the software serving it is still waiting for capital.",
+    "In 2025 Europe looked like it was catching North America. Three rounds made that year. In 2026 North America is back at 63% of funding without raising more, Europe's underlying funding grew but sits almost entirely in the UK, and the fastest-growing region is Asia-Pacific, led by Indian fitness and wearable companies. Where sports tech gets funded is shifting less than the headline shares suggest, and India is the exception.",
   sources: [
-    { label: "Global Wellness Institute", url: "https://globalwellnessinstitute.org/?p=56347" },
-    { label: "Australasian Leisure Management", url: "https://www.ausleisure.com.au/news/global-wellness-economy-reaches-us75-trillion-as-growth-forecast-to-continue" },
-    { label: "The Nation (HYROX)", url: "https://www.nationthailand.com/news/40069918" },
-    { label: "Forbes Australia", url: "https://www.forbes.com.au/?p=170775" },
-    { label: "Mothership", url: "https://mothership.sg/2026/10/2026-f1-singapore-2nd-highest-attendance/" },
-    { label: "Bangkok Post", url: "https://bangkokpost.com/sports/2971750/govt-pulling-support-for-motogp-in-thailand-says-newin" },
-    { label: "Katadata", url: "https://katadata.co.id/lifestyle/wisata-dan-kuliner/6acdaaad30a0b/injourney-catat-157875-penonton-mandalika-kian-mendunia-lewat-sport-tourism" },
-    { label: "Khaosod", url: "https://www.khaosodenglish.com/tech/2026/06/22/bdms-launches-a-29-billion-baht-wellera-wellness-ecosystem/amp/" },
-    { label: "Travel Weekly Asia", url: "https://www.travelweekly-asia.com/Travel-News/Sports-Travel/Vietnam-tees-off-new-golf-strategy" },
-    { label: "VOV", url: "https://english.vov.vn/en/sports/vietnam-emerges-as-asias-fast-growing-golf-tourism-destination-post1338567.vov" },
-    { label: "Renaissance Capital", url: "https://www.renaissancecapital.com/IPO-Center/News/122274/pan-asian-travel-booking-platform-klook-technology-withdraws-estimated-400" },
-    { label: "Dubai Media Office", url: "https://mediaoffice.ae/en/news/2026/novemebr/22-11/dubai-run-2026-brings-more-than-310000-runners" },
+    { label: "TechCrunch (Ultrahuman)", url: "https://techcrunch.com/2026/09/03/qualcomm-backs-ultrahuman-in-70m-round-on-bet-to-turn-smart-rings-into-computers/" },
+    { label: "Digital Health News (Ultrahuman)", url: "https://www.digitalhealthnews.com/ultrahuman-bags-inr-400-cr-in-series-c-funding-to-expand-global-wearables-biz" },
+    { label: "Ventureburn (Temple)", url: "https://ventureburn.com/temple-raises-54-million-to-build-high-performance-wearable-for-elite-athletes/" },
+    { label: "Sportcal (Matchroom)", url: "https://www.sportcal.com/news/matchroom-targets-us-growth-with-minority-stake-sale-to-bruin-capital/" },
   ],
 };
 
-/** Card order on the page: doc trends 2, 3, 14. */
-export const TREND_DEEP_DIVES_DEFAULT: TrendDeepDive[] = [FULL_STACK, WRIST_TO_WALL_STREET, TRAIN_WATCH_TRAVEL];
+/** Card order on the page. */
+export const TREND_DEEP_DIVES_DEFAULT: TrendDeepDive[] = [FULL_STACK, WRIST_TO_WALL_STREET, MAP_REDRAWS];

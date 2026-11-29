@@ -43,7 +43,7 @@ import * as topojsonClient from "topojson-client";
 import { geoMercator, geoPath } from "d3-geo";
 import { Users, Building2, Activity, Bot, Trophy, TrendingUp, Lightbulb, BarChart3, Landmark, Globe, Menu, X } from "lucide-react";
 // Report icons follow the brand set: heroicons outline, 24px grid, 1.5 stroke (STX guidelines 01.14).
-import { ArrowsPointingInIcon, ClockIcon, PaperAirplaneIcon, CurrencyDollarIcon, SparklesIcon, UserGroupIcon, GlobeAltIcon, ArrowTrendingUpIcon, MinusCircleIcon, ArrowsRightLeftIcon } from "@heroicons/react/24/outline";
+import { ArrowsPointingInIcon, ClockIcon, PaperAirplaneIcon, CurrencyDollarIcon, SparklesIcon, UserGroupIcon, GlobeAltIcon, ArrowTrendingUpIcon, ArrowTrendingDownIcon, MinusCircleIcon, ArrowsRightLeftIcon } from "@heroicons/react/24/outline";
 import { INNOVATORS_DATA } from "../gster26/data/gster26-innovators-data";
 import { getCountryFlag } from "./flags";
 import { countryToIso } from "@/lib/countries";
@@ -149,7 +149,7 @@ const DARK: Theme = {
 
 const LIGHT: Theme = {
   bg:           BRAND.white,
-  bgSec:        BRAND.cream,
+  bgSec:        BRAND.grey,
   bgCard:       BRAND.white,
   bgCardHover:  BRAND.peach,
   text:         BRAND.night,
@@ -330,6 +330,7 @@ const TREND_ICONS: Record<TrendDeepDive["icon"], React.ReactNode> = {
   merge: <ArrowsPointingInIcon width={32} height={32} strokeWidth={1.5} />,
   watch: <ClockIcon width={32} height={32} strokeWidth={1.5} />,
   plane: <PaperAirplaneIcon width={32} height={32} strokeWidth={1.5} />,
+  globe: <GlobeAltIcon width={32} height={32} strokeWidth={1.5} />,
 };
 
 function AccordionBody({ isOpen, windowWidth, children }: { isOpen: boolean; windowWidth: number; children: React.ReactNode }) {
@@ -484,6 +485,7 @@ const STAT_ICONS = {
   investors: heroStat(UserGroupIcon),
   globe: heroStat(GlobeAltIcon),
   trending: heroStat(ArrowTrendingUpIcon),
+  down: heroStat(ArrowTrendingDownIcon),
   placeholder: heroStat(MinusCircleIcon),
   ma: heroStat(ArrowsRightLeftIcon),
 };
@@ -3005,7 +3007,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       <ReportMethodologyNote content={METHODOLOGY} theme={t} isMobile={isMobile} />
 
       {/* ── CLOSING QUOTE ───────────────────────────────────────────────── */}
-      <div id="closing" style={{ background: isDark ? BRAND.darkTitle : BRAND.cream, padding: isMobile ? "48px 0 32px" : "88px 0 40px" }}>
+      <div id="closing" style={{ background: isDark ? BRAND.darkTitle : BRAND.grey, padding: isMobile ? "48px 0 32px" : "88px 0 40px" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px" }}>
           <p style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(28px,4vw,52px)", lineHeight: 1.1, maxWidth: "none", margin: 0, color: isDark ? BRAND.white : BRAND.darkTitle }}>
             {(() => {
@@ -3019,7 +3021,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       </div>
 
       {/* ── CREDITS + IMPRINT (shared report template), continuing the closing block ── */}
-      <ReportCredits content={CREDITS} theme={{ ...t, text: isDark ? BRAND.white : BRAND.darkTitle, textMuted: isDark ? "rgba(255,255,255,0.65)" : t.textMuted }} isMobile={isMobile} background={isDark ? BRAND.darkTitle : BRAND.cream} compactTop />
+      <ReportCredits content={CREDITS} theme={{ ...t, text: isDark ? BRAND.white : BRAND.darkTitle, textMuted: isDark ? "rgba(255,255,255,0.65)" : t.textMuted }} isMobile={isMobile} background={isDark ? BRAND.darkTitle : BRAND.grey} compactTop />
 
       {/* ── FOOTER (the exact Atlas landing footer) ─────────────────────── */}
       <div className="lp"><LandingFooter /></div>

@@ -525,9 +525,10 @@ export const DATA_HEADER_DEFAULT = {
 export const ABOUT_DEFAULT = {
   label: "About This Report",
   paragraphs: [
-    "The ninth edition of our Global SportsTech VC Report covers five years of investment in sports technology, from 2022 to 2026, alongside the mergers and acquisitions that reshaped the sector over the same period. Figures for 2026 run to 31 October.",
-    "As in every edition, we count equity funding only, so debt rounds stay out of the totals, and M&A is counted where the acquirer or the acquired company is a sports tech company. The report lives on Atlas, our intelligence hub, where every number behind these charts is kept up to date.",
-    "If you're investing in sports technology, building in it, or trying to work out where the capital is actually going, this is for you.",
+    "This report covers five years of sports tech investment, from January 2022 to October 2026: every equity round, and every acquisition where the buyer or the company bought is a sports tech company. Figures for 2026 run to 31 October and are compared with the same months of 2025.",
+    "2026 was a year of smaller cheques and more exits. Funding fell, the number of rounds held, and acquisitions passed the whole of 2025 by October. The money that was raised went mostly to Athlete Tech, and outside North America increasingly to India.",
+    "As in every edition, we count equity only, so debt rounds stay out of the totals. Every number behind these charts lives on Atlas, where you can filter it yourself.",
+    "If you invest in sports tech, build in it, or want to know where the capital is actually going, this is for you.",
   ],
   partnersLabel: "Report Partners",
   partners: [

@@ -2,17 +2,16 @@
  * GSTVCR26 · Summary (hero) cards: one highlight per section of the report,
  * each linking to that section. Nothing here is hand-typed:
  *   Data in Full ← live Prod v2 timelines (equity + M&A value since 2022)
- *   Trends       ← each trend's `highlight` (or headline stat) in ./trend-content
- *   Ecosystem    ← live ecosystem map lists
+ *   Trends       ← each trend's `highlights` (or headline stat) in ./trend-content
  *   Unicorns     ← ./unicorns-data
  */
 import type { CaptionContext, YearTotal } from "./captions";
 import { money } from "./format";
 import type { TrendDeepDive } from "./trend-content";
 import { UNICORNS } from "./unicorns-data";
-import { billions, sumValue } from "./unicorns-stats";
+import { sumValue } from "./unicorns-stats";
 
-export type SummaryIcon = "funding" | "unicorn" | "investors" | "globe" | "trending" | "ma";
+export type SummaryIcon = "funding" | "unicorn" | "investors" | "globe" | "trending" | "down" | "ma";
 
 export interface SummaryCard {
   id: string;
@@ -37,14 +36,15 @@ export function fundingCard(ctx: CaptionContext | undefined): SummaryCard {
     id: "data",
     icon: "funding",
     num: ctx ? money(sumFrom(ctx.fundingTimeline) + sumFrom(ctx.maTimeline)) : LOADING,
-    label: `Invested in sports tech through equity and M&A from ${FIRST_YEAR} to ${LAST_MONTH}`,
+    label: `Invested in sports tech through equity and M&A, ${FIRST_YEAR} to ${LAST_MONTH}`,
     target: "#dealflow",
   };
 }
 
-export function trendCard(trend: TrendDeepDive, icon: SummaryIcon): SummaryCard {
-  const h = trend.highlight ?? { num: trend.stat, label: trend.statLabel };
-  return { id: trend.id, icon, num: h.num, label: h.label, target: `#trend-expanded-${trend.id}` };
+/** The hero cards one trend contributes, each opening that trend's deep dive. */
+export function trendCards(trend: TrendDeepDive): SummaryCard[] {
+  const hs = trend.highlights ?? [{ num: trend.stat, label: trend.statLabel }];
+  return hs.map((h, i) => ({ id: `${trend.id}-${i}`, icon: h.icon ?? "trending", num: h.num, label: h.label, target: `#trend-expanded-${trend.id}` }));
 }
 
 export function ecosystemCard(counts: EcosystemCounts | undefined): SummaryCard {
@@ -62,18 +62,13 @@ export function unicornCard(): SummaryCard {
     id: "unicorns",
     icon: "unicorn",
     num: String(UNICORNS.length),
-    label: `Sports tech unicorns with a combined ${billions(sumValue(UNICORNS))} valuation`,
+    label: `Sports tech unicorns, worth $${Math.floor(sumValue(UNICORNS))}B+ combined`,
     target: "#unicorns",
   };
 }
 
-/** The six cards: the funding headline first, then each section in report order. */
-export function buildSummaryCards(ctx: CaptionContext | undefined, trends: TrendDeepDive[], eco: EcosystemCounts | undefined): SummaryCard[] {
-  const trendIcons: SummaryIcon[] = ["ma", "trending", "globe"];
-  return [
-    fundingCard(ctx),
-    ...trends.slice(0, 3).map((tr, i) => trendCard(tr, trendIcons[i] ?? "trending")),
-    ecosystemCard(eco),
-    unicornCard(),
-  ];
+/** The six cards: the funding headline, the trends' highlights in report order, then the unicorns. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function buildSummaryCards(ctx: CaptionContext | undefined, trends: TrendDeepDive[], _eco?: EcosystemCounts): SummaryCard[] {
+  return [fundingCard(ctx), ...trends.flatMap(trendCards), unicornCard()];
 }

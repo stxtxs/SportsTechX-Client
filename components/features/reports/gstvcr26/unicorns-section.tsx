@@ -161,7 +161,7 @@ function UnicornList({ rows, links, t, showAll, isPdf }: { rows: Unicorn[]; link
         const link = links.get(r.domain);
         const delta = r.val2025 === null ? null : Math.round((r.val2026 - r.val2025) * 10) / 10;
         const deltaText = delta === null ? "NEW" : r.prevCorrected || delta === 0 ? "" : `${delta > 0 ? "+" : ""}${delta.toFixed(1)}`;
-        const raised = link && link.total_raised_m > 0 ? ` · ${money(link.total_raised_m)} raised` : "";
+        const raised = link && link.total_raised_m > 0 ? ` · ${money(link.total_raised_m, "USD")} raised` : "";
         return (
           <div key={r.name} title={`${r.basis}${raised}`} style={{ display: "grid", gridTemplateColumns: "22px 28px 1fr auto 44px", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: `1px solid ${t.border}`, breakInside: "avoid" }}>
             <span style={{ fontFamily: MONO, fontSize: 12, color: t.textMuted }}>{list.indexOf(r) + 1}</span>

@@ -80,7 +80,7 @@ check(last5.sectorSplit.includes('Its share was 49.3% in 2022 and 62.9% in 2025'
 check(y2026.sectorSplit.includes('2026 so far'), 'sector trend labels 2026 as partial');
 check(last5.maByYear.startsWith('Disclosed M&A value peaked in 2024 at $10.1B'), 'M&A peak from live data, not "2023 at $10.9B"');
 check(!last5.maByYear.includes('Deal count peaked in'), 'no separate count peak when value and count peak together');
-check(last5.notableAcquisitions.includes('the acquirer or the acquiree is a SportsTech company'), 'notable deals wording matches the sportstech rule');
+check(last5.notableAcquisitions.includes('the acquirer or the acquiree is a sports tech company'), 'notable deals wording matches the sportstech rule');
 check(europe.regionalShare.startsWith('Europe raised $8.8B'), 'region filter switches the regional caption to that region');
 check(europe.topCountries.includes(' in Europe in 2022–2026'), 'region filter named in the country caption');
 check(europe.maByYear.includes('(acquirees in Europe)'), 'M&A filters named in the M&A caption');

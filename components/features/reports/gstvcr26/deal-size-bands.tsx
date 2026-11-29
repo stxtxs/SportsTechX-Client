@@ -28,7 +28,13 @@ const labels = (s: string): Record<Band, string> => ({
 });
 const MONO = "'CommitMono','DM Mono',monospace";
 /** Share figures are highlighted in brand Red so both % columns read at a glance. */
-const pct = (n: number | null) => n == null ? null : <span style={{ color: BRAND.pink, fontWeight: 700 }}> · {n}%</span>;
+/** Whole-number share; a share above 0 that rounds to 0 reads "<1%". */
+const share = (part: number, whole: number): string | null => {
+  if (!whole) return null;
+  const v = (part / whole) * 100;
+  return v > 0 && v < 0.5 ? "<1" : String(Math.round(v));
+};
+const pct = (n: string | null) => n == null ? null : <span style={{ color: BRAND.pink, fontWeight: 700 }}> · {n}%</span>;
 
 export function DealSizeBandsSection({ period, region, currency, header, caption, t, isMobile }: {
   period: Period;
@@ -63,8 +69,8 @@ export function DealSizeBandsSection({ period, region, currency, header, caption
             {!isMobile && <span role="columnheader">Rounds · {deals}</span>}
           </div>
           {rows.map((r, i) => {
-            const share = total && r.band !== "undisclosed" ? Math.round((r.total_m / total) * 100) : null;
-            const dealShare = deals ? Math.round((r.deals / deals) * 100) : null;
+            const amountShare = r.band !== "undisclosed" ? share(r.total_m, total) : null;
+            const dealShare = share(r.deals, deals);
             return (
               <div key={r.band} role="row" style={{ display: "grid", gridTemplateColumns: isMobile ? "110px 1fr" : "160px 1fr 1fr", gap: 16, alignItems: "center", padding: "14px 20px", borderTop: i ? `1px solid ${t.border}` : "none" }}>
                 <span role="cell" style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", color: t.titleColor }}>{LABELS[r.band]}</span>
@@ -76,7 +82,7 @@ export function DealSizeBandsSection({ period, region, currency, header, caption
                       <div style={{ flex: isMobile ? "none" : 1, width: isMobile ? "100%" : undefined, height: 10, background: t.bgCard, borderRadius: 2 }}>
                         <div style={{ width: `${(r.total_m / max) * 100}%`, height: "100%", background: BRAND.pink, borderRadius: 2 }} />
                       </div>
-                      <span style={{ fontFamily: MONO, fontSize: 12, color: t.text, minWidth: isMobile ? 64 : 110, textAlign: "right" }}>{money(r.total_m)}{pct(share)}</span>
+                      <span style={{ fontFamily: MONO, fontSize: 12, color: t.text, minWidth: isMobile ? 64 : 110, textAlign: "right" }}>{money(r.total_m)}{pct(amountShare)}</span>
                     </div>
                   )}
                   {isMobile && <div style={{ fontFamily: MONO, fontSize: 12, color: t.textMuted, marginTop: 4 }}>{r.deals} rounds{pct(dealShare)}</div>}

@@ -17,7 +17,7 @@ export const INNOVATOR_RESPONSES_DEFAULT: Record<string, { q_innovators?: string
     q_sports_orgs: "Sports organizations are 360° systems, and innovation can serve multiple areas. Real opportunity lies in solving concrete needs, because real problems enable real solution deployment. We actively seek innovation across three operational domains: On the Pitch (performance), Inside the Club (process, data, smart stadium), and Beyond the Pitch (digital, media, fan).",
   },
   "Chad Wilton": {
-    q_innovators: "The next billion-dollar sportstech company won't be a wearable, it will be the 'Stripe + Salesforce + Snowflake' for sports. Teams still operate on disconnected legacy systems. Whoever unifies ticketing, sponsorship, and media into real-time commercial decisions will fundamentally change how organizations scale revenue and operate.",
+    q_innovators: "The next billion-dollar sports tech company won't be a wearable, it will be the 'Stripe + Salesforce + Snowflake' for sports. Teams still operate on disconnected legacy systems. Whoever unifies ticketing, sponsorship, and media into real-time commercial decisions will fundamentally change how organizations scale revenue and operate.",
   },
   "Dilip Kumar": {
     q_investors: "AI led coaching and computer vision will democratise elite training. Wearables will shift from step tracking to real performance diagnostics. Tech enabling participatory sports making everyday athletes measurable, competitive, and community driven.",
@@ -421,7 +421,7 @@ export const TRENDS_HEADER_DEFAULT = {
 
 export const PEAK_COPY_DEFAULT = {
   "title": "PEAK 2026 | LAS VEGAS",
-  "subtitle": "The Global Stage for SportsTech Startups",
+  "subtitle": "The Global Stage for Sports Tech Startups",
   "stats": [
     "1,000+ Attendees",
     "100+ Speakers",
@@ -432,12 +432,12 @@ export const PEAK_COPY_DEFAULT = {
   "videoUrl": "https://www.youtube.com/embed/fLBSnWkv40o",
   "about": [
     "PEAK brings together 1,000+ sports executives, investors, and founders shaping the future of sport.",
-    "Raise capital, build partnerships, and stay ahead of SportsTech , all in one place.",
+    "Raise capital, build partnerships, and stay ahead of sports tech , all in one place.",
     "Three days at PEAK can replace months of meetings, so you can get back to building.",
     "APRIL 20–22, 2026 | Fontainebleau Las Vegas"
   ],
   "ctaTitle": "Discover the Future of Sports",
-  "ctaSubtitle": "Join the global SportsTech community at PEAK 2026",
+  "ctaSubtitle": "Join the global sports tech community at PEAK 2026",
   "ctaLabel": "SAVE $500 NOW",
   "ctaUrl": "https://peakconf.com/stxreport?utm_source=stxreport&utm_medium=report&utm_campaign=stxreport_link",
   "swcTitle": "Startup World Cup Finals",
@@ -464,7 +464,7 @@ export const STARTUPS_HEADER_DEFAULT = {
   "innovatorsIntro": "Nominated by this year's featured innovators: the startups they're watching, backing, or building alongside.",
   "peakIntro": "Finalists in the PEAK Startup World Cup: pitching in Las Vegas on April 21 in front of investors and industry leaders.",
   "picksIntro": "Companies that stood out to our team: for the problem they address, or the moment they're in.",
-  "ctaTitle": "Is your company on the global sports tech database?",
+  "ctaTitle": "Is your company on the global Sports Tech database?",
   "ctaText": "ADD or VERIFY your company to get discovered by investors, programs, and sports organizations worldwide",
   "ctaLabel": "VERIFY YOUR COMPANY",
   "ctaUrl": "/companies"
@@ -496,7 +496,7 @@ export const NGSC_DEFAULT = {
 export const DATA_HEADER_DEFAULT = {
   "eyebrow": "Deal Flow",
   "title": "THE NUMBERS\nTHAT MATTER",
-  "intro": "The complete dataset behind this year's report: every company, every deal, every number behind the story.",
+  "intro": "The funding and M&A data behind this year's report, live from Atlas.",
   "equityTab": "Equity",
   "maTab": "Mergers & Acquisitions",
   "fundingByYear": "FUNDING BY YEAR",
@@ -526,7 +526,7 @@ export const ABOUT_DEFAULT = {
   label: "About This Report",
   paragraphs: [
     "The ninth edition of our Global SportsTech VC Report covers five years of investment in sports technology, from 2022 to 2026, alongside the mergers and acquisitions that reshaped the sector over the same period. Figures for 2026 run to 31 October.",
-    "As in every edition, we count equity funding only, so debt rounds stay out of the totals, and M&A is counted where the acquirer or the acquired company is a SportsTech company. The report launches alongside Atlas, our intelligence hub, where every number behind these charts lives.",
+    "As in every edition, we count equity funding only, so debt rounds stay out of the totals, and M&A is counted where the acquirer or the acquired company is a sports tech company. The report lives on Atlas, our intelligence hub, where every number behind these charts is kept up to date.",
     "If you're investing in sports technology, building in it, or trying to work out where the capital is actually going, this is for you.",
   ],
   partnersLabel: "Report Partners",
@@ -538,10 +538,10 @@ export const ABOUT_DEFAULT = {
 /** Methodology note at the end of the report (shared ReportMethodologyNote). */
 export const METHODOLOGY_DEFAULT = {
   heading: "Methodology",
-  intro: "This report covers SportsTech funding rounds and acquisitions announced between 1 January 2022 and 31 October 2026, so figures for 2026 cover January to October. Comparisons for 2026 are made against January to October 2025, so they compare like for like. The full-year 2026 estimate in the first chart is the January–October total ÷ 10 × 12, plus 15% for reporting lag. Deals recorded with a year but no exact date are counted as 1 January of that year. Amounts are shown in USD or EUR (use the currency toggle). Deals in other currencies are converted to USD at the rate for the deal year; EUR figures use the average USD to EUR rate of each deal's year, the same rates as on Atlas. Unicorn valuations and figures quoted in the trend articles stay in USD. The headline numbers cover the whole period and do not change with the period or region filters. As far as possible, we source public-domain information for all deals included.",
+  intro: "This report covers sports tech funding rounds and acquisitions announced between 1 January 2022 and 31 October 2026, so figures for 2026 cover January to October. Comparisons for 2026 are made against January to October 2025, so they compare like for like. The full-year 2026 estimate in the first chart is the January–October total ÷ 10 × 12, plus 15% for reporting lag. Deals recorded with a year but no exact date are counted as 1 January of that year. Amounts are shown in USD or EUR (use the currency toggle). Deals in other currencies are converted to USD at the rate for the deal year; EUR figures use the average USD to EUR rate of each deal's year, the same rates as on Atlas. Unicorn valuations and most figures quoted in the trend articles stay in USD. The headline numbers cover the whole period and do not change with the period or region filters. As far as possible, we source public-domain information for all deals included.",
   categories: [
-    { name: "Funding", description: "Equity rounds raised by SportsTech companies. Debt rounds and deals outside SportsTech are excluded from every total. Rounds without a disclosed amount count towards the number of rounds only.", color: "#ED1A5E" },
-    { name: "M&A", description: "Acquisitions where the buyer or the company bought is a SportsTech company. Values are disclosed deal values. By region, country and sector, M&A is counted for the acquired company.", color: "#3B435E" },
+    { name: "Funding", description: "Equity rounds raised by sports tech companies. Debt rounds and deals outside sports tech are excluded from every total. Rounds without a disclosed amount count towards the number of rounds only.", color: "#ED1A5E" },
+    { name: "M&A", description: "Acquisitions where the buyer or the company bought is a sports tech company. Values are disclosed deal values. By region, country and sector, M&A is counted for the acquired company.", color: "#3B435E" },
     { name: "Regions", description: "Each deal is placed by the country recorded for it: North America, Europe, Asia Pacific (Asia and Oceania) and Rest of World (South America and Africa). Shares of global funding compare against all regions for the selected period.", color: "#181C28" },
   ],
   fullHref: "/reports/methodology",
@@ -577,7 +577,7 @@ export const ECOMAP_DEFAULT = {
 export const UNICORNS_HEADER_DEFAULT = {
   eyebrow: "Unicorns",
   title: "THE UNICORN\nCLUB",
-  intro: "42 sportstech companies are valued at $1B or more, worth $190.3B combined. The club shrank from 45 last year: two joined and five left, three of them Indian fantasy platforms hit by the real-money gaming ban. Filter the ranking by continent, or click the map.",
+  intro: "42 sports tech companies are valued at $1B or more, worth $190.3B combined. The club shrank from 45 last year: two joined and five left, three of them Indian fantasy platforms hit by the real-money gaming ban. Filter the ranking by continent, or click the map.",
 };
 
 /**

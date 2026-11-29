@@ -12,7 +12,7 @@ import { downloadReport } from '@/lib/report-pdf';
  */
 
 const PINK = '#ED1A5E';
-const PILL = '#f32163';
+const PILL = '#ED1A5E';
 const SANS_DEFAULT = 'var(--font-space-grotesk), system-ui, sans-serif';
 const BRAND_MONO = "'CommitMono', 'DM Mono', ui-monospace, monospace";
 

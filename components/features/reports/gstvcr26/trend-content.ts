@@ -75,24 +75,24 @@ const FULL_STACK: TrendDeepDive = {
     "Scaled sports tech platforms are acquiring data, media and niche software at pace, turning point solutions into features and opening an exit route for early-stage companies.",
   category: "Executive Tech: Team & Club Management, Media & Sponsors · Fan Tech: Fantasy Sports & Betting (enablement)",
   stat: "83%",
-  statLabel: "of 2026 acquisitions were made by sportstech companies, up from 64% in 2021",
-  highlight: { num: "83%", label: "Of 2026 acquisitions made by SportsTech companies, up from 64% in 2021" },
+  statLabel: "of 2026 acquisitions were made by sports tech companies, up from 64% in 2021",
+  highlight: { num: "83%", label: "Of 2026 acquisitions made by sports tech companies, up from 64% in 2021" },
   icon: "merge",
   figures: [
-    { value: "83%", label: "of acquisitions in 2026 (Jan–Oct) were made by sportstech companies, up from 64% in 2021" },
+    { value: "83%", label: "of acquisitions in 2026 (Jan–Oct) were made by sports tech companies, up from 64% in 2021" },
     { value: "$4.6B", label: "disclosed M&A value, Jan–Oct 2026, up from $2.9B a year earlier, across fewer deals (54 vs 75)" },
-    { value: "15", label: "deals by Teamworks since 2023, the most active acquirer in the SportsTechX database" },
-    { value: "$1.2B", label: "paid (up to) by Genius Sports for Legend, its largest deal, moving from data into media" },
+    { value: "15", label: "acquisitions by Teamworks since 2023, the most of any acquirer in the SportsTechX database over that period (next: NODWIN Gaming, 9)" },
+    { value: "Up to $1.2B", label: "Genius Sports' price for Legend, its largest deal, moving from data into media" },
   ],
   happening: [
-    "The serial-acquirer pattern the 2025 report noted (Catapult, Hudl, Teamworks) became the main exit path in 2026 and spread to data and betting infrastructure. Teamworks bought PFF's enterprise unit after Zelus, Telemetry Sports and Sportlogiq. Hudl announced its 19th acquisition. Genius Sports closed its largest deal, Legend, moving from data into media and audience monetisation.",
+    "The serial-acquirer pattern the 2025 report noted (Catapult, Hudl, Teamworks) became the main exit path in 2026 and spread to data and betting infrastructure. Teamworks bought PFF's enterprise unit after Zelus, Telemetry Sports and Sportlogiq. Hudl announced its 19th acquisition since its founding. Genius Sports closed its largest deal, Legend, moving from data into media and audience monetisation.",
     "Three forces drive it. AI needs proprietary data to be defensible, so platforms buy data owners. Clubs want fewer vendors. And the 2023–2024 funding drought left many subscale startups open to sale. What is new in 2026 is the size, with nine- and ten-figure deals, and the move from adjacent features to data and audience assets.",
     "Other 2026 consolidation in the data: Playlist (ClassPass owner) merging with eGym at $785M, Versant buying Full Swing Golf for $530M, Teamworks buying Atrium Sports from Sportradar for $170M, VALD buying GymAware, DAZN buying three companies including Everpass, and Fastbreak AI two. Stats Perform raised $275M of equity plus $475M of debt to compete with the roll-ups.",
   ],
   charts: [
     {
       kind: "bars",
-      title: "Share of acquisitions made by sportstech companies",
+      title: "Share of acquisitions made by Sports Tech companies",
       note: "SportsTechX database. 2026 = January to October.",
       unit: "pct",
       items: [
@@ -127,7 +127,7 @@ const FULL_STACK: TrendDeepDive = {
     },
     {
       kind: "bars",
-      title: "Sports tech M&A value, broad market scope",
+      title: "Sports Tech M&A value, broad market scope",
       note: "Drake Star, full years. Includes deals well outside the SportsTechX framework; Q1 2026 alone: 107 deals, $115B+ disclosed.",
       unit: "usd_b",
       items: [
@@ -144,7 +144,7 @@ const FULL_STACK: TrendDeepDive = {
     { who: "Genius Sports / Legend", what: "Data company buys the Covers.com and Casino.org network", date: "May 2026", why: "Vertical integration from data to audience" },
     { who: "Hudl / TeamUp", what: "Adds gamified fundraising for schools", date: "Jul 2026", why: "Platform extends into revenue tools" },
     { who: "IG Group / Underdog", what: "Up to $1.3B", date: "Jul 2026", why: "Cross-industry buyer consolidates the betting funnel" },
-    { who: "Catapult / IMPECT", what: "German football data, $90M+", date: "Oct 2025", why: "Baseline for the pattern" },
+    { who: "Catapult / IMPECT", what: "German football data, up to {{EUR 78 2025}}", date: "Oct 2025", why: "Baseline for the pattern" },
   ],
   watch: [
     { name: "Teamworks", country: "US", note: "Most active acquirer of performance data" },
@@ -288,7 +288,7 @@ const TRAIN_WATCH_TRAVEL: TrendDeepDive = {
   category: "Athlete Tech: Before / After Activity (Booking & Discovery, Coaching) · Executive Tech: Organisations & Venues (League & Event Management)",
   stat: "$0",
   statLabel: "raised by Southeast Asian sports tech in 2025, while race and event crowds set records",
-  highlight: { num: "$0", label: "Raised by Southeast Asian SportsTech in 2025, despite record event crowds" },
+  highlight: { num: "$0", label: "Raised by Southeast Asian sports tech in 2025, despite record event crowds" },
   icon: "plane",
   figures: [
     { value: "$982.4B", label: "global wellness tourism in 2025, up 11.4%; Asia's grew 15.6%" },
@@ -327,7 +327,7 @@ const TRAIN_WATCH_TRAVEL: TrendDeepDive = {
     },
     {
       kind: "bars",
-      title: "Southeast Asian sports tech equity",
+      title: "Southeast Asian Sports Tech equity",
       note: "SportsTechX database. 2026 = January to October.",
       unit: "usd_m",
       items: [

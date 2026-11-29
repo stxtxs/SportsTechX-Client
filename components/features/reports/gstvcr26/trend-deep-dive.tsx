@@ -8,8 +8,13 @@
  */
 import React from "react";
 import { BRAND } from "./brand";
-import { money } from "./format";
+import { money, reportCurrency } from "./format";
+import { convert } from "@/lib/currency";
 import type { TrendChart, TrendDeepDive } from "./trend-content";
+
+/** "{{EUR 78 2025}}" → the amount in the report's currency at that year's average rate ("€78.0M" / "$88.1M"). */
+const fxText = (s: string): string =>
+  s.replace(/\{\{(USD|EUR) ([\d.]+) (\d{4})\}\}/g, (_, cur: string, m: string, y: string) => money(convert(Number(m), cur, reportCurrency(), Number(y))));
 
 type TrendTheme = { bg: string; bgSec: string; bgCard: string; text: string; textMuted: string; border: string; titleColor: string };
 
@@ -139,7 +144,7 @@ export function TrendDeepDiveBody({ trend, t, isMobile }: { trend: TrendDeepDive
                   <span style={{ fontSize: 13, fontWeight: 600, color: t.titleColor }}>{e.who}</span>
                   <span style={{ fontFamily: MONO, fontSize: 12, color: t.textMuted, whiteSpace: "nowrap" }}>{e.date}</span>
                 </div>
-                <div style={{ fontSize: 12, lineHeight: 1.5, color: t.text }}>{e.what}</div>
+                <div style={{ fontSize: 12, lineHeight: 1.5, color: t.text }}>{fxText(e.what)}</div>
                 <div style={{ fontSize: 12, lineHeight: 1.5, color: t.textMuted }}>{e.why}</div>
               </div>
             ))}

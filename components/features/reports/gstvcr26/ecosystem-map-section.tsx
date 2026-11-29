@@ -498,6 +498,17 @@ export default function EcosystemMapSection({
             <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, lineHeight: 1.5, letterSpacing: 0.3 }}>
               Select a continent to explore investors, initiatives and programs by region.
             </div>
+            {liveData && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${t.border}` }}>
+                <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1, color: t.titleColor, textTransform: "uppercase" }}>Global</span>
+                {(["investors", "initiatives", "programs"] as TabKey[]).map(key => (
+                  <span key={key} style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted }}>
+                    <span style={{ width: 7, height: 7, borderRadius: "50%", background: TAB_COLORS[key] }} />
+                    {tabTotal(key)} {TAB_LABELS[key]}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Hover tooltip */}
@@ -512,13 +523,13 @@ export default function EcosystemMapSection({
             transition: "opacity 0.2s ease",
           }}>
             <span style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 17, color: t.titleColor }}>
-              {hoveredContinent || ""}
+              {hoveredContinent || "Global"}
             </span>
             {(["investors", "initiatives", "programs"] as TabKey[]).map(key => (
               <div key={key} style={{ display: "flex", alignItems: "center", gap: 5 }}>
                 <div style={{ width: 7, height: 7, borderRadius: "50%", background: TAB_COLORS[key] }} />
                 <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted }}>
-                  {hoveredContinent ? (contCounts[hoveredContinent]?.[key] || 0) : 0}
+                  {hoveredContinent ? (contCounts[hoveredContinent]?.[key] || 0) : tabTotal(key)}
                 </span>
               </div>
             ))}

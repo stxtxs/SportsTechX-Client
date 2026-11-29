@@ -239,7 +239,7 @@ export function maByYearCaption(i: CaptionInput): string {
 export function notableAcquisitionsCaption(i: CaptionInput): string {
   const scope = maScope(i.acquireeRegion, i.acquirerRegion);
   const when = i.maPeriod === "2026" ? "of 2026 so far" : "of 2022–2026";
-  return `The largest disclosed acquisitions ${when}${scope} where the acquirer or the acquiree is a SportsTech company, ranked by deal value.`;
+  return `The largest disclosed acquisitions ${when}${scope} where the acquirer or the acquiree is a sports tech company, ranked by deal value.`;
 }
 
 export function dataInFullCaptions(i: CaptionInput): DataInFullCaptions {

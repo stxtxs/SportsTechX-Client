@@ -149,7 +149,7 @@ const DARK: Theme = {
 
 const LIGHT: Theme = {
   bg:           BRAND.white,
-  bgSec:        BRAND.cream,
+  bgSec:        BRAND.grey,
   bgCard:       BRAND.white,
   bgCardHover:  BRAND.peach,
   text:         BRAND.night,
@@ -3007,7 +3007,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       <ReportMethodologyNote content={METHODOLOGY} theme={t} isMobile={isMobile} />
 
       {/* ── CLOSING QUOTE ───────────────────────────────────────────────── */}
-      <div id="closing" style={{ background: isDark ? BRAND.darkTitle : BRAND.cream, padding: isMobile ? "48px 0 32px" : "88px 0 40px" }}>
+      <div id="closing" style={{ background: isDark ? BRAND.darkTitle : BRAND.grey, padding: isMobile ? "48px 0 32px" : "88px 0 40px" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px" }}>
           <p style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(28px,4vw,52px)", lineHeight: 1.1, maxWidth: "none", margin: 0, color: isDark ? BRAND.white : BRAND.darkTitle }}>
             {(() => {
@@ -3021,7 +3021,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       </div>
 
       {/* ── CREDITS + IMPRINT (shared report template), continuing the closing block ── */}
-      <ReportCredits content={CREDITS} theme={{ ...t, text: isDark ? BRAND.white : BRAND.darkTitle, textMuted: isDark ? "rgba(255,255,255,0.65)" : t.textMuted }} isMobile={isMobile} background={isDark ? BRAND.darkTitle : BRAND.cream} compactTop />
+      <ReportCredits content={CREDITS} theme={{ ...t, text: isDark ? BRAND.white : BRAND.darkTitle, textMuted: isDark ? "rgba(255,255,255,0.65)" : t.textMuted }} isMobile={isMobile} background={isDark ? BRAND.darkTitle : BRAND.grey} compactTop />
 
       {/* ── FOOTER (the exact Atlas landing footer) ─────────────────────── */}
       <div className="lp"><LandingFooter /></div>

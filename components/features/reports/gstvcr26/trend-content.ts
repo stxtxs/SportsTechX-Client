@@ -81,8 +81,8 @@ const FULL_STACK: TrendDeepDive = {
   stat: "−44%",
   statLabel: "equity funding, Jan–Oct 2026 vs the same months of 2025, while M&A value rose to $4.6B",
   highlights: [
-    { num: "−44%", label: "Equity funding, Jan–Oct 2026 vs the same months of 2025", icon: "down" },
-    { num: "1.6x", label: "M&A value by October, compared with all of 2025", icon: "ma" },
+    { num: "−44%", label: "Equity funding, Jan–Oct 2026 vs Jan–Oct 2025", icon: "down" },
+    { num: "1.6x", label: "M&A value, Jan–Oct 2026 vs 2025", icon: "ma" },
   ],
   icon: "merge",
   figures: [
@@ -190,7 +190,7 @@ const WRIST_TO_WALL_STREET: TrendDeepDive = {
   category: "Athlete Tech: Before / After Activity (Recovery & Injury Prevention) · For Activity: Hardware (Wearables)",
   stat: "2.1x",
   statLabel: "Before / After Activity funding, Jan–Oct 2026 vs 2025 ($738M vs $352M)",
-  highlights: [{ num: "58%", label: "Share of 2026 funding to Athlete Tech, up from 29%", icon: "trending" }],
+  highlights: [{ num: "58%", label: "Share of 2026 funding to Athlete Tech, up from 29% in Jan–Oct 2025", icon: "trending" }],
   icon: "watch",
   figures: [
     { value: "$10.1B", label: "Whoop's valuation after a $575M Series G in March 2026, up from $3.6B in 2021" },

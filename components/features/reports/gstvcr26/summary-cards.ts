@@ -9,7 +9,7 @@ import type { CaptionContext, YearTotal } from "./captions";
 import { money } from "./format";
 import type { TrendDeepDive } from "./trend-content";
 import { UNICORNS } from "./unicorns-data";
-import { billions, sumValue } from "./unicorns-stats";
+import { sumValue } from "./unicorns-stats";
 
 export type SummaryIcon = "funding" | "unicorn" | "investors" | "globe" | "trending" | "down" | "ma";
 
@@ -62,7 +62,7 @@ export function unicornCard(): SummaryCard {
     id: "unicorns",
     icon: "unicorn",
     num: String(UNICORNS.length),
-    label: `Sports tech unicorns, worth ${billions(sumValue(UNICORNS))} combined`,
+    label: `Sports tech unicorns, worth $${Math.floor(sumValue(UNICORNS))}B+ combined`,
     target: "#unicorns",
   };
 }

@@ -110,13 +110,13 @@ export function TrendDeepDiveBody({ trend, t, isMobile }: { trend: TrendDeepDive
     <div style={{ display: "flex", flexDirection: "column", gap: 36, textAlign: "left" }}>
       <div>
         <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 2, color: BRAND.pink, textTransform: "uppercase" }}>{trend.tag}</div>
-        <div style={{ fontFamily: DISPLAY, fontSize: isMobile ? 26 : 36, lineHeight: 1.1, color: t.titleColor, marginTop: 6 }}>{trend.title}: {trend.headline}</div>
+        <div style={{ fontFamily: DISPLAY, fontSize: isMobile ? 26 : 36, lineHeight: 1.1, color: t.titleColor, marginTop: 6 }}>{trend.headline ? `${trend.title}: ${trend.headline}` : trend.title}</div>
         <p style={{ fontSize: 16, lineHeight: 1.7, color: t.textMuted, marginTop: 8 }}>{trend.summary}</p>
         <div style={{ fontSize: 12, color: t.textMuted, marginTop: 6, fontFamily: MONO }}>{trend.category}</div>
       </div>
 
       {/* Big figures */}
-      <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(4, 1fr)", gap: 12, breakInside: "avoid" }}>
+      <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : `repeat(${Math.min(trend.figures.length, 5)}, 1fr)`, gap: 12, breakInside: "avoid" }}>
         {trend.figures.map((f) => (
           <div key={f.value + f.label} style={{ background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 10, padding: "18px 16px" }}>
             <div style={{ fontFamily: DISPLAY, fontSize: isMobile ? 34 : 44, lineHeight: 1, color: BRAND.pink }}>{f.value}</div>
@@ -127,7 +127,10 @@ export function TrendDeepDiveBody({ trend, t, isMobile }: { trend: TrendDeepDive
 
       <div>
         {heading("What is happening", t)}
-        {trend.happening.map((p, i) => <p key={i} style={{ fontSize: 14, lineHeight: 1.8, color: t.text, marginBottom: 14 }}>{p}</p>)}
+        {trend.happening.map((p, i) =>
+          p.startsWith("### ")
+            ? <div key={i} style={{ fontFamily: DISPLAY, fontSize: 22, color: t.titleColor, margin: "24px 0 10px" }}>{p.slice(4)}</div>
+            : <p key={i} style={{ fontSize: 14, lineHeight: 1.8, color: t.text, marginBottom: 14 }}>{p}</p>)}
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: twoCol, gap: 16 }}>

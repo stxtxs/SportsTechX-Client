@@ -9,6 +9,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { useCurrencySWR } from "./use-currency-swr";
+import { fixLiveNames } from "./display-names";
 import { BRAND } from "./brand";
 import { getCountryFlag } from "./flags";
 import { companyLogoSrc, websiteHref } from "./logos";
@@ -60,7 +61,7 @@ export function SubSectorSnapshotSection({ period, region, currency, header, t, 
 }) {
   const key = useMemo(() => ["/api/reports/gstvcr26/sub-sector-snapshot", { fundingPeriod: period, fundingRegion: region ?? undefined, currency }] as const, [period, region, currency]);
   const { data, error, isLoading } = useCurrencySWR<{ subSectors: Snapshot[] }>(key, currency);
-  const snapshots = data?.subSectors ?? [];
+  const snapshots = useMemo(() => fixLiveNames(data?.subSectors ?? []), [data]);
   const [selected, setSelected] = useState<string | null>(null);
   const active = snapshots.find((s) => s.subSector === selected) ?? snapshots[0];
 

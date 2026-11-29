@@ -96,12 +96,12 @@ function MoversChart({ rows, t }: { rows: Unicorn[]; t: SectionTheme }) {
       {eyebrow("Valuation moves since the 2025 list ($B)")}
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {list.map((m) => {
-          // Bars use up to 38% each side of the axis, leaving the outer edge for the value label.
-          const w = `${(Math.abs(m.delta) / max) * 38}%`;
+          // Bars fill each half of the axis minus 36px kept for the value label at the outer edge.
+          const w = `calc((50% - 36px) * ${(Math.abs(m.delta) / max).toFixed(3)})`;
           const up = m.delta > 0;
           return (
             <div key={m.name} style={{ display: "grid", gridTemplateColumns: "34% 1fr", alignItems: "center", gap: 10 }}>
-              <div style={{ fontSize: 12, color: t.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={`${m.name}: ${billions(m.from)} → ${billions(m.to)}`}>{m.name}</div>
+              <div style={{ fontSize: 12, lineHeight: 1.3, color: t.text, overflowWrap: "anywhere" }} title={`${m.name}: ${billions(m.from)} → ${billions(m.to)}`}>{m.name}</div>
               <div style={{ position: "relative", height: 16 }}>
                 <div style={{ position: "absolute", left: "50%", top: -2, bottom: -2, width: 1, background: t.border }} />
                 <div style={{ position: "absolute", top: 2, height: 12, borderRadius: 2, background: up ? UP : DOWN, width: w, ...(up ? { left: "50%" } : { right: "50%" }) }} />
@@ -200,7 +200,7 @@ export function UnicornsSection({ copy, t, isDark, isMobile, isPdf }: { copy: Un
     ...byContinent(UNICORNS).filter((c) => c.count > 0).map((c) => ({ key: c.key as Tab, count: c.count })),
   ];
   const figures = [
-    { value: billions(total), label: `combined valuation of ${UNICORNS.length} sportstech unicorns, vs ${billions(UNICORNS_2025_VALUE_B)} across ${UNICORNS_2025_COUNT} in 2025` },
+    { value: billions(total), label: `combined valuation of ${UNICORNS.length} sports tech unicorns, vs ${billions(UNICORNS_2025_VALUE_B)} across ${UNICORNS_2025_COUNT} in 2025` },
     { value: billions(top[0].val2026), label: `largest: ${largest.map((r) => r.name).join(" and ")}` },
     { value: na ? pct(na.count, UNICORNS.length) : "–", label: `of unicorns are in North America, holding ${na ? pct(na.value, total) : "–"} of the value` },
     { value: String(stale.length), label: `private unicorns still carry a valuation set in ${STALE_MARK_YEAR} or earlier` },

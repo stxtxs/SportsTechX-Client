@@ -57,7 +57,9 @@ import { TierGate } from "./tier-gate";
 import { DealSizeBandsSection } from "./deal-size-bands";
 import { toReportSectorKeys } from "./sector-keys";
 import { renameSectorLabels } from "./sector-labels";
-import { money, millions, pctOf, pctText, round1 } from "./format";
+import { currencySymbol, money, millions, pctOf, pctText, round1, setReportCurrency, type ReportCurrency } from "./format";
+import { useCurrencySWR } from "./use-currency-swr";
+import { displayCurrency } from "@/lib/currency";
 
 /** Image flag (flagcdn), so it renders on Windows too, where emoji flags show as letters. */
 const flagImg = (country?: string | null, size = 16) => {
@@ -602,6 +604,25 @@ function MeasureToggle({ value, onChange, labels, t }: { value: ValueMode; onCha
   );
 }
 
+/** USD / EUR pill toggle for every live amount in the report (same style as MeasureToggle). */
+function CurrencyToggle({ value, onChange, t }: { value: ReportCurrency; onChange: (v: ReportCurrency) => void; t: Theme }) {
+  return (
+    <div role="tablist" aria-label="Currency" style={{ display: "inline-flex", background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 20, padding: 3, gap: 2, flexShrink: 0, alignSelf: "center" }}>
+      {(["USD", "EUR"] as const).map((key) => {
+        const active = value === key;
+        return (
+          <button key={key} role="tab" aria-selected={active} onClick={() => onChange(key)} style={{
+            fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase",
+            padding: "4px 13px", borderRadius: 14, border: "none", cursor: "pointer",
+            background: active ? BRAND.pink : "transparent", color: active ? "#fff" : t.textMuted,
+            fontWeight: active ? 700 : 400, transition: "all 0.18s", outline: "none",
+          }}>{key === "USD" ? "$ USD" : "€ EUR"}</button>
+        );
+      })}
+    </div>
+  );
+}
+
 /* ─── Continent Filter ────────────────────────────────────────────────────── */
 type RegionCode = "NA" | "EU" | "APAC" | "ROW";
 /** last5 = 1 Jan 2022 – 31 Oct 2026 · 2026 = 1 Jan – 31 Oct 2026 */
@@ -940,6 +961,12 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   const [countryMode, setCountryMode] = useState<ValueMode>("total");
   const [sectorMode, setSectorMode] = useState<ValueMode>("total");
   const setValueMode = (v: ValueMode) => { _setValueMode(v); trackVCR26("tab_switch", { tab: "value_by_year", value: v }); };
+  /* Display currency for every live amount: USD, or EUR at the average rate of each
+     deal's year (same rates as Atlas, lib/currency.ts). Starts from the viewer's Atlas
+     preference. Set here, during render, so every money() call below uses it. */
+  const [currency, _setCurrency] = useState<ReportCurrency>(() => displayCurrency());
+  const setCurrency = (v: ReportCurrency) => { _setCurrency(v); trackVCR26("tab_switch", { tab: "currency", value: v }); };
+  setReportCurrency(currency);
   const [watchTab, _setWatchTab] = useState<"innovators" | "peak" | "stx">("innovators");
   const setWatchTab = (v: "innovators" | "peak" | "stx") => { _setWatchTab(v); trackVCR26("tab_switch", { tab: "startups_to_watch", value: v }); };
   const [expandedBlock, _setExpandedBlock] = useState<string | null>(null);
@@ -1144,12 +1171,13 @@ export default function ReportGSTVCR26({ content, preview = false }: {
     fundingRegion: fundingRegion ?? undefined,
     acquireeRegion: maAcquireeRegion ?? undefined,
     acquirerRegion: maAcquirerRegion ?? undefined,
-  }] as const, [fundingYear, maYear, fundingRegion, maAcquireeRegion, maAcquirerRegion]);
-  const { data: liveFull, error: dataInFullError, isLoading: dataInFullLoading } = useSWR<LiveDataInFull>(dataInFullKey, { keepPreviousData: true });
+    currency,
+  }] as const, [fundingYear, maYear, fundingRegion, maAcquireeRegion, maAcquirerRegion, currency]);
+  const { data: liveFull, error: dataInFullError, isLoading: dataInFullLoading } = useCurrencySWR<LiveDataInFull>(dataInFullKey, currency);
   /* Summary cards: one live highlight per section. They read the unfiltered
      defaults (same key as Data In Full on first load, so one request), so the
      reader's filters further down never change the headline numbers. */
-  const { data: summaryFull } = useSWR<LiveDataInFull>(["/api/reports/gstvcr26/data-in-full", { fundingPeriod: "last5", maPeriod: "last5", fundingRegion: undefined, acquireeRegion: undefined, acquirerRegion: undefined }]);
+  const { data: summaryFull } = useSWR<LiveDataInFull>(["/api/reports/gstvcr26/data-in-full", { fundingPeriod: "last5", maPeriod: "last5", fundingRegion: undefined, acquireeRegion: undefined, acquirerRegion: undefined, currency }]);
   const { data: ecoLists } = useSWR<{ investors: unknown[]; initiatives: unknown[]; programs: unknown[] }>(["/api/reports/gstvcr26/ecosystem-map"]);
   const summaryCards = useMemo(() => buildSummaryCards(
     summaryFull?.captionContext,
@@ -1262,7 +1290,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   const [activeDot, setActiveDot] = useState(0);
   /* Stable randomised exit directions for hero + 6 sections (assigned once per page load) */
   const exitDirsRef = useRef<number[]>(Array.from({ length: 9 }, () => (Math.random() > 0.5 ? 1 : -1)));
-  useReveal(`${isDark}-${valueMode}-${watchTab}-${fundingRegion}-${maAcquireeRegion}-${maAcquirerRegion}-${fundingYear}-${maYear}-${isLoading}`);
+  useReveal(`${isDark}-${currency}-${valueMode}-${watchTab}-${fundingRegion}-${maAcquireeRegion}-${maAcquirerRegion}-${fundingYear}-${maYear}-${isLoading}`);
 
   /* Preview: the editor asks to jump to the part being edited. Uses Lenis like
      the nav does, so the smooth-scroll position stays in sync. */
@@ -1486,10 +1514,10 @@ export default function ReportGSTVCR26({ content, preview = false }: {
 
 
   const marqueeItems = data ? [
-    `$${totalFundingB}B TOTAL DEALFLOW`, `${s?.total_companies?.toLocaleString()} COMPANIES TRACKED`,
+    `${currencySymbol()}${totalFundingB}B TOTAL DEALFLOW`, `${s?.total_companies?.toLocaleString()} COMPANIES TRACKED`,
     `${s?.total_deals?.toLocaleString()} FUNDING ROUNDS`, `${s?.total_ma} M&A DEALS`,
     `${s?.total_countries} COUNTRIES COVERED`, "SPORTSTECHX ATLAS",
-    `$${totalFundingB}B TOTAL DEALFLOW`, `${s?.total_companies?.toLocaleString()} COMPANIES TRACKED`,
+    `${currencySymbol()}${totalFundingB}B TOTAL DEALFLOW`, `${s?.total_companies?.toLocaleString()} COMPANIES TRACKED`,
     `${s?.total_deals?.toLocaleString()} FUNDING ROUNDS`, `${s?.total_ma} M&A DEALS`,
     `${s?.total_countries} COUNTRIES COVERED`, "SPORTSTECHX ATLAS",
   ] : Array(12).fill("LOADING…");
@@ -2486,6 +2514,12 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             <p style={{ fontSize: 16, color: t.textMuted, lineHeight: 1.7, maxWidth: "none", marginTop: 16 }}>
               {DATA_HEADER.intro}
             </p>
+            {!isPdf && (
+              <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 20, flexWrap: "wrap" }}>
+                <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", color: t.textMuted }}>Currency</span>
+                <CurrencyToggle value={currency} onChange={setCurrency} t={t} />
+              </div>
+            )}
           </div>
           {dataInFullError && (
             <p role="status" style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1, color: BRAND.pink, marginTop: 16 }}>
@@ -2664,6 +2698,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               <TierGate block="dealSizeBands" bypass={preview} header={<div style={{ marginTop: 72 }}>{fundingHeader(DATA_HEADER.dealSizeBands ?? DATA_HEADER_DEFAULT.dealSizeBands)}</div>} t={t} isMobile={isMobile}>
                 <DealSizeBandsSection
                   period={fundingYear}
+                  currency={currency}
                   region={fundingRegion}
                   header={fundingHeader(DATA_HEADER.dealSizeBands ?? DATA_HEADER_DEFAULT.dealSizeBands)}
                   caption={DATA_HEADER.dealSizeBandsCaption ?? DATA_HEADER_DEFAULT.dealSizeBandsCaption}
@@ -2676,6 +2711,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               <TierGate block="subSectorSnapshot" bypass={preview} header={fundingHeader(DATA_HEADER.subSectorSnapshot)} t={t} isMobile={isMobile}>
                 <SubSectorSnapshotSection
                   period={fundingYear}
+                  currency={currency}
                   region={fundingRegion}
                   header={fundingHeader(DATA_HEADER.subSectorSnapshot)}
                   t={t}

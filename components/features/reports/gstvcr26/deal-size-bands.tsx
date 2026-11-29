@@ -6,7 +6,8 @@
  * endpoint is never called for Explore readers.
  */
 import { useMemo, type ReactNode } from "react";
-import useSWR from "swr";
+import { currencySymbol, type ReportCurrency } from "./format";
+import { useCurrencySWR } from "./use-currency-swr";
 import { BRAND } from "./brand";
 import { money, type Period, type RegionCode } from "./captions";
 
@@ -14,30 +15,33 @@ type Band = "under1m" | "1to5m" | "5to10m" | "10to25m" | "25to50m" | "50to100m" 
 type Row = { band: Band; total_m: number; deals: number };
 type Theme = { bgCard: string; border: string; text: string; textMuted: string; titleColor: string };
 
-const LABELS: Record<Band, string> = {
-  under1m: "Under $1M",
-  "1to5m": "$1M–5M",
-  "5to10m": "$5M–10M",
-  "10to25m": "$10M–25M",
-  "25to50m": "$25M–50M",
-  "50to100m": "$50M–100M",
-  "100mPlus": "$100M+",
+/** Band labels in the selected currency (the bands are cut on amounts in that currency). */
+const labels = (s: string): Record<Band, string> => ({
+  under1m: `Under ${s}1M`,
+  "1to5m": `${s}1M–5M`,
+  "5to10m": `${s}5M–10M`,
+  "10to25m": `${s}10M–25M`,
+  "25to50m": `${s}25M–50M`,
+  "50to100m": `${s}50M–100M`,
+  "100mPlus": `${s}100M+`,
   undisclosed: "Undisclosed amount",
-};
+});
 const MONO = "'CommitMono','DM Mono',monospace";
 /** Share figures are highlighted in brand Red so both % columns read at a glance. */
 const pct = (n: number | null) => n == null ? null : <span style={{ color: BRAND.pink, fontWeight: 700 }}> · {n}%</span>;
 
-export function DealSizeBandsSection({ period, region, header, caption, t, isMobile }: {
+export function DealSizeBandsSection({ period, region, currency, header, caption, t, isMobile }: {
   period: Period;
+  currency: ReportCurrency;
   region: RegionCode | null;
   header: ReactNode;
   caption: string;
   t: Theme;
   isMobile: boolean;
 }) {
-  const key = useMemo(() => ["/api/reports/gstvcr26/deal-size-bands", { fundingPeriod: period, fundingRegion: region ?? undefined }] as const, [period, region]);
-  const { data, error, isLoading } = useSWR<{ bands: Row[] }>(key, { keepPreviousData: true });
+  const key = useMemo(() => ["/api/reports/gstvcr26/deal-size-bands", { fundingPeriod: period, fundingRegion: region ?? undefined, currency }] as const, [period, region, currency]);
+  const { data, error, isLoading } = useCurrencySWR<{ bands: Row[] }>(key, currency);
+  const LABELS = labels(currencySymbol(currency));
   const rows = data?.bands ?? [];
   const disclosed = rows.filter((r) => r.band !== "undisclosed");
   const max = Math.max(1, ...disclosed.map((r) => r.total_m));

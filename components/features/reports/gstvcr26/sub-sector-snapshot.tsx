@@ -8,12 +8,12 @@
  */
 
 import { useMemo, useState, type ReactNode } from "react";
-import useSWR from "swr";
+import { useCurrencySWR } from "./use-currency-swr";
 import { BRAND } from "./brand";
 import { getCountryFlag } from "./flags";
 import { companyLogoSrc, websiteHref } from "./logos";
 import { money, periodYears, subSectorCaption, type Period, type RegionCode } from "./captions";
-import { millions } from "./format";
+import { currencySymbol, millions, type ReportCurrency } from "./format";
 
 type Theme = {
   bg: string; bgSec: string; bgCard: string; text: string; textSec: string;
@@ -48,8 +48,9 @@ const MODEL_COLORS: Record<string, string> = { B2C: BRAND.b2c, B2B: BRAND.b2b, B
 
 const periodTitle = (p: Period) => (p === "2026" ? "2026" : "2022 – 2026");
 
-export function SubSectorSnapshotSection({ period, region, header, t, isMobile, isPdf }: {
+export function SubSectorSnapshotSection({ period, region, currency, header, t, isMobile, isPdf }: {
   period: Period;
+  currency: ReportCurrency;
   region: RegionCode | null;
   /** The section's standard heading (with the period toggle). */
   header: ReactNode;
@@ -57,8 +58,8 @@ export function SubSectorSnapshotSection({ period, region, header, t, isMobile, 
   isMobile: boolean;
   isPdf: boolean;
 }) {
-  const key = useMemo(() => ["/api/reports/gstvcr26/sub-sector-snapshot", { fundingPeriod: period, fundingRegion: region ?? undefined }] as const, [period, region]);
-  const { data, error, isLoading } = useSWR<{ subSectors: Snapshot[] }>(key, { keepPreviousData: true });
+  const key = useMemo(() => ["/api/reports/gstvcr26/sub-sector-snapshot", { fundingPeriod: period, fundingRegion: region ?? undefined, currency }] as const, [period, region, currency]);
+  const { data, error, isLoading } = useCurrencySWR<{ subSectors: Snapshot[] }>(key, currency);
   const snapshots = data?.subSectors ?? [];
   const [selected, setSelected] = useState<string | null>(null);
   const active = snapshots.find((s) => s.subSector === selected) ?? snapshots[0];
@@ -173,14 +174,14 @@ function SnapshotCard({ s, period, region, t, isMobile }: { s: Snapshot; period:
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: isMobile ? 28 : 32, marginTop: 36 }}>
-        <RankTable t={t} title="Top Funded Countries" headers={["#", "Country", "Amount ($M)", "Top City"]}
+        <RankTable t={t} title="Top Funded Countries" headers={["#", "Country", `Amount (${currencySymbol()}M)`, "Top City"]}
           rows={s.topCountries.map((c, i) => [
             String(i + 1),
             <span key="c" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>{getCountryFlag(c.country)}<span style={{ fontWeight: 600, color: t.text }}>{c.country}</span></span>,
             <span key="a" style={{ color: BRAND.pink }}>{millions(c.total_m)}</span>,
             c.top_city ?? "—",
           ])} />
-        <RankTable t={t} title="Top Funded Companies" headers={["#", "Company", "Amount ($M)", "HQ City"]}
+        <RankTable t={t} title="Top Funded Companies" headers={["#", "Company", `Amount (${currencySymbol()}M)`, "HQ City"]}
           rows={s.topCompanies.map((c, i) => [
             String(i + 1),
             <CompanyCell key="c" name={c.name} website={c.website} logoUrl={c.logo_url} color={st.main} t={t} />,
@@ -221,7 +222,7 @@ function SnapshotBars({ bars, t }: { bars: { year: number; total_m: number; deal
           <div key={b.year} style={{ flex: 1, textAlign: "center", fontFamily: MONO, fontSize: 12, color: t.text }}>{b.deals}</div>
         ))}
       </div>
-      <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase", marginTop: 6 }}>Rounds per year · amounts in $M</div>
+      <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase", marginTop: 6 }}>Rounds per year · amounts in {currencySymbol()}M</div>
     </div>
   );
 }

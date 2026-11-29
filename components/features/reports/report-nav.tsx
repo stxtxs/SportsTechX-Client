@@ -31,7 +31,8 @@ type Props = {
 	pdf?: { url: string; file: string; label?: string; slug?: string };
 	mobileOpen: boolean;
 	onToggleMobile: () => void;
-	onToggleDark: () => void;
+	/** Gets the click, so a report can grow its theme switch from the button (lib/theme-sweep.ts). */
+	onToggleDark: (e: React.MouseEvent<HTMLButtonElement>) => void;
 	onNavigate: (href: string, label: string, mobile: boolean) => void;
 	onDownload?: (mobile: boolean) => void;
 	/** Show "BY SPORTSTECHX" (Bebas Neue, `.stx-byline`) under the Atlas wordmark, as on the landing nav. */

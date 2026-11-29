@@ -59,6 +59,7 @@ import { toReportSectorKeys } from "./sector-keys";
 import { renameSectorLabels } from "./sector-labels";
 import { currencySymbol, money, millions, pctOf, pctText, round1, setReportCurrency, type ReportCurrency } from "./format";
 import { useCurrencySWR } from "./use-currency-swr";
+import { sweepTheme } from "@/lib/theme-sweep";
 import { displayCurrency } from "@/lib/currency";
 
 /** Image flag (flagcdn), so it renders on Windows too, where emoji flags show as letters. */
@@ -2864,7 +2865,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
     .filter((id) => id in PARTS && !GSTVCR26_HIDDEN_PARTS.includes(id));
 
   return (
-    <div ref={reportContainerRef} style={{ background: t.bg, color: t.text, fontFamily: "'new-frank','Open Sans',system-ui,sans-serif", overflowX: "hidden", minHeight: "100vh", transition: "background 0.35s, color 0.35s" }}>
+    <div ref={reportContainerRef} data-report-root style={{ background: t.bg, color: t.text, fontFamily: "'new-frank','Open Sans',system-ui,sans-serif", overflowX: "hidden", minHeight: "100vh", transition: "background 0.35s, color 0.35s" }}>
       {/* ── NAV (shared with every custom report — only the section links differ) ── */}
       <ReportNav ref={navRef}
         items={[{ href: "#dealflow", label: NAV.data }, { href: "#unicorns", label: NAV.unicorns ?? "Unicorns" }, { href: "#trends", label: NAV.insights }, { href: "#ecomap", label: NAV.ecosystem }]}
@@ -2872,7 +2873,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
         pdf={{ url: GSTVCR26_PDF_URL, file: "GSTVCR26-LITE.pdf", label: NAV.downloadPdf }}
         byline
         brandType
-        mobileOpen={mobileMenuOpen} onToggleMobile={() => setMobileMenuOpen(o => !o)} onToggleDark={() => setIsDark((d: boolean) => !d)}
+        mobileOpen={mobileMenuOpen} onToggleMobile={() => setMobileMenuOpen(o => !o)} onToggleDark={(e) => sweepTheme(e?.currentTarget ?? null, () => setIsDark((d: boolean) => !d))}
         onNavigate={(href, label, mobile) => {
           trackVCR26("nav_click", mobile ? { section: label, mobile: true } : { section: label });
           if (mobile) setMobileMenuOpen(false);

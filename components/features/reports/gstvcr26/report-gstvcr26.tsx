@@ -491,7 +491,7 @@ function StatCard({ num, label, t, subtitle, style, icon }: { num: React.ReactNo
   );
 }
 
-type YearBar = { year: number; total_m: number; deals: number; label?: string; /** Full-year projection, drawn as a dashed bar above the actual one. */ projected_m?: number };
+type YearBar = { year: number; total_m: number; deals: number; label?: string; /** Full-year projection, drawn as a dashed bar above the actual one. */ projected_m?: number; /** Full-year projection of the count, same method. */ projected_deals?: number };
 
 function YearBarChart({ data, t, isPdf = false, countLabel }: { data: YearBar[]; t: Theme; isPdf?: boolean; /** Shows a count row under the years when set. */ countLabel?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -538,8 +538,11 @@ function YearBarChart({ data, t, isPdf = false, countLabel }: { data: YearBar[];
           {data.map((d) => {
             const isLatest = Number(d.year) === latestYear;
             return (
-              <div key={d.year} role="cell" aria-label={`${d.label ?? yearLabel(d.year)}: ${d.deals}`} style={{ flex: 1, textAlign: "center", fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 14, fontWeight: 600, color: isLatest ? BRAND.tealBright : t.text }}>
+              <div key={d.year} role="cell" aria-label={`${d.label ?? yearLabel(d.year)}: ${d.deals}${d.projected_deals != null ? `, full-year estimate ${d.projected_deals}` : ""}`} style={{ flex: 1, textAlign: "center", fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 14, fontWeight: 600, color: isLatest ? BRAND.tealBright : t.text }}>
                 {d.deals.toLocaleString("en-US")}
+                {d.projected_deals != null && (
+                  <div style={{ fontSize: 12, fontWeight: 600, color: BRAND.tealBright, marginTop: 2, textTransform: "uppercase", letterSpacing: 0.5 }}>FY est. {d.projected_deals.toLocaleString("en-US")}</div>
+                )}
               </div>
             );
           })}
@@ -559,6 +562,8 @@ const PARTIAL_MONTHS = 10;
 const REPORTING_LAG_BUFFER = 0.15;
 /** Full-year 2026 projection: Jan–Oct ÷ 10 × 12, plus 15% for reporting lag. */
 const projectFullYear = (janOct_m: number) => (janOct_m / PARTIAL_MONTHS) * 12 * (1 + REPORTING_LAG_BUFFER);
+/** Same projection for a count, rounded to a whole number. */
+const projectFullYearCount = (janOct: number) => Math.round(projectFullYear(janOct));
 
 /** One bar per year 2022–2026 for the chosen view; 2026 carries its full-year projection. */
 function valueYearBars(
@@ -573,7 +578,7 @@ function valueYearBars(
     const m = pick(ctx.maTimeline, y);
     const total_m = mode === "funding" ? f.total_m : mode === "ma" ? m.total_m : f.total_m + m.total_m;
     const deals = mode === "funding" ? f.deals : mode === "ma" ? m.deals : f.deals + m.deals;
-    bars.push({ year: y, total_m, deals, ...(y === PARTIAL_YEAR ? { projected_m: projectFullYear(total_m) } : {}) });
+    bars.push({ year: y, total_m, deals, ...(y === PARTIAL_YEAR ? { projected_m: projectFullYear(total_m), projected_deals: projectFullYearCount(deals) } : {}) });
   }
   return bars;
 }
@@ -2502,7 +2507,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               const what = valueMode === "funding" ? "funding" : valueMode === "ma" ? "disclosed M&A value" : "funding and disclosed M&A value";
               return (<>
                 <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, marginBottom: 56 }}>
-                  {last && prev ? `Jan–Oct 2026 ${what}: ${fmt(last.total_m)} across ${last.deals} deals. Projected full year: ${fmt(last.projected_m ?? 0)}, against ${fmt(prev.total_m)} in 2025.` : ""}
+                  {last && prev ? `Jan–Oct 2026 ${what}: ${fmt(last.total_m)} across ${last.deals} deals. Projected full year: ${fmt(last.projected_m ?? 0)} across ${last.projected_deals ?? 0} deals, against ${fmt(prev.total_m)} across ${prev.deals} deals in 2025.` : ""}
                 </p>
                 {bars.length ? <YearBarChart data={bars} t={t} isPdf={isPdf} countLabel={valueMode === "funding" ? "Number of funding rounds" : valueMode === "ma" ? "Number of M&A deals" : "Number of funding rounds and M&A deals"} /> : (
                   <div style={{ height: 260, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 4 }} />

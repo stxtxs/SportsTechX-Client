@@ -22,10 +22,9 @@ export { refreshPipeline };
 interface PipeRef { id: string; investor_id: string | null; watchlist_ids?: string[] }
 
 /**
- * "Add to watchlist" for an investor (Raise): the same black menu as companies,
- * but single-choice — an investor sits in exactly one watchlist (Main or a named
- * investor list). Picking another list moves it, keeping its stage and notes;
- * "+ New watchlist" creates an investor list and files it there.
+ * "Add to watchlist" for an investor (Raise): the same black menu as companies. Every saved
+ * investor is in the main watchlist; tick any named investor lists too (it can be in several,
+ * one record for stage and notes). "+ New watchlist" creates an investor list and adds it there.
  */
 export function SaveInvestorToWatchlist({ investorId, investorName, align = 'start', portal = false, compact = false }: {
 	investorId: string; investorName: string;

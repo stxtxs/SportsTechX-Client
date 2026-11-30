@@ -393,7 +393,9 @@ export interface PipelineUpdate {
 	next_step_due?: string | null;
 	notes?: string | null;
 	is_archived?: boolean;
-	/** Move to another investor watchlist; null = Main watchlist. */
+	/** The named investor watchlists it is in (replaces the set); every investor is in the main one. */
+	watchlist_ids?: string[];
+	/** Older one-list form (this list only; null = none). Prefer `watchlist_ids`. */
 	watchlist_id?: string | null;
 }
 

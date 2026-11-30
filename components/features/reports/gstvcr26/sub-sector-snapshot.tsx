@@ -1,10 +1,11 @@
 "use client";
 
 /**
- * GSTVCR26 · Data In Full → Equity · "Sub-Sector Snapshot".
+ * GSTVCR26 · Data In Full → Equity · "Inside the Sectors" (was "Sub-Sector Snapshot").
  * Live from Prod v2 (GET /api/reports/gstvcr26/sub-sector-snapshot), following
- * the section's period + region filters. Web: pick one sub-sector. PDF: every
- * sub-sector, one per page.
+ * the section's period + region filters. Each sector (Athlete, Fan, Executive
+ * Tech) has a whole-sector view, split by sub-sector, next to its sub-sectors.
+ * Web: pick one. PDF: every sector and sub-sector, one per page.
  */
 
 import { useMemo, useState, type ReactNode } from "react";
@@ -22,6 +23,8 @@ type Theme = {
 };
 type Slice = { name: string; total_m: number; deals: number };
 type Snapshot = {
+  /** Set on the client: true for a whole-sector view (its slices are sub-sectors). */
+  whole?: boolean;
   sector: string;
   subSector: string;
   timeline: { year: number; total_m: number; deals: number }[];
@@ -64,27 +67,33 @@ export function SubSectorSnapshotSection({ period, region, currency, header, t, 
   filter?: ReactNode;
 }) {
   const key = useMemo(() => ["/api/reports/gstvcr26/sub-sector-snapshot", { fundingPeriod: period, fundingRegion: region ?? undefined, currency }] as const, [period, region, currency]);
-  const { data, error, isLoading } = useCurrencySWR<{ subSectors: Snapshot[] }>(key, currency);
-  const snapshots = useMemo(() => fixLiveNames(data?.subSectors ?? []), [data]);
+  const { data, error, isLoading } = useCurrencySWR<{ subSectors: Snapshot[]; sectors?: Snapshot[] }>(key, currency);
+  // Whole-sector views first within each sector, then its sub-sectors.
+  const snapshots = useMemo(() => {
+    const subs = fixLiveNames(data?.subSectors ?? []);
+    const wholes = fixLiveNames((data?.sectors ?? []).map((s) => ({ ...s, whole: true })));
+    const order = [...new Set([...wholes.map((s) => s.sector), ...subs.map((s) => s.sector)])];
+    return order.flatMap((sec) => [...wholes.filter((s) => s.sector === sec), ...subs.filter((s) => s.sector === sec)]);
+  }, [data]);
   const [selected, setSelected] = useState<string | null>(null);
-  const active = snapshots.find((s) => s.subSector === selected) ?? snapshots[0];
+  const active = snapshots.find((s) => idOf(s) === selected) ?? snapshots[0];
 
   return (
     <div style={{ marginTop: 72 }} className="stx-reveal">
       {header}
       {open && (<>
       {filter}
-      {error && <p role="status" style={{ fontFamily: MONO, fontSize: 12, color: BRAND.pink, marginTop: 16 }}>Couldn&apos;t load the sub-sector data. Please refresh the page.</p>}
+      {error && <p role="status" style={{ fontFamily: MONO, fontSize: 12, color: BRAND.pink, marginTop: 16 }}>Couldn&apos;t load the sector data. Please refresh the page.</p>}
       {!error && isLoading && !data && <div style={{ height: 520, marginTop: 24, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6 }} />}
       {snapshots.length > 0 && (isPdf ? (
         snapshots.map((s) => (
-          <div key={s.subSector} style={{ breakBefore: "page", paddingTop: 40 }}>
+          <div key={idOf(s)} style={{ breakBefore: "page", paddingTop: 40 }}>
             <SnapshotCard s={s} period={period} region={region} t={t} isMobile={false} />
           </div>
         ))
       ) : (
         <>
-          <SubSectorPicker snapshots={snapshots} value={active?.subSector ?? null} onChange={setSelected} t={t} isMobile={isMobile} />
+          <SubSectorPicker snapshots={snapshots} value={active ? idOf(active) : null} onChange={setSelected} t={t} isMobile={isMobile} />
           {active && <SnapshotCard s={active} period={period} region={region} t={t} isMobile={isMobile} />}
         </>
       ))}
@@ -92,6 +101,10 @@ export function SubSectorSnapshotSection({ period, region, currency, header, t, 
     </div>
   );
 }
+
+const idOf = (s: Snapshot) => (s.whole ? `sector:${s.sector}` : s.subSector);
+/** Pill / option text: "All Athlete Tech" for the whole-sector view. */
+const pickLabel = (s: Snapshot) => (s.whole ? `All ${styleOf(s.sector).label}` : s.subSector);
 
 // ── Selector: pills grouped by sector (dropdown on mobile) ────────────────────
 
@@ -102,12 +115,12 @@ function SubSectorPicker({ snapshots, value, onChange, t, isMobile }: {
   if (isMobile) {
     return (
       <label style={{ display: "block", margin: "20px 0 8px" }}>
-        <span style={{ display: "block", fontFamily: MONO, fontSize: 12, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase", marginBottom: 8 }}>Sub-sector</span>
+        <span style={{ display: "block", fontFamily: MONO, fontSize: 12, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase", marginBottom: 8 }}>Sector or sub-sector</span>
         <select value={value ?? ""} onChange={(e) => onChange(e.target.value)}
           style={{ width: "100%", padding: "10px 12px", fontFamily: MONO, fontSize: 12, color: t.text, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 8 }}>
           {Object.entries(groups).map(([sector, list]) => (
             <optgroup key={sector} label={styleOf(sector).label}>
-              {list.map((s) => <option key={s.subSector} value={s.subSector}>{s.subSector}</option>)}
+              {list.map((s) => <option key={idOf(s)} value={idOf(s)}>{pickLabel(s)}</option>)}
             </optgroup>
           ))}
         </select>
@@ -123,12 +136,12 @@ function SubSectorPicker({ snapshots, value, onChange, t, isMobile }: {
             <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 2, color: st.main, textTransform: "uppercase", marginBottom: 8, fontWeight: 700 }}>{st.label}</div>
             <div style={{ display: "inline-flex", flexWrap: "wrap", background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 20, padding: 3, gap: 2 }}>
               {list.map((s) => {
-                const on = s.subSector === value;
+                const on = idOf(s) === value;
                 return (
-                  <button key={s.subSector} type="button" aria-pressed={on} onClick={() => onChange(s.subSector)}
+                  <button key={idOf(s)} type="button" aria-pressed={on} onClick={() => onChange(idOf(s))}
                     style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 1, padding: "5px 14px", borderRadius: 16, border: "none", cursor: "pointer", outline: "none",
-                      background: on ? st.main : "transparent", color: on ? "#fff" : t.textMuted, fontWeight: on ? 700 : 400, transition: "all 0.18s" }}>
-                    {s.subSector}
+                      background: on ? st.main : "transparent", color: on ? "#fff" : t.textMuted, fontWeight: on || s.whole ? 700 : 400, transition: "all 0.18s" }}>
+                    {pickLabel(s)}
                   </button>
                 );
               })}
@@ -148,16 +161,16 @@ function SnapshotCard({ s, period, region, t, isMobile }: { s: Snapshot; period:
   const bars = years.map((y) => s.timeline.find((r) => Number(r.year) === y) ?? { year: y, total_m: 0, deals: 0 });
   const periodTotal = bars.reduce((a, b) => a + b.total_m, 0);
   const y2026 = s.timeline.find((r) => Number(r.year) === 2026)?.total_m ?? 0;
-  const caption = subSectorCaption({ subSector: s.subSector, period, region, timeline: s.timeline, janOct2025: s.janOct2025, subSubSectors: s.subSubSectors, businessModels: s.businessModels });
+  const caption = subSectorCaption({ subSector: s.whole ? st.label : s.subSector, period, region, timeline: s.timeline, janOct2025: s.janOct2025, subSubSectors: s.subSubSectors, businessModels: s.businessModels });
   const totalLabel = period === "2026" ? "Total (2026 / same months of 2025)" : "Total (2022–2026 / 2026)";
   const totalValue = period === "2026" ? `${money(y2026)} / ${money(s.janOct2025.total_m)}` : `${money(periodTotal)} / ${money(y2026)}`;
   const subColors = [st.main, st.second, ...EXTRA_SLICE_COLORS];
 
   return (
     <div style={{ marginTop: 20, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6, padding: isMobile ? 16 : 32 }}>
-      <div style={{ fontFamily: DISPLAY, fontSize: isMobile ? 26 : 38, lineHeight: 1, color: BRAND.pink }}>Sub-Sector Snapshot:</div>
-      <div style={{ fontFamily: DISPLAY, fontSize: isMobile ? 26 : 38, lineHeight: 1.05, color: t.titleColor, marginTop: 4 }}>{s.subSector} {periodTitle(period)}</div>
-      <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 2, color: st.main, textTransform: "uppercase", marginTop: 8 }}>{st.label}</div>
+      <div style={{ fontFamily: DISPLAY, fontSize: isMobile ? 26 : 38, lineHeight: 1, color: BRAND.pink }}>Inside the Sectors:</div>
+      <div style={{ fontFamily: DISPLAY, fontSize: isMobile ? 26 : 38, lineHeight: 1.05, color: t.titleColor, marginTop: 4 }}>{s.whole ? st.label : s.subSector} {periodTitle(period)}</div>
+      <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 2, color: st.main, textTransform: "uppercase", marginTop: 8 }}>{s.whole ? "Whole sector" : st.label}</div>
       <p style={{ fontSize: 16, color: t.textMuted, lineHeight: 1.8, maxWidth: "none", margin: "14px 0 0" }}>{caption}</p>
 
       <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1.4fr 1fr", gap: isMobile ? 28 : 40, marginTop: 28 }}>
@@ -171,7 +184,7 @@ function SnapshotCard({ s, period, region, t, isMobile }: { s: Snapshot; period:
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
           <div>
-            <BlockTitle t={t}>Funding per Sub-Sub-Sector</BlockTitle>
+            <BlockTitle t={t}>{s.whole ? "Funding per Sub-Sector" : "Funding per Sub-Sub-Sector"}</BlockTitle>
             <Donut slices={s.subSubSectors} colors={(i) => subColors[i % subColors.length]} t={t} />
           </div>
           <div>

@@ -12,6 +12,7 @@ import { LIMIT as DEALFLOW_LIMIT, RaiseCard } from '@/components/scout/deal-flow
 import type { DealRow } from '@/components/scout/deal-types';
 import { getUserType, useCanSeeFundraising, useUserProfile } from '@/hooks/use-user-profile';
 import { apiRequest } from '@/lib/query-client';
+import { useConfirm } from '@/components/ui/confirm-dialog';
 import { refreshWatchlists } from '@/lib/invalidate';
 import { qk } from '@/lib/query-keys';
 import { companyHref, hrefOf } from '@/lib/routes';
@@ -39,7 +40,9 @@ export default function SharedWatchlistPage() {
 	const rIds = raiseIds?.data ?? [];
 	const { data: raises } = useSWR<{ data: DealRow[] }>(rIds.length ? qk.scout.dealflow({ tab: 'all', limit: DEALFLOW_LIMIT, ids: rIds.slice(0, DEALFLOW_LIMIT).join(',') }) : null);
 
+	const confirm = useConfirm();
 	const leave = async () => {
+		if (!(await confirm({ title: `Leave “${meta?.name ?? 'this watchlist'}”?`, description: 'It disappears from your Watchlists. The owner would have to share it with you again.', confirmLabel: 'Leave', cancelLabel: 'Cancel', destructive: true }))) return;
 		try {
 			await apiRequest('DELETE', `/api/user-watchlists/shared/${id}`);
 			toast.success('Removed from your watchlists.');
@@ -51,7 +54,7 @@ export default function SharedWatchlistPage() {
 	return (
 		<Screen>
 			<SectionHeader />
-			{error ? <Empty>This watchlist isn&rsquo;t shared with you any more.</Empty> : !meta ? <Loading /> : (
+			{error ? <Empty>{(error as { status?: number }).status === 404 ? 'This watchlist isn’t shared with you any more.' : 'We couldn’t load this watchlist. Please try again.'}</Empty> : !meta ? <Loading /> : (
 				<>
 					<div className="atlas-wl-top">
 						<div className="atlas-wl-top__back"><Action icon={<ArrowUpLeft />} href={hrefOf('watchlists')}>Back</Action></div>

@@ -101,7 +101,6 @@ const FULL_STACK: TrendDeepDive = {
   icon: "merge",
   figures: [
     { value: "−39%", label: "equity funding outside prediction markets, Jan–Oct 2026 ($2.7B) vs the same months of 2025 ($4.4B); −7% including Kalshi and Polymarket ($5.6B vs $6.0B)" },
-    { value: "206", label: "funding rounds outside prediction markets, Jan–Oct 2026, against 207 in the same months of 2025" },
     { value: "$4.6B", label: "disclosed M&A value, Jan–Oct 2026, 1.6x the total for all of 2025 ($2.8B)" },
     { value: "85%", label: "of acquisitions in 2026 (Jan–Oct) were made by sports tech companies" },
     { value: "15", label: "acquisitions by Teamworks since 2022, the most of any acquirer in the SportsTechX database (next: NODWIN Gaming, 10)" },
@@ -246,18 +245,6 @@ const WRIST_TO_WALL_STREET: TrendDeepDive = {
     },
     {
       kind: "bars",
-      title: "Health-wearable rounds in 2026",
-      note: "SportsTechX database, equity. Ultrahuman: two Series C rounds, $44M in February and $65M in September (with Qualcomm); two of the four companies are Indian.",
-      unit: "usd_m",
-      items: [
-        { label: "Whoop (US)", value: 575, highlight: true },
-        { label: "Ultrahuman (India), 2 rounds", value: 109 },
-        { label: "Temple (India)", value: 54 },
-        { label: "Eight Sleep (US)", value: 50 },
-      ],
-    },
-    {
-      kind: "bars",
       title: "Valuation marks",
       note: "Oura's IPO figure is the market cap at the midpoint of its postponed range.",
       unit: "usd_b",
@@ -332,17 +319,6 @@ const MAP_REDRAWS: TrendDeepDive = {
     },
     {
       kind: "bars",
-      title: "Europe: three rounds made 2025",
-      note: "SportsTechX database, equity, January to October. Excludes DAZN's two 2025 rounds and Oura's Series E.",
-      unit: "usd_m",
-      items: [
-        { label: "Europe 2025", value: 2991 },
-        { label: "Europe 2025 without DAZN and Oura", value: 264 },
-        { label: "Europe 2026", value: 378, highlight: true },
-      ],
-    },
-    {
-      kind: "bars",
       title: "Top countries, 2026 funding",
       note: "SportsTechX database, equity, excluding Kalshi and Polymarket (United States with them: $4.69B). 2026 = January to October.",
       unit: "usd_m",
@@ -353,18 +329,6 @@ const MAP_REDRAWS: TrendDeepDive = {
         { label: "Sweden", value: 35 },
         { label: "France", value: 33 },
         { label: "Japan", value: 32.5 },
-      ],
-    },
-    {
-      kind: "bars",
-      title: "India's largest 2026 rounds",
-      note: "SportsTechX database, equity. 2026 = January to October. Nazara: two post-IPO raises; Ultrahuman: two Series C rounds.",
-      unit: "usd_m",
-      items: [
-        { label: "Nazara Technologies", value: 137, highlight: true },
-        { label: "Ultrahuman", value: 109 },
-        { label: "Temple", value: 54 },
-        { label: "Cult.fit", value: 47 },
       ],
     },
   ],
@@ -418,7 +382,6 @@ const PREDICTION_MARKETS: TrendDeepDive = {
     { value: "$2.9B", label: "raised by Kalshi and Polymarket, Jan–Oct 2026, across 4 rounds, up from $1.6B in the same months of 2025" },
     { value: "52%", label: "of all sports tech equity funding, Jan–Oct 2026, against 27% in the same months of 2025" },
     { value: "$40B", label: "Kalshi's valuation after its $1B Series G on 29 Oct 2026, up from $2B in June 2025" },
-    { value: "80% / 51%", label: "of Kalshi's / Polymarket's trading volume came from sports, July 2024 to July 2026 (our calculation from Pew Research data*)" },
   ],
   happening: [
     "Kalshi and Polymarket let users trade contracts on the outcome of events, and sports is now by far their largest market. In June and July 2026, during the FIFA World Cup, sports trading topped $58B on Kalshi and neared $22B on Polymarket, about four-fifths of their combined volume. Their combined monthly volume doubled from $26B in May to $53B in July.",
@@ -452,19 +415,6 @@ const PREDICTION_MARKETS: TrendDeepDive = {
         { label: "Whoop, Series G (Mar)", value: 575 },
         { label: "Polymarket, 1789 Capital (Sep)", value: 300, highlight: true },
         { label: "Stats Perform (Apr)", value: 275 },
-      ],
-    },
-    {
-      kind: "bars",
-      title: "Kalshi's valuation at each round",
-      note: "Post-money valuation announced with each round.",
-      unit: "usd_b",
-      items: [
-        { label: "Series C, Jun 2025", value: 2 },
-        { label: "Series D, Oct 2025", value: 5 },
-        { label: "Series E, Dec 2025", value: 11 },
-        { label: "Series F, May 2026", value: 22 },
-        { label: "Series G, Oct 2026", value: 40, highlight: true },
       ],
     },
     {

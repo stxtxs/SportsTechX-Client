@@ -36,7 +36,8 @@ interface Pipe {
 	investor_name: string | null; investor_slug: string | null; investor_logo_url: string | null; investor_website: string | null; stage: PipelineStage;
 	contact_name: string | null; potential_amount: string | null; last_contact_at: string | null;
 	next_step: string | null; next_step_due: string | null; notes: string | null; is_archived: boolean;
-	watchlist_id: string | null;
+	/** Named investor watchlists it is in (any number); every investor is in the main one. */
+	watchlist_ids?: string[];
 }
 
 
@@ -177,20 +178,30 @@ function DetailPanel({ row, onClose, onSaved }: { row: Pipe; onClose: () => void
 	const set = (k: keyof Pipe, v: unknown) => setF((x) => ({ ...x, [k]: v }));
 	const { lists } = useCompanyWatchlists();
 	const { investorListName } = useWatchlistSettings();
-	const listOptions: [string, string][] = [['', investorListName], ...lists.filter(isInvestorList).map((l) => [l.id, l.name] as [string, string])];
+	const namedLists = lists.filter(isInvestorList);
+	const [inLists, setInLists] = useState<string[]>(row.watchlist_ids ?? []);
 
 	const save = async (patch: PipelineUpdate) => {
 		setBusy(true);
 		try { await apiRequest('PATCH', `/api/raise/pipeline/${row.id}`, patch); onSaved(); }
 		catch (e) { toast.error((e as Error).message); setBusy(false); }
 	};
-	// Only send the list when it changed, so saving notes never refiles a card.
-	const listChange = (f.watchlist_id ?? null) !== (row.watchlist_id ?? null) ? { watchlist_id: f.watchlist_id ?? null } : {};
+	// Only send the lists when they changed, so saving notes never refiles a card.
+	const listChange = [...inLists].sort().join() !== [...(row.watchlist_ids ?? [])].sort().join() ? { watchlist_ids: inLists } : {};
 
 	return (
 		<Drawer onClose={onClose} title={nameOf(row)}>
 			<div style={{ display: 'grid', gap: 14 }}>
-				<Field label="Watchlist"><Select value={f.watchlist_id ?? ''} onChange={(e) => set('watchlist_id', e.target.value || null)} options={listOptions} /></Field>
+				<Field label="Watchlists">
+					<div style={{ display: 'grid', gap: 6, fontSize: 13 }}>
+						<label style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'var(--a-muted)' }}><input type="checkbox" checked disabled /> {investorListName} (every investor)</label>
+						{namedLists.map((l) => (
+							<label key={l.id} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+								<input type="checkbox" checked={inLists.includes(l.id)} onChange={(e) => setInLists((x) => (e.target.checked ? [...x, l.id] : x.filter((y) => y !== l.id)))} /> {l.name}
+							</label>
+						))}
+					</div>
+				</Field>
 				<Field label="Stage"><Select value={f.stage} onChange={(e) => set('stage', e.target.value)} options={STAGES} /></Field>
 				<Field label="Contact"><Input value={f.contact_name ?? ''} onChange={(e) => set('contact_name', e.target.value)} /></Field>
 				<Field label="Potential amount"><Input type="number" min={0} step={1000} value={(f.potential_amount as string) ?? ''} onChange={(e) => set('potential_amount', e.target.value)} /></Field>

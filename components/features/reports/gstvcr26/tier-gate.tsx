@@ -24,7 +24,7 @@ const TIER_NAME: Record<UserType, string> = { explore: "Explore", raise: "Raise"
 const TIER_COLOR: Partial<Record<UserType, string>> = { raise: "#4580EC", scout: "#1CC3A4" };
 
 /** "Raise" / "Scout" set as the product wordmark: italic, uppercase, in the product colour. */
-function ProductMark({ tier }: { tier: UserType }) {
+export function ProductMark({ tier }: { tier: UserType }) {
   return (
     <span style={{ fontFamily: "'new-frank','New Frank',inherit", fontStyle: "italic", fontWeight: 400, textTransform: "uppercase", letterSpacing: "0.08em", color: TIER_COLOR[tier] ?? "inherit" }}>
       {TIER_NAME[tier]}
@@ -41,6 +41,15 @@ export function useGstvcr26BlockAccess(block: Gstvcr26GatedBlock, bypass = false
   if (isLoading && !profile) return undefined;
   if (profile?.user_role === "admin") return true;
   return (GSTVCR26_GATED_BLOCKS[block].tiers as readonly UserType[]).includes(getUserType(profile));
+}
+
+/** true for Raise, Scout and admins; false for Explore and signed-out readers; undefined while loading. */
+export function useGstvcr26PaidAccess(bypass = false): boolean | undefined {
+  const { data: profile, isLoading } = useUserProfile();
+  if (bypass) return true;
+  if (isLoading && !profile) return undefined;
+  if (profile?.user_role === "admin") return true;
+  return getUserType(profile) !== "explore";
 }
 
 export function TierGate({ block, bypass, header, t, isMobile, open = true, children }: {

@@ -106,6 +106,8 @@ export function ReportAbout({ content, theme: t, isDark, isMobile, onAnchor, id 
 export interface MethodologyContent {
 	heading: string;
 	intro: string;
+	/** When set, shown as a bulleted list in place of `intro`. */
+	points?: string[];
 	/** Definition boxes shown side by side (e.g. Funding / M&A, Football Only / Football Also). */
 	categories?: { name: string; description: string; examples?: string; color?: string }[];
 	examplesPrefix?: string;
@@ -113,20 +115,44 @@ export interface MethodologyContent {
 	fullLink?: string;
 }
 
-export function ReportMethodologyNote({ content, theme: t, isMobile, id = 'methodology' }: {
+export function ReportMethodologyNote({ content, theme: t, isMobile, id = 'methodology', collapsible = false, forceOpen = false }: {
 	content: MethodologyContent;
 	theme: EndmatterTheme;
 	isMobile: boolean;
 	id?: string;
+	/** Heading row toggles the body; closed by default. */
+	collapsible?: boolean;
+	/** Always open (PDF export). */
+	forceOpen?: boolean;
 }) {
-	if (!content?.intro) return null;
+	const [openState, setOpen] = React.useState(false);
+	if (!content?.intro && !content?.points?.length) return null;
 	const cats = content.categories ?? [];
+	const open = !collapsible || forceOpen || openState;
+	const bodyId = `${id}-body`;
 	return (
 		<div id={id} style={{ background: t.bg, padding: isMobile ? '48px 0' : '72px 0' }}>
 			{wrap(isMobile, (
 				<div style={{ border: `1px solid ${t.border}`, borderRadius: 8, padding: isMobile ? '24px 20px' : '32px 36px' }}>
-					{label(content.heading, RED)}
-					<p style={{ fontSize: 16, lineHeight: 1.8, color: t.textMuted, margin: '14px 0 0' }}>{content.intro}</p>
+					{collapsible && !forceOpen ? (
+						<button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen((o) => !o)}
+							style={{ display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between', gap: 16, background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}>
+							{label(content.heading, RED)}
+							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={t.textMuted} strokeWidth="1.5" aria-hidden="true" style={{ flexShrink: 0, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}>
+								<path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+							</svg>
+						</button>
+					) : label(content.heading, RED)}
+					{open && (<div id={bodyId}>
+					{content.points?.length ? (
+						<ul style={{ margin: '16px 0 0', paddingLeft: 20, display: 'grid', gap: 10, listStyle: 'disc' }}>
+							{content.points.map((pt) => (
+								<li key={pt} style={{ fontSize: 16, lineHeight: 1.7, color: t.textMuted, display: 'list-item', paddingLeft: 4 }}>{pt}</li>
+							))}
+						</ul>
+					) : (
+						<p style={{ fontSize: 16, lineHeight: 1.8, color: t.textMuted, margin: '14px 0 0' }}>{content.intro}</p>
+					)}
 					{cats.length > 0 && (
 						<div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : `repeat(${Math.min(cats.length, 3)}, 1fr)`, gap: isMobile ? 20 : 32, marginTop: 24 }}>
 							{cats.map((c) => (
@@ -143,6 +169,7 @@ export function ReportMethodologyNote({ content, theme: t, isMobile, id = 'metho
 							{content.fullLink ?? 'Full methodology ↗'}
 						</a>
 					)}
+					</div>)}
 				</div>
 			))}
 		</div>

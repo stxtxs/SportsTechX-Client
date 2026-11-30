@@ -57,7 +57,7 @@ import { GateCard, ProductMark, TierGate, useGstvcr26BlockAccess, useGstvcr26Pai
 import { DealSizeBandsSection } from "./deal-size-bands";
 import { toReportSectorKeys } from "./sector-keys";
 import { renameSectorLabels } from "./sector-labels";
-import { currencySymbol, money, millions, pctOf, pctText, round1, setReportCurrency, type ReportCurrency } from "./format";
+import { currencySymbol, money, millions, pctOf, pctText, round1, setReportCurrency, trimZero, type ReportCurrency } from "./format";
 import { useCurrencySWR } from "./use-currency-swr";
 import { sweepTheme } from "@/lib/theme-sweep";
 import { fixLiveNames } from "./display-names";
@@ -582,6 +582,18 @@ function valueYearBars(
   return bars;
 }
 
+/** By Year caption: where the 2026 full-year estimate ranks against the earlier years shown. */
+function yearOutlook(bars: YearBar[]): string {
+  const last = bars.find(b => b.year === PARTIAL_YEAR);
+  if (!last) return "";
+  const est = last.projected_m ?? last.total_m;
+  const bigger = bars.filter(b => b.year < PARTIAL_YEAR && b.total_m > est).map(b => b.year);
+  if (!bigger.length) return `${PARTIAL_YEAR} is on track to be the biggest of the five years shown.`;
+  const latest = Math.max(...bigger);
+  if (latest === PARTIAL_YEAR - 1) return `${PARTIAL_YEAR} is on track to finish below ${latest}.`;
+  return `${PARTIAL_YEAR} is on track to be the biggest year since ${latest}.`;
+}
+
 /** Filter label with a hover / focus note (Overview PERIOD). */
 function HintLabel({ label, hint, t }: { label: string; hint: string; t: Theme }) {
   const [show, setShow] = useState(false);
@@ -675,7 +687,7 @@ const CONTINENT_REGIONS: { code: RegionCode; label: string; path: string; extra?
     extra: "M 46,4 L 44,0 L 48,2 Z M 54,4 L 58,0 L 60,4 Z M 58,36 L 60,42 L 56,46 L 52,40 Z",
   },
   {
-    code: "APAC", label: "Asia Pacific",
+    code: "APAC", label: "Asia-Pacific",
     /* Asia Pacific: very wide, spans full width, Indian subcontinent dips south, SE Asia curves down-right */
     path: "M 2,14 L 18,7 L 46,4 L 74,5 L 95,12 L 97,24 L 90,38 L 76,48 L 60,56 L 44,60 L 30,56 L 14,46 L 3,28 Z",
     extra: "M 30,56 L 24,64 L 30,68 L 38,62 L 44,60 Z",
@@ -1245,7 +1257,11 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   const { data: summaryFull } = useSWR<LiveDataInFull>(["/api/reports/gstvcr26/data-in-full", { fundingPeriod: "last5", maPeriod: "last5", fundingRegion: undefined, acquireeRegion: undefined, acquirerRegion: undefined, currency }]);
   /* By Year with the Overview Region filter: funding by the company's region, M&A by the
      acquired company's region (as in By Region). Fetched only when a region is picked. */
-  const { data: yearRegionFull } = useSWR<LiveDataInFull>(fundingRegion ? ["/api/reports/gstvcr26/data-in-full", { fundingPeriod: "last5", maPeriod: "last5", fundingRegion, acquireeRegion: fundingRegion, acquirerRegion: undefined, currency }] : null);
+  const yearRegionKey = useMemo(() => (fundingRegion ? ["/api/reports/gstvcr26/data-in-full", { fundingPeriod: "last5", maPeriod: "last5", fundingRegion, acquireeRegion: fundingRegion, acquirerRegion: undefined, currency }] as const : null), [fundingRegion, currency]);
+  const { data: yearRegionData } = useCurrencySWR<LiveDataInFull>(yearRegionKey, currency);
+  /* By Year by region: keep the bars on screen while a new region loads (the
+     previous region, or worldwide on the first switch), so the chart never blanks. */
+  const yearRegionFull = fundingRegion ? (yearRegionData ?? summaryFull) : undefined;
   const { data: ecoLists } = useSWR<{ investors: unknown[]; initiatives: unknown[]; programs: unknown[] }>(["/api/reports/gstvcr26/ecosystem-map"]);
   const { data: unicornsList } = useUnicornsList();
   const summaryCards = useMemo(() => buildSummaryCards(
@@ -1598,9 +1614,9 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   }, []);
 
   const s = data?.summary;
-  const totalFundingB = s ? (s.total_funding_m / 1000).toFixed(1) : "—";
+  const totalFundingB = s ? trimZero((s.total_funding_m / 1000).toFixed(1)) : "—";
 
-  const regionLabels: Record<string, string> = { NA: "North America", EU: "Europe", APAC: "Asia Pacific", ROW: "Rest of World" };
+  const regionLabels: Record<string, string> = { NA: "North America", EU: "Europe", APAC: "Asia-Pacific", ROW: "Rest of World" };
 
 
   const marqueeItems = data ? [
@@ -1705,7 +1721,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
     const what = mode === "ma" ? "disclosed M&A value" : "funding and disclosed M&A value";
     const period = fundingYear === "2026" ? "2026" : "2022–2026";
     const scope = fundingRegion ? ` in ${regionLabels[fundingRegion] ?? fundingRegion}` : "";
-    const pct = (v: number, d: number) => (d > 0 ? `${((v / d) * 100).toFixed(1)}%` : "–");
+    const pct = (v: number, d: number) => (d > 0 ? trimZero(`${((v / d) * 100).toFixed(1)}%`) : "–");
     if (kind === "region") {
       const rows = [...bd.regions[mode]].sort((a, b) => b.total_m - a.total_m);
       const d = bd.periodGlobal_m[mode];
@@ -2672,7 +2688,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
           {groupOpen("overview") && (<div>
           {filterLine(<>
             {filterField("Show", <MeasureToggle value={valueMode} onChange={setValueMode} labels={measureLabels} t={t} />)}
-            {filterField("Period", <PeriodToggle value={fundingYear} onChange={setFundingYear} />, "Applies to By Region, Top Countries and By Sector. By Year always shows every year.")}
+            {filterField("Period", <PeriodToggle value={fundingYear} onChange={setFundingYear} />, "Applies to By Region, By Country and By Sector. By Year always shows every year.")}
             {filterField("Region", <ContinentFilterBar value={fundingRegion} onChange={setFundingRegion} t={t} flush />)}
           </>, undefined, `${measureLabels[valueMode]} · ${periodName(fundingYear)} · ${regionName(fundingRegion)}`)}
 
@@ -2685,11 +2701,9 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             <SourceBadge chartId="CHART-02" source="deals (equity, excl. debt) + M&A · GROUP BY year · 1 Jan 2022 – 31 Oct 2026 · global" />
             {(() => {
               const bars = valueYearBars(fundingRegion ? yearRegionFull?.captionContext : summaryFull?.captionContext, valueMode);
-              const last = bars.find(b => b.year === PARTIAL_YEAR);
-              const prev = bars.find(b => b.year === PARTIAL_YEAR - 1);
               return (<>
                 <p style={{ fontSize: isMobile ? 14 : 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, marginBottom: 56, minHeight: isMobile ? "3.6em" : "1.8em" }}>
-                  {last && prev ? `Jan–Oct 2026: ${fmt(last.total_m)}, ${last.deals} deals. Full-year estimate: ${fmt(last.projected_m ?? 0)}, ${last.projected_deals ?? 0} deals. 2025: ${fmt(prev.total_m)}, ${prev.deals} deals.` : ""}
+                  {yearOutlook(bars)}
                 </p>
                 {bars.length ? <YearBarChart data={bars} t={t} isPdf={isPdf} countUnit={valueMode === "funding" ? "rounds" : "deals"} /> : (
                   <div style={{ height: 260, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 4 }} />
@@ -2817,7 +2831,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
           {filterLine(<>
             {filterField("Period", <PeriodToggle value={fbYear} onChange={setFbYear} />)}
             {filterField("Region", <ContinentFilterBar value={fbRegion} onChange={setFbRegion} t={t} flush />)}
-          </>, "Funding rounds only, so there is no Total / M&A switch here.", `${periodName(fbYear)} · ${regionName(fbRegion)}`)}
+          </>, undefined, `${periodName(fbYear)} · ${regionName(fbRegion)}`)}
 
               {/* Inside the Sectors — live per sector and sub-sector (all of them in the PDF) */}
               <TierGate block="subSectorSnapshot" bypass={preview} header={fundingHeader(DATA_HEADER.subSectorSnapshot, undefined, undefined, "subSectorSnapshot")} open={chartOpen("subSectorSnapshot")} t={t} isMobile={isMobile}>
@@ -2929,7 +2943,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                     </p>
                     <div role="table" aria-label="Top acquisitions" style={{ ...TBL.wrap, marginTop: 24 }}>
                       <div role="row" style={{ ...TBL.head, gridTemplateColumns: cols09 }}>
-                        <span role="columnheader">Acquiree</span>{!isMobile && <span role="columnheader">Location</span>}{!isMobile && <span role="columnheader">Acquirer</span>}{!isMobile && <span role="columnheader">Location</span>}{!isMobile && <span role="columnheader">Year</span>}<span role="columnheader" style={{ textAlign: "right" }}>Value</span>
+                        <span role="columnheader">Company bought</span>{!isMobile && <span role="columnheader">Location</span>}{!isMobile && <span role="columnheader">Buyer</span>}{!isMobile && <span role="columnheader">Location</span>}{!isMobile && <span role="columnheader">Year</span>}<span role="columnheader" style={{ textAlign: "right" }}>Value</span>
                       </div>
                       {maDealsQuery.isLoading && (
                         <div style={{ padding: "24px 20px", fontSize: 16, color: t.textMuted, textAlign: "center" }}>Loading…</div>

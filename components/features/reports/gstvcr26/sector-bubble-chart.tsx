@@ -3,7 +3,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { money } from './format';
+import { money, trimZero } from './format';
 
 interface SectorNode {
   sector: string;
@@ -195,7 +195,7 @@ export default function SectorDrilldownChart({ data, theme, brandColors, sectorC
       transform: open ? 'rotate(90deg)' : 'rotate(0deg)',
     }}>▶</span>
   );
-  const pctOf = (v: number) => `${((v / totalSector) * 100).toFixed(1)}%`;
+  const pctOf = (v: number) => trimZero(`${((v / totalSector) * 100).toFixed(1)}%`);
   const numbers = (v: number, deals: number, color: string, size: number) => (
     <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, flexShrink: 0 }}>
       {!isMobile && <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: theme.textMuted }}>{deals} {secLabel} · {pctOf(v)}</span>}

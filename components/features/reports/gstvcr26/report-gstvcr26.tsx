@@ -1277,7 +1277,6 @@ export default function ReportGSTVCR26({ content, preview = false }: {
     acquiree_name: string; acquirer_name: string;
     acquisition_year: number; amount_m?: number;
     /** Deal after the report's cut-off (31 Oct 2026), listed on request; not in the totals. */
-    after_cutoff?: boolean;
     acquiree_country: string | null; acquiree_city: string | null;
     acquirer_country: string | null; acquirer_city: string | null;
     acquiree_sector: string | null; acquisition_type: string | null;
@@ -2907,7 +2906,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                               <a href={eeHref} target="_blank" rel="noopener noreferrer" style={{ flexShrink: 0, textDecoration: "none" }}>{tableLogo(logoUrl, d.acquiree_name)}</a>
                               <span style={{ ...TBL.name, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: isMobile ? "normal" : "nowrap" }}>
                                 {d.acquiree_name}
-                                {isMobile && <span style={{ ...TBL.mono, display: "block", color: t.textMuted, fontWeight: 400, marginTop: 4 }}>{eeFlag}{d.acquiree_city || d.acquiree_country} · {d.acquirer_name} · {d.after_cutoff ? "Nov 2026*" : d.acquisition_year}</span>}
+                                {isMobile && <span style={{ ...TBL.mono, display: "block", color: t.textMuted, fontWeight: 400, marginTop: 4 }}>{eeFlag}{d.acquiree_city || d.acquiree_country} · {d.acquirer_name} · {d.acquisition_year}</span>}
                               </span>
                             </div>
                             {!isMobile && <span role="cell" style={{ ...TBL.mono, color: t.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{eeFlag}{d.acquiree_city || d.acquiree_country || "—"}</span>}
@@ -2918,7 +2917,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                               </div>
                             )}
                             {!isMobile && <span role="cell" style={{ ...TBL.mono, color: t.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{erFlag}{d.acquirer_city || d.acquirer_country || "—"}</span>}
-                            {!isMobile && <span role="cell" style={{ ...TBL.mono, color: t.textMuted }}>{d.after_cutoff ? "Nov 2026*" : d.acquisition_year}</span>}
+                            {!isMobile && <span role="cell" style={{ ...TBL.mono, color: t.textMuted }}>{d.acquisition_year}</span>}
                             <span role="cell" style={TBL.value}>{fmt(d.amount_m ?? 0)}</span>
                           </div>
                         );
@@ -2927,9 +2926,6 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                         <div style={{ padding: "24px 20px", fontSize: 16, color: t.textMuted, textAlign: "center" }}>No acquisitions found for the selected period.</div>
                       )}
                     </div>
-                    {maDeals.some((d) => d.after_cutoff) && (
-                      <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, lineHeight: 1.6, margin: "12px 0 0" }}>* Announced in November 2026, after the report&apos;s data cut-off (31 Oct). Listed here, left out of the totals.</p>
-                    )}
                     {/* The server sends Explore the top 10 only; 11 to 20 is Raise / Scout. */}
                     {data?.full === false && !isPdf && maDeals.length >= 10 && <GateCard block="notableMa11to20" t={t} isMobile={isMobile} compact style={{ marginTop: 16 }} />}
                     </>)}

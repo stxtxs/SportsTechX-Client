@@ -93,16 +93,16 @@ const FULL_STACK: TrendDeepDive = {
     "Outside prediction markets, equity funding fell 39% in the first ten months of 2026 (7% with them) while disclosed M&A value passed all of 2025. Founders kept raising at the same pace, but the largest cheques shrank, and for many companies a sale to a scaled platform became the realistic exit.",
   category: "Funding and M&A across all categories · M&A: Executive Tech (Team & Club Management, Media & Sponsors) · Fan Tech (Fantasy Sports & Betting)",
   stat: "−39%",
-  statLabel: "equity funding outside prediction markets, Jan–Oct 2026 vs the same months of 2025 (−7% with them), while M&A value rose to $4.6B",
+  statLabel: "equity funding outside prediction markets, Jan–Oct 2026 vs the same months of 2025 (−7% with them), while M&A value rose to $4.9B",
   highlights: [
     { num: "−39%", label: "Equity funding outside prediction markets, Jan–Oct 2026 vs 2025 (−7% including them)", icon: "down" },
-    { num: "1.6x", label: "M&A value, Jan–Oct 2026 vs 2025", icon: "ma" },
+    { num: "1.7x", label: "M&A value, Jan–Oct 2026 vs 2025", icon: "ma" },
   ],
   icon: "merge",
   figures: [
     { value: "−39%", label: "equity funding outside prediction markets, Jan–Oct 2026 ($2.7B) vs the same months of 2025 ($4.4B); −7% including Kalshi and Polymarket ($5.6B vs $6.0B)" },
-    { value: "$4.6B", label: "disclosed M&A value, Jan–Oct 2026, 1.6x the total for all of 2025 ($2.9B)" },
-    { value: "84%", label: "of acquisitions in 2026 (Jan–Oct) were made by sports tech companies" },
+    { value: "$4.9B", label: "disclosed M&A value, Jan–Oct 2026, 1.7x the total for all of 2025 ($2.9B)" },
+    { value: "82%", label: "of acquisitions in 2026 (Jan–Oct) were made by sports tech companies" },
     { value: "15", label: "acquisitions by Teamworks since 2022, the most of any acquirer in the SportsTechX database (next: NODWIN Gaming, 9)" },
   ],
   happening: [
@@ -111,7 +111,7 @@ const FULL_STACK: TrendDeepDive = {
     "### Platforms buy their way to the whole workflow",
     "The serial-acquirer pattern the 2025 report noted (Catapult, Hudl, Teamworks) became the main exit path in 2026 and spread to data and betting infrastructure. Teamworks bought Pro Football Focus's enterprise business after Zelus, Telemetry Sports and Sportlogiq, then Atrium Sports. Genius Sports closed its largest deal, Legend, moving from data into media and audience monetisation.",
     "Three forces drive it. AI needs proprietary data to be defensible, so platforms buy data owners. Clubs want fewer vendors. And the 2023–2024 funding drought left many subscale startups open to sale. What is new in 2026 is the size, with nine- and ten-figure deals, and the move from adjacent features to data and audience assets.",
-    "Other 2026 deals in the data: IG Group buying Underdog for up to $1.3B, Playlist (ClassPass owner) merging with eGym at $785M, Versant buying Full Swing Golf for $530M, VALD buying GymAware and BridgeAthletic, DAZN buying three companies including Everpass, and Fastbreak AI two.",
+    "Other 2026 deals in the data: IG Group buying Underdog for up to $1.3B, Playlist (ClassPass owner) merging with eGym at $785M, Versant buying Full Swing Golf for $530M, Bilt buying Lava for $300M, VALD buying GymAware and BridgeAthletic, DAZN buying three companies including Everpass, and Fastbreak AI two.",
   ],
   charts: [
     {
@@ -124,7 +124,7 @@ const FULL_STACK: TrendDeepDive = {
         { label: "2023", value: 81 },
         { label: "2024", value: 66 },
         { label: "2025", value: 86 },
-        { label: "2026", value: 84, highlight: true },
+        { label: "2026", value: 82, highlight: true },
       ],
     },
     {
@@ -143,14 +143,14 @@ const FULL_STACK: TrendDeepDive = {
     {
       kind: "bars",
       title: "Largest 2026 acquisitions",
-      note: "SportsTechX database, January to October, plus Bilt / Lava (2 Nov 2026, after the data cut-off, not in the totals). Underdog and Legend values are maximum prices, including any earn-out.",
+      note: "SportsTechX database, January to October. Bilt / Lava was announced on 2 Nov 2026 and is counted in October. Underdog and Legend values are maximum prices, including any earn-out.",
       unit: "usd_m",
       items: [
         { label: "IG Group / Underdog", value: 1300, display: "$1.3B", highlight: true },
         { label: "Genius Sports / Legend", value: 1200, display: "$1.2B" },
         { label: "Playlist + eGym", value: 785 },
         { label: "Versant / Full Swing Golf", value: 530 },
-        { label: "Bilt / Lava (Nov)", value: 300 },
+        { label: "Bilt / Lava", value: 300 },
         { label: "Starman Optical / GoPro", value: 285 },
         { label: "Tabcorp / Betmakers", value: 178.9 },
         { label: "Teamworks / Atrium Sports", value: 170 },
@@ -180,7 +180,7 @@ const FULL_STACK: TrendDeepDive = {
     "This is a mature category: returns come from capital efficiency and timing. Likely targets are sport-specific tracking and event-data startups, scouting tools, and athlete-management systems in Europe and APAC.",
   ],
   risks:
-    "Acquirers' public-market reaction (Genius shares fell 27% after the Legend announcement). Undisclosed amounts: 42 of 55 acquisitions and 73 of 210 funding rounds in 2026 (Jan–Oct) have no published value, so totals and multiples rest on the deals that do.",
+    "Acquirers' public-market reaction (Genius shares fell 27% after the Legend announcement). Undisclosed amounts: 42 of 56 acquisitions and 73 of 210 funding rounds in 2026 (Jan–Oct) have no published value, so totals and multiples rest on the deals that do.",
   narrative:
     "Outside prediction markets, equity funding fell by 39% in the first ten months of 2026, yet founders closed almost as many rounds as a year earlier; what disappeared was the size of the largest cheques. At the same time M&A value passed all of 2025. In 2025 we noted acquirers assembling full-stack platforms. In 2026 that became the dominant exit route in team and data technology. For founders, the likeliest buyer for a sport-specific data or workflow tool is one of a handful of platforms, and the price depends on how hard that data is to recreate.",
   sources: [

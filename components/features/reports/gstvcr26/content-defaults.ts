@@ -602,11 +602,11 @@ export const GSTVCR26_HIDDEN_PARTS: readonly string[] = ['innovators', 'startups
 export const GSTVCR26_GATED_BLOCKS = {
   dealSizeBands: {
     tiers: ['raise', 'scout'],
-    message: 'Deal Size Bands split funding by round size, with the amount and number of rounds in each band. They are included in Atlas Raise and Scout.',
+    message: 'Deal Size Bands split funding by round size, with the amount and number of rounds in each band.',
   },
   subSectorSnapshot: {
     tiers: ['raise', 'scout'],
-    message: 'Sub-Sector Snapshots show funding and rounds by year, segments, business models, top countries and top-funded companies for each sub-sector. They are included in Atlas Raise and Scout.',
+    message: 'Sub-Sector Snapshots show funding and rounds by year, segments, business models, top countries and top-funded companies for each sub-sector.',
   },
 } as const satisfies Record<string, { tiers: readonly ('explore' | 'raise' | 'scout')[]; message: string }>;
 export type Gstvcr26GatedBlock = keyof typeof GSTVCR26_GATED_BLOCKS;

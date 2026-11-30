@@ -2710,7 +2710,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               </div>
 
               {/* Sub-Sector Snapshot — live per sub-sector (all of them in the PDF) */}
-              <TierGate block="subSectorSnapshot" bypass={preview} header={fundingHeader(DATA_HEADER.subSectorSnapshot)} t={t} isMobile={isMobile}>
+              <TierGate block="subSectorSnapshot" bypass={preview} header={fundingHeader(DATA_HEADER.subSectorSnapshot, undefined, undefined, "subSectorSnapshot")} open={chartOpen("subSectorSnapshot")} t={t} isMobile={isMobile}>
                 <SubSectorSnapshotSection
                   period={fundingYear}
                   currency={currency}
@@ -2725,7 +2725,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               </TierGate>
 
               {/* Deal size bands — Raise / Scout only; follows the funding period and continent filter */}
-              <TierGate block="dealSizeBands" bypass={preview} header={<div style={{ marginTop: 72 }}>{fundingHeader(DATA_HEADER.dealSizeBands ?? DATA_HEADER_DEFAULT.dealSizeBands)}</div>} t={t} isMobile={isMobile}>
+              <TierGate block="dealSizeBands" bypass={preview} header={fundingHeader(DATA_HEADER.dealSizeBands ?? DATA_HEADER_DEFAULT.dealSizeBands, undefined, undefined, "dealSizeBands")} open={chartOpen("dealSizeBands")} t={t} isMobile={isMobile}>
                 <DealSizeBandsSection
                   period={fundingYear}
                   currency={currency}

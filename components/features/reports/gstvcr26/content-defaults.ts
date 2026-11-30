@@ -500,7 +500,7 @@ export const DATA_HEADER_DEFAULT = {
   "equityTab": "Equity",
   "maTab": "Mergers & Acquisitions",
   "fundingByYear": "FUNDING BY YEAR",
-  "valueByYear": "INVESTMENT BY YEAR",
+  "valueByYear": "BY YEAR",
   "totalToggle": "Total",
   "fundingToggle": "Funding",
   "maToggle": "M&A",

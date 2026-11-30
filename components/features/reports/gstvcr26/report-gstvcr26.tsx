@@ -53,7 +53,7 @@ import { ReportNav } from "../report-nav";
 import { dataInFullCaptions } from "./captions";
 import { companyLogoSrc, websiteHref } from "./logos";
 import { SubSectorSnapshotSection } from "./sub-sector-snapshot";
-import { TierGate } from "./tier-gate";
+import { GateCard, TierGate, useGstvcr26BlockAccess } from "./tier-gate";
 import { DealSizeBandsSection } from "./deal-size-bands";
 import { toReportSectorKeys } from "./sector-keys";
 import { renameSectorLabels } from "./sector-labels";
@@ -1158,6 +1158,9 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   const [fundingRegion, _setFundingRegion]       = useState<RegionCode | null>(null);
   /** Collapsible charts in the data section: only the lead chart starts open (the PDF opens all). */
   const [openCharts, setOpenCharts] = useState<Record<string, boolean>>({ valueByYear: true });
+  /** Top Funded Companies 11 to 20 are Raise / Scout only (undefined while the profile loads). */
+  const topFundedAccess = useGstvcr26BlockAccess("topFunded11to20", preview);
+  const topFundedFull = topFundedAccess === true;
   const setFundingRegion = (v: RegionCode | null) => { _setFundingRegion(v); trackVCR26("region_filter", { filter: "funding", region: v || "global" }); };
   const [maAcquireeRegion, _setMaAcquireeRegion] = useState<RegionCode | null>(null);
   const setMaAcquireeRegion = (v: RegionCode | null) => { _setMaAcquireeRegion(v); trackVCR26("region_filter", { filter: "ma_acquiree", region: v || "global" }); };
@@ -2749,12 +2752,15 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                   {captions?.topFunded ?? ""}
                 </p>
                 {(() => {
-                  const companies = data?.topCompanies ?? [];
+                  const allCompanies = data?.topCompanies ?? [];
+                  // Explore sees 1 to 10; 11 to 20 is Raise / Scout (the PDF always shows all 20).
+                  const companies = topFundedFull || isPdf ? allCompanies : allCompanies.slice(0, 10);
+                  const gated = !topFundedFull && !isPdf && allCompanies.length > 10;
                   if (companies.length === 0) {
                     return <div style={{ fontSize: 13, color: t.textMuted, marginTop: 24 }}>No funded companies for this selection.</div>;
                   }
-                  const half = Math.ceil(companies.length / 2);
-                  const columns = isMobile ? [companies] : [companies.slice(0, half), companies.slice(half)];
+                  const half = gated ? companies.length : Math.ceil(companies.length / 2);
+                  const columns = isMobile || gated ? [companies] : [companies.slice(0, half), companies.slice(half)];
                   const cols = isMobile ? "28px minmax(0,1fr) auto" : "40px minmax(0,1fr) 96px";
                   return (
                     <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 16, marginTop: 24, alignItems: "start" }}>
@@ -2790,6 +2796,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                           })}
                         </div>
                       ))}
+                      {gated && topFundedAccess === false && <GateCard block="topFunded11to20" t={t} isMobile={isMobile} compact style={{ marginTop: 0 }} />}
                     </div>
                   );
                 })()}

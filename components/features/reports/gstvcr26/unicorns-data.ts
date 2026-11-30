@@ -125,6 +125,7 @@ export const UNICORNS: Unicorn[] = [
   u({ name: "Minute Media", domain: "minutemedia.com", city: "London", country: "UK", continent: "Europe", val2025: 1.0, val2026: 1.0, markYear: 2024, sector: "fans", subSector: "News & Content", model: "B2C", status: "private", basis: "Last round Jan 2024", source: "https://multiples.vc/private-comps/minute-media" }),
   u({ name: "ClassPass", domain: "classpass.com", city: "New York City", country: "USA", continent: "North America", val2025: 1.0, val2026: 1.0, markYear: 2020, sector: "athletes", subSector: "Booking & Discovery", model: "B2C", status: "owned", basis: "Part of Playlist, merged with eGym Mar 2026 ($7.5B combined)", source: "https://www.leisureopportunities.co.uk/news/Playlist-and-EGYM-merge-creating-a-US75-billion-company/362063" }),
   u({ name: "SeatGeek", domain: "seatgeek.com", city: "New York City", country: "USA", continent: "North America", val2025: 1.0, val2026: 1.0, markYear: 2022, sector: "fans", subSector: "Ticketing & Merchandise", model: "B2C", status: "private", basis: "Last round 2022; secondary estimate ~$1.0B (Jul 2026)", source: "https://www.trueup.io/co/seatgeek" }),
+  u({ name: "TMRW Sports (TGL)", domain: "tmrwsportsgroup.com", city: "Palm Beach Gardens", country: "USA", continent: "North America", val2025: null, val2026: 1.0, markYear: 2026, sector: "fans", subSector: "Fan Experiences", model: "B2C", status: "private", short: "$1B+ round, Sep 2026", basis: "Round above $1B reported as being finalised, Sep 2026 (close not confirmed)", source: "https://frontofficesports.com/new-funding-doubles-tgl-parent-company-valuation-to-1b/" }),
   u({ name: "Vagaro", domain: "sales.vagaro.com", city: "San Francisco", country: "USA", continent: "North America", val2025: 1.0, val2026: 1.0, markYear: 2021, sector: "execs", subSector: "Stadium & Facilities", model: "B2B", status: "private", basis: "Last round Nov 2021", source: "https://multiples.vc/private-comps/vagaro" }),
 ];
 
@@ -137,8 +138,6 @@ export const UNICORN_EXITS: UnicornExit[] = [
 ];
 
 export const UNICORN_PENDING: UnicornPending[] = [
-  { name: "Matchroom", domain: "matchroom.com", country: "UK", val2026: 1.3, note: "Bruin Capital bought 15% at a valuation above £1B (May 2026)", short: "Bruin stake, £1B+", source: "https://www.sportcal.com/news/matchroom-targets-us-growth-with-minority-stake-sale-to-bruin-capital/" },
-  { name: "TMRW Sports (TGL)", domain: "tmrwsportsgroup.com", country: "USA", val2026: 1.0, note: "Round above $1B being finalised (Sep 2026), close not confirmed", short: "$1B+ round unconfirmed", source: "https://frontofficesports.com/new-funding-doubles-tgl-parent-company-valuation-to-1b/" },
 ];
 
 /** Every host the section asks the server to link. */

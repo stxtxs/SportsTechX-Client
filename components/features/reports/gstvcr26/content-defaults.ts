@@ -608,6 +608,10 @@ export const GSTVCR26_GATED_BLOCKS = {
     tiers: ['raise', 'scout'],
     message: 'Sub-Sector Snapshots show funding and rounds by year, segments, business models, top countries and top-funded companies for each sub-sector.',
   },
+  topFunded11to20: {
+    tiers: ['raise', 'scout'],
+    message: 'See the next ten most-funded sports tech companies for the selected period and continent.',
+  },
 } as const satisfies Record<string, { tiers: readonly ('explore' | 'raise' | 'scout')[]; message: string }>;
 export type Gstvcr26GatedBlock = keyof typeof GSTVCR26_GATED_BLOCKS;
 

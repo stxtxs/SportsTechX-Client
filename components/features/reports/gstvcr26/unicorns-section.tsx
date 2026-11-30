@@ -124,9 +124,9 @@ function InOut({ links, t, isMobile }: { links: Map<string, CompanyLink>; t: Sec
     { title: "Joined", color: UP, items: newEntrants(UNICORNS).map((x) => ({ name: x.name, domain: x.domain, value: billions(x.val2026), short: x.short ?? "", note: x.basis })) },
     { title: "Left the list", color: DOWN, items: UNICORN_EXITS.map((x) => ({ name: x.name, domain: x.domain, value: billions(x.val2025), short: x.short, note: x.reason })) },
     { title: "On the cusp", color: BRAND.slate, items: UNICORN_PENDING.map((x) => ({ name: x.name, domain: x.domain, value: billions(x.val2026), short: x.short, note: `${x.note}. Not counted until confirmed.` })) },
-  ];
+  ].filter((g) => g.items.length > 0);
   return (
-    <div style={{ ...card(t), display: "grid", gridTemplateColumns: isMobile ? "minmax(0,1fr)" : "repeat(3, minmax(0,1fr))", gap: isMobile ? 18 : 28 }}>
+    <div style={{ ...card(t), display: "grid", gridTemplateColumns: isMobile ? "minmax(0,1fr)" : `repeat(${groups.length}, minmax(0,1fr))`, gap: isMobile ? 18 : 28 }}>
       {groups.map((g) => (
         <div key={g.title} style={{ minWidth: 0 }}>
           {eyebrow(`${g.title} · ${g.items.length}`, g.color)}

@@ -10,7 +10,7 @@
  * Note: this hides the block in the page. The block's API endpoint is not
  * tier-checked here; that needs a server change to be airtight.
  */
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { getUserType, useUserProfile, type UserType } from "@/hooks/use-user-profile";
 import { BRAND } from "./brand";
 import { GSTVCR26_GATED_BLOCKS, type Gstvcr26GatedBlock } from "./content-defaults";
@@ -54,15 +54,32 @@ export function TierGate({ block, bypass, header, t, isMobile, open = true, chil
 }) {
   const access = useGstvcr26BlockAccess(block, bypass);
   if (access) return <>{children}</>;
-  const cfg = GSTVCR26_GATED_BLOCKS[block];
-  const tiers = cfg.tiers.map((x) => TIER_NAME[x]).join(" and ");
   return (
     <div style={{ marginTop: 72 }} className="stx-reveal">
       {header}
       {!open ? null : access === undefined ? (
         <div style={{ height: 160, marginTop: 24, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6 }} />
       ) : (
-        <div role="note" style={{ marginTop: 24, padding: isMobile ? "24px 20px" : "32px 36px", background: t.bgCard, border: `1px solid ${t.border}`, borderLeft: `3px solid ${BRAND.pink}`, borderRadius: 6, display: "flex", flexDirection: isMobile ? "column" : "row", alignItems: isMobile ? "flex-start" : "center", justifyContent: "space-between", gap: 20 }}>
+        <GateCard block={block} t={t} isMobile={isMobile} />
+      )}
+    </div>
+  );
+}
+
+/** The upgrade card on its own, for a gated part inside an otherwise free block. */
+export function GateCard({ block, t, isMobile, compact = false, style }: {
+  block: Gstvcr26GatedBlock;
+  t: Theme;
+  isMobile: boolean;
+  /** Stack the text and button (narrow column). */
+  compact?: boolean;
+  style?: CSSProperties;
+}) {
+  const cfg = GSTVCR26_GATED_BLOCKS[block];
+  const tiers = cfg.tiers.map((x) => TIER_NAME[x]).join(" and ");
+  const stacked = isMobile || compact;
+  return (
+        <div role="note" style={{ ...style, marginTop: style?.marginTop ?? 24, padding: isMobile ? "24px 20px" : "32px 36px", background: t.bgCard, border: `1px solid ${t.border}`, borderLeft: `3px solid ${BRAND.pink}`, borderRadius: 6, display: "flex", flexDirection: stacked ? "column" : "row", alignItems: stacked ? "flex-start" : "center", justifyContent: "space-between", gap: 20 }}>
           <div style={{ maxWidth: 620 }}>
             <p style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 2, textTransform: "uppercase", color: BRAND.pink, margin: "0 0 10px" }}>
               Atlas {tiers}
@@ -79,7 +96,5 @@ export function TierGate({ block, bypass, header, t, isMobile, open = true, chil
             See plans
           </a>
         </div>
-      )}
-    </div>
   );
 }

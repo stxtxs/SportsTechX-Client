@@ -1276,6 +1276,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   type MaDealLive = {
     acquiree_name: string; acquirer_name: string;
     acquisition_year: number; amount_m?: number;
+    /** Deal after the report's cut-off (31 Oct 2026), listed on request; not in the totals. */
     acquiree_country: string | null; acquiree_city: string | null;
     acquirer_country: string | null; acquirer_city: string | null;
     acquiree_sector: string | null; acquisition_type: string | null;
@@ -1781,14 +1782,14 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                           {trend.bonus && <span style={{ fontSize: 10, letterSpacing: 1.6, fontWeight: 700, color: "#fff", background: BRAND.pink, borderRadius: 999, padding: "3px 8px 2px", marginRight: 10, verticalAlign: "middle", position: "relative", top: -1 }}>BONUS</span>}
                           {trend.tag}
                         </div>
-                        <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 24, lineHeight: 1.1, color: t.titleColor }}>{trend.title}</div>
+                        <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 22 : 28, lineHeight: 1.1, color: t.titleColor }}>{trend.title}</div>
                       </div>
                       <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2, color: t.textMuted, flexShrink: 0 }}>{trend.bonus ? "" : String(i + 1).padStart(2, "0")}</div>
                     </div>
-                    <div style={{ fontSize: 13, lineHeight: 1.6, color: t.textMuted, flex: 1 }}>{trend.summary}</div>
+                    <div style={{ fontSize: 15, lineHeight: 1.6, color: t.textMuted, flex: 1 }}>{trend.summary}</div>
                     <div style={{ display: "flex", alignItems: "center", gap: 12, paddingTop: 14, borderTop: `1px solid ${t.border}` }}>
                       <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 40, lineHeight: 1, color: BRAND.pink, flexShrink: 0 }}>{trend.stat}</div>
-                      <div style={{ fontSize: 12, lineHeight: 1.4, color: t.textMuted }}>{trend.statLabel}</div>
+                      <div style={{ fontSize: 13, lineHeight: 1.4, color: t.textMuted }}>{trend.statLabel}</div>
                     </div>
                     {!isPdf && <div style={{ fontSize: 12, fontFamily: "'CommitMono','DM Mono',monospace", letterSpacing: 1, color: isOpen ? BRAND.darkTitle : t.textMuted }}>{isOpen ? "CLOSE ✕" : "DEEP DIVE →"}</div>}
                   </button>

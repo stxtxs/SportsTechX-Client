@@ -112,6 +112,12 @@ export const qk = {
     /** Watchlists holding a Deal Flow raise, and the raises in one list (6.8). */
     containingRaise: (dealId: string) => [`/api/user-watchlists/containing-raise/${dealId}`] as const,
     raises: (id: string) => [`/api/user-watchlists/${id}/raises`] as const,
+    /** Sharing (read-only with other Atlas users): who has my list, and lists shared with me. */
+    shares: (id: string) => [`/api/user-watchlists/${id}/shares`] as const,
+    sharedWithMe: () => ['/api/user-watchlists/shared-with-me'] as const,
+    shared: (id: string) => [`/api/user-watchlists/shared/${id}`] as const,
+    sharedCompanies: (id: string) => [`/api/user-watchlists/shared/${id}/companies`] as const,
+    sharedRaises: (id: string) => [`/api/user-watchlists/shared/${id}/raises`] as const,
     /** Pinned lists + Raise's main Investor Watchlist name and view. */
     settings: () => ['/api/watchlist-settings'] as const,
   },

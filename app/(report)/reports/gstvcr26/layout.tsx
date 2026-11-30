@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 const TITLE = 'Global SportsTech VC Report 2026';
-const DESCRIPTION = 'Five years of sports tech funding and M&A, 2022 to October 2026: where the money went, the unicorns, and three trends shaping the market. Live data from Atlas by SportsTechX.';
+const DESCRIPTION = 'Five years of sports tech funding and M&A, 2022 to October 2026: where the money went, the unicorns, three trends shaping the market and the prediction-market boom. Live data from Atlas by SportsTechX.';
 
 /* Share image: ./opengraph-image.png (Next.js file convention) overrides the generic Atlas one. */
 export const metadata: Metadata = {

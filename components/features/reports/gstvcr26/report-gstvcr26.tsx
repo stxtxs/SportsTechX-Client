@@ -331,6 +331,7 @@ const TREND_ICONS: Record<TrendDeepDive["icon"], React.ReactNode> = {
   watch: <ClockIcon width={32} height={32} strokeWidth={1.5} />,
   plane: <PaperAirplaneIcon width={32} height={32} strokeWidth={1.5} />,
   globe: <GlobeAltIcon width={32} height={32} strokeWidth={1.5} />,
+  spark: <SparklesIcon width={32} height={32} strokeWidth={1.5} />,
 };
 
 function AccordionBody({ isOpen, windowWidth, children }: { isOpen: boolean; windowWidth: number; children: React.ReactNode }) {
@@ -1733,17 +1734,20 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                     key={trend.id}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => setExpandedBlock(isOpen ? null : trend.id)}
-                    style={{ background: isOpen ? t.bgSec : `${BRAND.darkTitle}08`, border: `1px solid ${isOpen ? BRAND.darkTitle + "44" : BRAND.darkTitle + "18"}`, borderRadius: 10, cursor: "pointer", padding: isMobile ? "24px 20px" : "28px 24px", textAlign: "left", outline: "none", display: "flex", flexDirection: "column", gap: 14, transition: "all 0.3s", fontFamily: "inherit" }}
+                    style={{ ...(trend.bonus && !isMobile ? { gridColumn: "1 / -1" } : {}), background: isOpen ? t.bgSec : `${BRAND.darkTitle}08`, border: `1px solid ${isOpen ? BRAND.darkTitle + "44" : BRAND.darkTitle + "18"}`, borderRadius: 10, cursor: "pointer", padding: isMobile ? "24px 20px" : "28px 24px", textAlign: "left", outline: "none", display: "flex", flexDirection: "column", gap: 14, transition: "all 0.3s", fontFamily: "inherit" }}
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                       <div style={{ width: 48, height: 48, borderRadius: 12, background: `${BRAND.darkTitle}10`, display: "flex", alignItems: "center", justifyContent: "center", color: BRAND.darkTitle, flexShrink: 0 }}>
                         {TREND_ICONS[trend.icon]}
                       </div>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2, color: BRAND.pink }}>{trend.tag}</div>
+                        <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2, color: BRAND.pink }}>
+                          {trend.bonus && <span style={{ fontSize: 10, letterSpacing: 1.6, fontWeight: 700, color: "#fff", background: BRAND.pink, borderRadius: 999, padding: "3px 8px 2px", marginRight: 10, verticalAlign: "middle", position: "relative", top: -1 }}>BONUS</span>}
+                          {trend.tag}
+                        </div>
                         <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 24, lineHeight: 1.1, color: t.titleColor }}>{trend.title}</div>
                       </div>
-                      <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2, color: t.textMuted, flexShrink: 0 }}>{String(i + 1).padStart(2, "0")}</div>
+                      <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2, color: t.textMuted, flexShrink: 0 }}>{trend.bonus ? "" : String(i + 1).padStart(2, "0")}</div>
                     </div>
                     <div style={{ fontSize: 13, lineHeight: 1.6, color: t.textMuted, flex: 1 }}>{trend.summary}</div>
                     <div style={{ display: "flex", alignItems: "center", gap: 12, paddingTop: 14, borderTop: `1px solid ${t.border}` }}>
@@ -2551,7 +2555,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       {/* ── GP BULLHOUND PARTNER FEATURE (same component and copy as the VC Benchmark report) ── */}
       <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px" }}>
         <div className="stx-report gstvcr26-partner">
-          <PartnerFeature id="partner-gp-bullhound" content={ov?.gpBullhound ?? { ...GP_BULLHOUND_DEFAULT, about: GP_BULLHOUND_DEFAULT.about.map(sportsTechCopy), about: [...GP_BULLHOUND_DEFAULT.about, ...GP_BULLHOUND_DEFAULT.achievements.filter(a => a.includes("Market Update"))].map(sportsTechCopy), achievementsLabel: "Recent Sports Tech deals", achievements: GP_BULLHOUND_DEFAULT.achievements.filter(a => !a.includes("Market Update")).map(a => a.startsWith("Advised IMPECT") ? `Advised IMPECT on its sale to Catapult for up to ${money(convert(78, "EUR", currency, 2025))}.` : sportsTechCopy(a)), nextLabel: "The Allstars Awards", next: sportsTechCopy(GP_BULLHOUND_DEFAULT.next), mosaicCaption: { text: "MAGIC AI, winner of the Allstars Award for Sports Tech Company of the Year", linkText: "MAGIC AI", href: "https://magic.fit/" } }} />
+          <PartnerFeature id="partner-gp-bullhound" content={ov?.gpBullhound ?? { ...GP_BULLHOUND_DEFAULT, about: GP_BULLHOUND_DEFAULT.about.map(sportsTechCopy), about: [...GP_BULLHOUND_DEFAULT.about, ...GP_BULLHOUND_DEFAULT.achievements.filter(a => a.includes("Market Update"))].map(sportsTechCopy), achievementsLabel: "Recent Sports Tech deals", achievements: GP_BULLHOUND_DEFAULT.achievements.filter(a => !a.includes("Market Update")).map(a => a.startsWith("Advised IMPECT") ? `Advised IMPECT on its sale to Catapult for up to ${money(convert(78, "EUR", currency, 2025))}.` : sportsTechCopy(a)), nextLabel: "The Allstars Awards", next: sportsTechCopy(GP_BULLHOUND_DEFAULT.next), mosaicCaption: { text: "MAGIC AI, winner of the 2026 Allstars Award for Sports Tech Company of the Year", linkText: "MAGIC AI", href: "https://magic.fit/" } }} />
         </div>
       </div>
     </>),

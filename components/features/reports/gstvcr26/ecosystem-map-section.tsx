@@ -345,7 +345,7 @@ export default function EcosystemMapSection({
 
           <div>
             <p style={{ fontSize: 16, color: t.textMuted, lineHeight: 1.8, margin: "0 0 16px 0" }}>
-              {intro ?? <>{liveData ? `${tabCount("investors")} investors, ${tabCount("initiatives")} initiatives, and ${tabCount("programs")} programs` : "Investors, initiatives, and programs"} across every major region. Select a continent to explore the organisations driving sports technology forward.</>}
+              {intro ?? <>{liveData ? `${tabCount("investors")} investors, ${tabCount("initiatives")} initiatives, and ${tabCount("programs")} programs` : "Investors, initiatives, and programs"} across every major region. Select a region to explore the organisations driving sports technology forward.</>}
             </p>
             {(isLoading || loadError) && (
               <p role="status" style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1, color: loadError ? BRAND.pink : t.textMuted, margin: "0 0 12px 0" }}>
@@ -498,7 +498,7 @@ export default function EcosystemMapSection({
               Explore by Region
             </div>
             <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, lineHeight: 1.5, letterSpacing: 0.3 }}>
-              Select a continent to explore investors, initiatives and programs by region.
+              Select a region to explore investors, initiatives and programs.
             </div>
             {liveData && (
               <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${t.border}` }}>

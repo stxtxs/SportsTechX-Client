@@ -258,6 +258,8 @@ export default function EcosystemMapSection({
   /* ── Continent counts ── */
   const contCounts = useMemo(() => getContinentCounts(data), [data]);
   const tabTotal = (key: TabKey) => Object.values(contCounts).reduce((sum, c) => sum + c[key], 0);
+  /** Count for display, with a thousands separator (2,650). */
+  const tabCount = (key: TabKey) => tabTotal(key).toLocaleString("en-US");
   const maxTotal = useMemo(() => {
     let m = 1;
     for (const c of Object.values(contCounts)) {
@@ -343,7 +345,7 @@ export default function EcosystemMapSection({
 
           <div>
             <p style={{ fontSize: 16, color: t.textMuted, lineHeight: 1.8, margin: "0 0 16px 0" }}>
-              {intro ?? <>{liveData ? `${tabTotal("investors")} investors, ${tabTotal("initiatives")} initiatives, and ${tabTotal("programs")} programs` : "Investors, initiatives, and programs"} across every major region. Select a continent to explore the organisations driving sports technology forward.</>}
+              {intro ?? <>{liveData ? `${tabCount("investors")} investors, ${tabCount("initiatives")} initiatives, and ${tabCount("programs")} programs` : "Investors, initiatives, and programs"} across every major region. Select a continent to explore the organisations driving sports technology forward.</>}
             </p>
             {(isLoading || loadError) && (
               <p role="status" style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1, color: loadError ? BRAND.pink : t.textMuted, margin: "0 0 12px 0" }}>
@@ -361,7 +363,7 @@ export default function EcosystemMapSection({
                     </span>
                     {total > 0 && (
                       <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: TAB_COLORS[key], background: `${TAB_COLORS[key]}15`, padding: "1px 7px", borderRadius: 8 }}>
-                        {total}
+                        {total.toLocaleString("en-US")}
                       </span>
                     )}
                   </div>
@@ -457,7 +459,7 @@ export default function EcosystemMapSection({
                     {total > 0 && (
                       <text x={center.x} y={center.y + 4} textAnchor="middle"
                         style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: Math.max(12, r * 0.7), fill: "#fff", pointerEvents: "none" }}>
-                        {total}
+                        {total.toLocaleString("en-US")}
                       </text>
                     )}
 
@@ -504,7 +506,7 @@ export default function EcosystemMapSection({
                 {(["investors", "initiatives", "programs"] as TabKey[]).map(key => (
                   <span key={key} style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted }}>
                     <span style={{ width: 7, height: 7, borderRadius: "50%", background: TAB_COLORS[key] }} />
-                    {tabTotal(key)} {TAB_LABELS[key]}
+                    {tabCount(key)} {TAB_LABELS[key]}
                   </span>
                 ))}
               </div>
@@ -529,7 +531,7 @@ export default function EcosystemMapSection({
               <div key={key} style={{ display: "flex", alignItems: "center", gap: 5 }}>
                 <div style={{ width: 7, height: 7, borderRadius: "50%", background: TAB_COLORS[key] }} />
                 <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted }}>
-                  {hoveredContinent ? (contCounts[hoveredContinent]?.[key] || 0) : tabTotal(key)}
+                  {hoveredContinent ? (contCounts[hoveredContinent]?.[key] || 0).toLocaleString("en-US") : tabCount(key)}
                 </span>
               </div>
             ))}
@@ -558,7 +560,7 @@ export default function EcosystemMapSection({
           <div style={{ position: "relative", zIndex: 1, textAlign: isMobile ? "center" : "left" }}>
             <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 26, color: "#fff", lineHeight: 1.2, marginBottom: 4 }}>Discover the Full Ecosystem</div>
             <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: isMobile ? 12 : 12, color: "rgba(255,255,255,0.6)", letterSpacing: 0.5 }}>
-              1,000+ investors, accelerators, and innovation programs on Atlas
+              {liveData ? `${tabCount("investors")} investors, ${tabCount("initiatives")} initiatives and ${tabCount("programs")} programs on Atlas` : "Investors, initiatives and programs on Atlas"}
             </div>
           </div>
           <a href="https://www.atlas.sportstechx.com/investors" target="_blank" rel="noopener noreferrer" style={{
@@ -648,7 +650,7 @@ export default function EcosystemMapSection({
                         boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
                         width: 260,
                       }}>
-                        View all 1,000+ investors, accelerators & programs on Atlas
+                        {liveData ? `View all ${tabCount("investors")} investors, ${tabCount("initiatives")} initiatives and ${tabCount("programs")} programs on Atlas` : "View all investors, initiatives and programs on Atlas"}
                         <div style={{
                           position: "absolute", top: -5, left: 24, transform: "rotate(45deg)",
                           width: 10, height: 10,

@@ -293,6 +293,10 @@ export function subSectorCaption(i: SnapshotCaptionInput): string {
   }
   if (total.deals === 0) return `No ${i.subSector} rounds recorded${scope} in ${periodLabel("last5")}.`;
   const peak = byValue(inView.filter((r) => Number(r.year) <= LAST_FULL_YEAR))[0] ?? byValue(inView)[0];
-  return `${i.subSector} raised ${money(total.total_m)} across ${plural(total.deals, "round")}${scope} in ${periodLabel("last5")}, peaking in ${peak.year} at ${money(peak.total_m)}.${mixSentence} `
+  // The current (partial) year can already beat the best full year; say so instead of calling the old year the peak.
+  const peakText = y2026 && Number(peak.year) <= LAST_FULL_YEAR && y2026.total_m > peak.total_m
+    ? `, and 2026 is already above its ${peak.year} peak of ${money(peak.total_m)}`
+    : `, peaking in ${peak.year} at ${money(peak.total_m)}`;
+  return `${i.subSector} raised ${money(total.total_m)} across ${plural(total.deals, "round")}${scope} in ${periodLabel("last5")}${peakText}.${mixSentence} `
     + partialYearNote(y2026, i.janOct2025, "funding", "So far in 2026:");
 }

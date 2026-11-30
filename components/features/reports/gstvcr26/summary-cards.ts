@@ -3,13 +3,12 @@
  * each linking to that section. Nothing here is hand-typed:
  *   Data in Full ← live Prod v2 timelines (equity + M&A value since 2022)
  *   Trends       ← each trend's `highlights` (or headline stat) in ./trend-content
- *   Unicorns     ← ./unicorns-data
+ *   Unicorns     ← GET /api/reports/gstvcr26/unicorns-list (summary)
  */
 import type { CaptionContext, YearTotal } from "./captions";
 import { money } from "./format";
 import type { TrendDeepDive } from "./trend-content";
-import { UNICORNS } from "./unicorns-data";
-import { sumValue } from "./unicorns-stats";
+import type { UnicornsSummary } from "./unicorns-data";
 
 export type SummaryIcon = "funding" | "unicorn" | "investors" | "globe" | "trending" | "down" | "ma";
 
@@ -57,18 +56,17 @@ export function ecosystemCard(counts: EcosystemCounts | undefined): SummaryCard 
   };
 }
 
-export function unicornCard(): SummaryCard {
+export function unicornCard(u?: UnicornsSummary): SummaryCard {
   return {
     id: "unicorns",
     icon: "unicorn",
-    num: String(UNICORNS.length),
-    label: `Sports tech unicorns, worth $${Math.floor(sumValue(UNICORNS))}B+ combined`,
+    num: u ? String(u.count) : "…",
+    label: u ? `Sports tech unicorns, worth $${Math.floor(u.value)}B+ combined` : "Sports tech unicorns",
     target: "#unicorns",
   };
 }
 
 /** The six cards: the funding headline, the trends' highlights in report order, then the unicorns. */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function buildSummaryCards(ctx: CaptionContext | undefined, trends: TrendDeepDive[], _eco?: EcosystemCounts): SummaryCard[] {
-  return [fundingCard(ctx), ...trends.flatMap(trendCards), unicornCard()];
+export function buildSummaryCards(ctx: CaptionContext | undefined, trends: TrendDeepDive[], _eco?: EcosystemCounts, unicorns?: UnicornsSummary): SummaryCard[] {
+  return [fundingCard(ctx), ...trends.flatMap(trendCards), unicornCard(unicorns)];
 }

@@ -21,7 +21,7 @@ import "./gstvcr26-partner.css";
 import { INNOVATOR_RESPONSES_DEFAULT, watchInnovators_DEFAULT, watchPeak_DEFAULT, PEAK_SWC_FINALISTS_DEFAULT, GROUNDBREAKERS_ORGS_DEFAULT, PEAK_PARTNERS_TIER1_DEFAULT, PEAK_PARTNERS_TIER2_DEFAULT, PEAK_PARTNERS_TIER3_DEFAULT, watchStxRecommends_DEFAULT, FEATURED_ARTICLES_DEFAULT, NAV_DEFAULT, HERO_DEFAULT, TRENDS_HEADER_DEFAULT, PEAK_COPY_DEFAULT, INNOVATORS_HEADER_DEFAULT, STARTUPS_HEADER_DEFAULT, NGSC_DEFAULT, DATA_HEADER_DEFAULT, CLOSING_DEFAULT, ABOUT_DEFAULT, METHODOLOGY_DEFAULT, CREDITS_DEFAULT, ECOMAP_DEFAULT, UNICORNS_HEADER_DEFAULT, GSTVCR26_PART_ORDER, GSTVCR26_HIDDEN_PARTS } from './content-defaults';
 import { TREND_DEEP_DIVES_DEFAULT, type TrendDeepDive } from './trend-content';
 import { TrendDeepDiveBody } from './trend-deep-dive';
-import { UnicornsSection } from './unicorns-section';
+import { UnicornsSection, useUnicornsList } from './unicorns-section';
 import { buildSummaryCards } from './summary-cards';
 import { SummaryCardView } from './summary-card';
 import gsap from "gsap";
@@ -373,9 +373,9 @@ function useWindowWidth() {
   return w;
 }
 
-/** House spelling in body copy: "sports tech" ("Sports tech" to open a sentence); the Market Update keeps its product name. */
+/** House spelling in body copy: "sports tech" ("Sports tech" to open a sentence); the Market Update and SportsTechX keep their names. */
 const sportsTechCopy = (s: string): string =>
-  s.replace(/SportsTech(?! Market Update)/g, (_m, i: number) => (i === 0 || /[.!?]\s*$/.test(s.slice(0, i)) ? "Sports tech" : "sports tech"));
+  s.replace(/SportsTech(?! Market Update)(?!X)/g, (_m, i: number) => (i === 0 || /[.!?]\s*$/.test(s.slice(0, i)) ? "Sports tech" : "sports tech"));
 
 /** One decimal for every amount: $13.0B · $412.0M · $3.4M (see ./format). */
 const fmt = money;
@@ -1159,8 +1159,17 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   /** Collapsible charts in the data section: only the lead chart starts open (the PDF opens all). */
   const [openCharts, setOpenCharts] = useState<Record<string, boolean>>({ valueByYear: true });
   /** Top Funded Companies 11 to 20 are Raise / Scout only (undefined while the profile loads). */
-  const topFundedAccess = useGstvcr26BlockAccess("topFunded11to20", preview);
-  const topFundedFull = topFundedAccess === true;
+  /* Trends 2 and 3: the gated parts come from the server, fetched only with access
+     (the endpoint answers 402 otherwise, which would open the upgrade modal). */
+  const trendExtrasAccess = useGstvcr26BlockAccess("trendExtras", preview);
+  const { data: trendExtras } = useSWR<Record<string, Pick<TrendDeepDive, "evidence" | "watch" | "meaning" | "risks">>>(trendExtrasAccess === true ? qk.reports.gstvcr26TrendExtras() : null);
+  /** Trends whose evidence, watch list, meaning and risks are gated (they ship empty in trend-content.ts). */
+  const GATED_TRENDS = ["wrist-to-wall-street", "map-redraws"];
+  const withExtras = (trend: TrendDeepDive): TrendDeepDive => (trendExtras?.[trend.id] ? { ...trend, ...trendExtras[trend.id] } : trend);
+  const trendGate = (trend: TrendDeepDive): React.ReactNode =>
+    GATED_TRENDS.includes(trend.id) && trendExtrasAccess === false
+      ? <GateCard block="trendExtras" t={t} isMobile={isMobile} rows={5} style={{ marginTop: 0 }} />
+      : undefined;
   const setFundingRegion = (v: RegionCode | null) => { _setFundingRegion(v); trackVCR26("region_filter", { filter: "funding", region: v || "global" }); };
   const [maAcquireeRegion, _setMaAcquireeRegion] = useState<RegionCode | null>(null);
   const setMaAcquireeRegion = (v: RegionCode | null) => { _setMaAcquireeRegion(v); trackVCR26("region_filter", { filter: "ma_acquiree", region: v || "global" }); };
@@ -1193,11 +1202,13 @@ export default function ReportGSTVCR26({ content, preview = false }: {
      reader's filters further down never change the headline numbers. */
   const { data: summaryFull } = useSWR<LiveDataInFull>(["/api/reports/gstvcr26/data-in-full", { fundingPeriod: "last5", maPeriod: "last5", fundingRegion: undefined, acquireeRegion: undefined, acquirerRegion: undefined, currency }]);
   const { data: ecoLists } = useSWR<{ investors: unknown[]; initiatives: unknown[]; programs: unknown[] }>(["/api/reports/gstvcr26/ecosystem-map"]);
+  const { data: unicornsList } = useUnicornsList();
   const summaryCards = useMemo(() => buildSummaryCards(
     summaryFull?.captionContext,
     TREND_DEEP_DIVES,
     ecoLists ? { investors: ecoLists.investors.length, initiatives: ecoLists.initiatives.length, programs: ecoLists.programs.length } : undefined,
-  ), [summaryFull, TREND_DEEP_DIVES, ecoLists]);
+    unicornsList?.summary,
+  ), [summaryFull, TREND_DEEP_DIVES, ecoLists, unicornsList]);
   // The live API returns Atlas's current top-sector names (Athlete Tech / Fan Tech / Executive Tech);
   // this report keys its colours and "For …" labels on the names it was written with.
   const data = useMemo(() => (liveFull ? fixLiveNames(toReportSectorKeys(liveFull)) : undefined) as (ReportData & LiveDataInFull) | undefined, [liveFull]);
@@ -1751,12 +1762,12 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                   {/* PDF: render the deep dive as-is; the accordion's measured max-height clips it in print. */}
                   {isPdf ? (
                     <div style={{ padding: "28px 32px" }}>
-                      <TrendDeepDiveBody trend={trend} t={t} isMobile={false} />
+                      <TrendDeepDiveBody trend={withExtras(trend)} t={t} isMobile={false} gate={trendGate(trend)} />
                     </div>
                   ) : (
                     <AccordionBody isOpen={isOpen} windowWidth={windowWidth}>
                       <div style={{ padding: isMobile ? "20px 16px" : "28px 32px" }}>
-                        <TrendDeepDiveBody trend={trend} t={t} isMobile={isMobile} />
+                        <TrendDeepDiveBody trend={withExtras(trend)} t={t} isMobile={isMobile} gate={trendGate(trend)} />
                       </div>
                     </AccordionBody>
                   )}
@@ -2540,7 +2551,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       {/* ── GP BULLHOUND PARTNER FEATURE (same component and copy as the VC Benchmark report) ── */}
       <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px" }}>
         <div className="stx-report gstvcr26-partner">
-          <PartnerFeature id="partner-gp-bullhound" content={ov?.gpBullhound ?? { ...GP_BULLHOUND_DEFAULT, about: GP_BULLHOUND_DEFAULT.about.map(sportsTechCopy), achievementsLabel: "Recent Sports Tech deals", achievements: GP_BULLHOUND_DEFAULT.achievements.map(a => a.startsWith("Advised IMPECT") ? `Advised IMPECT on its sale to Catapult for up to ${money(convert(78, "EUR", currency, 2025))}.` : sportsTechCopy(a)), next: sportsTechCopy(GP_BULLHOUND_DEFAULT.next), mosaicCaption: { text: "Magic AI, winner of the 2026 Allstars Award for Sports Tech Company of the Year", linkText: "Magic AI", href: "https://magic.fit/" } }} />
+          <PartnerFeature id="partner-gp-bullhound" content={ov?.gpBullhound ?? { ...GP_BULLHOUND_DEFAULT, about: GP_BULLHOUND_DEFAULT.about.map(sportsTechCopy), about: [...GP_BULLHOUND_DEFAULT.about, ...GP_BULLHOUND_DEFAULT.achievements.filter(a => a.includes("Market Update"))].map(sportsTechCopy), achievementsLabel: "Recent Sports Tech deals", achievements: GP_BULLHOUND_DEFAULT.achievements.filter(a => !a.includes("Market Update")).map(a => a.startsWith("Advised IMPECT") ? `Advised IMPECT on its sale to Catapult for up to ${money(convert(78, "EUR", currency, 2025))}.` : sportsTechCopy(a)), nextLabel: "The Allstars Awards", next: sportsTechCopy(GP_BULLHOUND_DEFAULT.next), mosaicCaption: { text: "MAGIC AI, winner of the Allstars Award for Sports Tech Company of the Year", linkText: "MAGIC AI", href: "https://magic.fit/" } }} />
         </div>
       </div>
     </>),
@@ -2752,10 +2763,9 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                   {captions?.topFunded ?? ""}
                 </p>
                 {(() => {
-                  const allCompanies = data?.topCompanies ?? [];
-                  // Explore sees 1 to 10; 11 to 20 is Raise / Scout (the PDF always shows all 20).
-                  const companies = topFundedFull || isPdf ? allCompanies : allCompanies.slice(0, 10);
-                  const gated = !topFundedFull && !isPdf && allCompanies.length > 10;
+                  // The server sends Explore 1 to 10 only (`full` false); 11 to 20 is Raise / Scout.
+                  const companies = data?.topCompanies ?? [];
+                  const gated = data?.full === false && !isPdf && companies.length >= 10;
                   if (companies.length === 0) {
                     return <div style={{ fontSize: 13, color: t.textMuted, marginTop: 24 }}>No funded companies for this selection.</div>;
                   }
@@ -2796,7 +2806,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                           })}
                         </div>
                       ))}
-                      {gated && topFundedAccess === false && <GateCard block="topFunded11to20" t={t} isMobile={isMobile} compact style={{ marginTop: 0 }} />}
+                      {gated && <GateCard block="topFunded11to20" t={t} isMobile={isMobile} compact style={{ marginTop: 0 }} />}
                     </div>
                   );
                 })()}
@@ -2835,7 +2845,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                       {maDealsQuery.isLoading && (
                         <div style={{ padding: "24px 20px", fontSize: 16, color: t.textMuted, textAlign: "center" }}>Loading…</div>
                       )}
-                      {!maDealsQuery.isLoading && maDeals.slice(0, 10).map((d, i) => {
+                      {!maDealsQuery.isLoading && maDeals.map((d, i) => {
                         const eeHref = websiteHref(d.acquiree_website);
                         const logoUrl = companyLogoSrc(d.acquiree_logo_url, d.acquiree_website);
                         const eeFlag = flagImg(d.acquiree_country);
@@ -2868,6 +2878,8 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                         <div style={{ padding: "24px 20px", fontSize: 16, color: t.textMuted, textAlign: "center" }}>No acquisitions found for the selected period.</div>
                       )}
                     </div>
+                    {/* The server sends Explore the top 10 only; 11 to 20 is Raise / Scout. */}
+                    {data?.full === false && !isPdf && maDeals.length >= 10 && <GateCard block="notableMa11to20" t={t} isMobile={isMobile} compact style={{ marginTop: 16 }} />}
                     </>)}
                   </div>
                 );

@@ -10,8 +10,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import * as topojsonClient from "topojson-client";
 import { geoNaturalEarth1, geoPath } from "d3-geo";
 import { BRAND } from "./brand";
-import { SECTOR_COLORS, type Unicorn, type UnicornContinent } from "./unicorns-data";
-import { billions, bySector, sumValue } from "./unicorns-stats";
+import { SECTOR_COLORS, type ContinentShare, type Share, type UnicornContinent, type UnicornSector } from "./unicorns-data";
+import { billions } from "./unicorns-stats";
 
 const W = 900;
 const H = 460;
@@ -54,10 +54,10 @@ function fallbackCenters(): Record<UnicornContinent, [number, number]> {
   return Object.fromEntries((Object.keys(CENTERS) as UnicornContinent[]).map((c) => [c, proj(CENTERS[c]) ?? [0, 0]])) as Record<UnicornContinent, [number, number]>;
 }
 
-function Pie({ cx, cy, r, rows }: { cx: number; cy: number; r: number; rows: Unicorn[] }) {
-  const parts = bySector(rows).filter((s) => s.count > 0);
+function Pie({ cx, cy, r, sectors }: { cx: number; cy: number; r: number; sectors: Share<UnicornSector>[] }) {
+  const parts = sectors.filter((s) => s.count > 0);
   if (parts.length === 1) return <circle cx={cx} cy={cy} r={r} fill={SECTOR_COLORS[parts[0].key]} opacity={0.92} />;
-  const total = rows.length;
+  const total = parts.reduce((sum, p) => sum + p.count, 0);
   const arcs = parts.map((s, i) => {
     const before = parts.slice(0, i).reduce((sum, p) => sum + p.count, 0);
     const start = -Math.PI / 2 + (before / total) * 2 * Math.PI;
@@ -74,8 +74,9 @@ function Pie({ cx, cy, r, rows }: { cx: number; cy: number; r: number; rows: Uni
   );
 }
 
-export function UnicornsMap({ rows, selected, onSelect, t, isDark, isPdf }: {
-  rows: Unicorn[];
+export function UnicornsMap({ continents, selected, onSelect, t, isDark, isPdf }: {
+  /** Per-continent counts, values and sector split (from the server summary). */
+  continents: ContinentShare[];
   selected: UnicornContinent | null;
   onSelect: (c: UnicornContinent | null) => void;
   t: MapTheme;
@@ -85,10 +86,10 @@ export function UnicornsMap({ rows, selected, onSelect, t, isDark, isPdf }: {
   const world = useWorld();
   const [hovered, setHovered] = useState<UnicornContinent | null>(null);
   const groups = useMemo(
-    () => (Object.keys(CENTERS) as UnicornContinent[]).map((c) => ({ c, rows: rows.filter((r) => r.continent === c) })).filter((g) => g.rows.length > 0),
-    [rows],
+    () => continents.filter((g) => g.count > 0 && g.key in CENTERS),
+    [continents],
   );
-  const maxCount = Math.max(...groups.map((g) => g.rows.length), 1);
+  const maxCount = Math.max(...groups.map((g) => g.count), 1);
 
   return (
     <div style={{ position: "relative", background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 8, overflow: "hidden" }}>
@@ -106,9 +107,9 @@ export function UnicornsMap({ rows, selected, onSelect, t, isDark, isPdf }: {
           {world.paths.map((d, i) => (
             <path key={i} d={d} fill={isDark ? "rgba(75,100,130,0.45)" : "rgba(160,185,210,0.55)"} stroke={isDark ? "rgba(190,208,227,0.18)" : "rgba(100,130,160,0.25)"} strokeWidth={0.4} />
           ))}
-          {groups.map(({ c, rows: cRows }) => {
+          {groups.map(({ key: c, count, value, sectors }) => {
             const [x, y] = world.centers[c];
-            const r = 18 + (cRows.length / maxCount) * 26;
+            const r = 18 + (count / maxCount) * 26;
             const isSel = selected === c;
             const isHov = hovered === c;
             const ring = isSel ? BRAND.pink : isHov ? BRAND.tealBright : "rgba(255,255,255,0.3)";
@@ -123,10 +124,10 @@ export function UnicornsMap({ rows, selected, onSelect, t, isDark, isPdf }: {
                   </circle>
                 )}
                 <circle cx={x} cy={y} r={r + 2} fill={isSel ? `${BRAND.pink}22` : "rgba(0,0,0,0.18)"} stroke={ring} strokeWidth={isSel ? 2 : 1} />
-                <Pie cx={x} cy={y} r={r} rows={cRows} />
-                <text x={x} y={y + 5} textAnchor="middle" style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: Math.max(14, r * 0.7), fill: "#fff", pointerEvents: "none" }}>{cRows.length}</text>
+                <Pie cx={x} cy={y} r={r} sectors={sectors} />
+                <text x={x} y={y + 5} textAnchor="middle" style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: Math.max(14, r * 0.7), fill: "#fff", pointerEvents: "none" }}>{count}</text>
                 <text x={x} y={y + r + 15} textAnchor="middle" style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", fill: isSel ? BRAND.pink : isDark ? "rgba(190,208,227,0.75)" : "rgba(45,59,73,0.75)", pointerEvents: "none" }}>
-                  {c} · {billions(sumValue(cRows))}
+                  {c} · {billions(value)}
                 </text>
               </g>
             );

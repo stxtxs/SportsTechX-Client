@@ -76,24 +76,24 @@ const FULL_STACK: TrendDeepDive = {
   title: "FUNDING FALLS, M&A TAKES OVER",
   headline: "",
   summary:
-    "Equity funding fell 44% in the first ten months of 2026 while disclosed M&A value passed all of 2025. Founders kept raising at the same pace, but the largest cheques shrank, and for many companies a sale to a scaled platform became the realistic exit.",
+    "Equity funding fell 39% in the first ten months of 2026 while disclosed M&A value passed all of 2025. Founders kept raising at the same pace, but the largest cheques shrank, and for many companies a sale to a scaled platform became the realistic exit.",
   category: "Funding and M&A across all categories · M&A: Executive Tech (Team & Club Management, Media & Sponsors) · Fan Tech (Fantasy Sports & Betting)",
-  stat: "−44%",
+  stat: "−39%",
   statLabel: "equity funding, Jan–Oct 2026 vs the same months of 2025, while M&A value rose to $4.6B",
   highlights: [
-    { num: "−44%", label: "Equity funding, Jan–Oct 2026 vs Jan–Oct 2025", icon: "down" },
+    { num: "−39%", label: "Equity funding, Jan–Oct 2026 vs Jan–Oct 2025", icon: "down" },
     { num: "1.6x", label: "M&A value, Jan–Oct 2026 vs 2025", icon: "ma" },
   ],
   icon: "merge",
   figures: [
-    { value: "−44%", label: "equity funding, Jan–Oct 2026 ($2.9B) vs the same months of 2025 ($5.1B)" },
-    { value: "208", label: "funding rounds, Jan–Oct 2026, against 213 in the same months of 2025" },
+    { value: "−39%", label: "equity funding, Jan–Oct 2026 ($2.7B) vs the same months of 2025 ($4.4B)" },
+    { value: "207", label: "funding rounds, Jan–Oct 2026, against 209 in the same months of 2025" },
     { value: "$4.6B", label: "disclosed M&A value, Jan–Oct 2026, 1.6x the total for all of 2025 ($2.8B)" },
     { value: "85%", label: "of acquisitions in 2026 (Jan–Oct) were made by sports tech companies" },
     { value: "15", label: "acquisitions by Teamworks since 2022, the most of any acquirer in the SportsTechX database (next: NODWIN Gaming, 10)" },
   ],
   happening: [
-    "Rounds held, cheques shrank. Founders closed 208 equity rounds from January to October 2026, five fewer than in the same months of 2025, but the money raised fell from $5.1B to $2.9B. The change sits at the top of the market. There were seven rounds of $100M or more in both periods, and together they raised $3.7B in 2025 against $1.6B in 2026. The median disclosed round rose slightly, from $3.0M to $3.6M.",
+    "Rounds held, cheques shrank. Founders closed 207 equity rounds from January to October 2026, against 209 in the same months of 2025, but the money raised fell from $4.4B to $2.7B. The change sits at the top of the market: 6 rounds of $100M or more raised $1.4B in 2026, against $3.1B across 5 rounds in 2025. The median disclosed round moved from $3.0M to $3.5M.",
     "### Platforms buy their way to the whole workflow",
     "The serial-acquirer pattern the 2025 report noted (Catapult, Hudl, Teamworks) became the main exit path in 2026 and spread to data and betting infrastructure. Teamworks bought Pro Football Focus's enterprise business after Zelus, Telemetry Sports and Sportlogiq, then Atrium Sports. Genius Sports closed its largest deal, Legend, moving from data into media and audience monetisation.",
     "Three forces drive it. AI needs proprietary data to be defensible, so platforms buy data owners. Clubs want fewer vendors. And the 2023–2024 funding drought left many subscale startups open to sale. What is new in 2026 is the size, with nine- and ten-figure deals, and the move from adjacent features to data and audience assets.",
@@ -116,20 +116,20 @@ const FULL_STACK: TrendDeepDive = {
     {
       kind: "group",
       title: "Same months, different market: January to October",
-      note: "SportsTechX database, equity rounds. The number of $100M+ rounds held at seven; their combined value more than halved.",
+      note: "SportsTechX database, equity rounds. 6 rounds of $100M+ in 2026 against 5 in 2025, raising less than half as much.",
       unit: "count",
       series: ["2025", "2026"],
       rows: [
-        { label: "Funding", values: [5131, 2865], displays: ["$5.1B", "$2.9B"] },
-        { label: "Rounds", values: [213, 208] },
-        { label: "$100M+ rounds", values: [7, 7] },
-        { label: "Raised in $100M+ rounds", values: [3740, 1626], displays: ["$3.7B", "$1.6B"] },
+        { label: "Funding", values: [4373, 2664], displays: ["$4.4B", "$2.7B"] },
+        { label: "Rounds", values: [209, 207] },
+        { label: "$100M+ rounds", values: [5, 6] },
+        { label: "Raised in $100M+ rounds", values: [3062, 1425], displays: ["$3.1B", "$1.4B"] },
       ],
     },
     {
       kind: "bars",
       title: "Largest 2026 acquisitions",
-      note: "SportsTechX database, January to October. Every buyer listed is classed as a sports tech company in the database; Legend is the only company bought from outside sports tech. Underdog and Legend values are maximum prices, including any earn-out.",
+      note: "SportsTechX database, January to October. Underdog and Legend values are maximum prices, including any earn-out.",
       unit: "usd_m",
       items: [
         { label: "IG Group / Underdog", value: 1300, display: "$1.3B", highlight: true },
@@ -149,7 +149,7 @@ const FULL_STACK: TrendDeepDive = {
     { who: "Genius Sports / Legend", what: "Data company buys the Covers.com and Casino.org network", date: "May 2026", why: "Vertical integration from data to audience" },
     { who: "Hudl / TeamUp", what: "Adds gamified fundraising for schools", date: "Jul 2026", why: "Platform extends into revenue tools" },
     { who: "IG Group / Underdog", what: "Up to $1.3B", date: "Jul 2026", why: "A trading group consolidates the betting funnel" },
-    { who: "Catapult / IMPECT", what: "German football data, up to {{USD 91 2025}}", date: "Oct 2025", why: "Baseline for the pattern" },
+    { who: "Catapult / IMPECT", what: "German football data, up to {{EUR 78 2025}}", date: "Oct 2025", why: "Baseline for the pattern" },
   ],
   watch: [
     { name: "Teamworks", country: "US", note: "Most active acquirer of performance data" },
@@ -165,9 +165,9 @@ const FULL_STACK: TrendDeepDive = {
     "This is a mature category: returns come from capital efficiency and timing. Likely targets are sport-specific tracking and event-data startups, scouting tools, and athlete-management systems in Europe and APAC.",
   ],
   risks:
-    "Acquirers' public-market reaction (Genius shares fell 27% after the Legend announcement). Undisclosed amounts: 40 of 53 acquisitions and 74 of 208 funding rounds in 2026 (Jan–Oct) have no published value, so totals and multiples rest on the deals that do.",
+    "Acquirers' public-market reaction (Genius shares fell 27% after the Legend announcement). Undisclosed amounts: 40 of 53 acquisitions and 74 of 207 funding rounds in 2026 (Jan–Oct) have no published value, so totals and multiples rest on the deals that do.",
   narrative:
-    "Equity funding fell by 44% in the first ten months of 2026, yet founders closed almost as many rounds as a year earlier; what disappeared was the size of the largest cheques. At the same time M&A value passed all of 2025. In 2025 we noted acquirers assembling full-stack platforms. In 2026 that became the dominant exit route in team and data technology. For founders, the likeliest buyer for a sport-specific data or workflow tool is one of a handful of platforms, and the price depends on how hard that data is to recreate.",
+    "Equity funding fell by 39% in the first ten months of 2026, yet founders closed almost as many rounds as a year earlier; what disappeared was the size of the largest cheques. At the same time M&A value passed all of 2025. In 2025 we noted acquirers assembling full-stack platforms. In 2026 that became the dominant exit route in team and data technology. For founders, the likeliest buyer for a sport-specific data or workflow tool is one of a handful of platforms, and the price depends on how hard that data is to recreate.",
   sources: [
     { label: "Teamworks", url: "https://teamworks.com/blog/teamworks-acquires-pff-enterprise/" },
     { label: "Business Wire", url: "https://www.businesswire.com/news/home/20260501560591/en" },
@@ -186,22 +186,22 @@ const WRIST_TO_WALL_STREET: TrendDeepDive = {
   title: "FROM WRIST TO WALL STREET",
   headline: "Athlete wearables become health platforms and test the public markets",
   summary:
-    "The leading performance wearables now sell recurring health services and have reached the scale to file for IPOs, giving Athlete Tech its first public-market benchmark since Peloton. Athlete Tech is the only category whose funding grew in 2026, and it now takes 58% of the total.",
+    "The leading performance wearables now sell recurring health services and have reached the scale to file for IPOs, giving Athlete Tech its first public-market benchmark since Peloton. Athlete Tech is the only category whose funding grew in 2026, and it now takes 62% of the total.",
   category: "Athlete Tech: Before / After Activity (Recovery & Injury Prevention) · For Activity: Hardware (Wearables)",
   stat: "2.1x",
   statLabel: "Before / After Activity funding, Jan–Oct 2026 vs 2025 ($738M vs $352M)",
-  highlights: [{ num: "58%", label: "Share of 2026 funding to Athlete Tech, up from 29% in Jan–Oct 2025", icon: "trending" }],
+  highlights: [{ num: "62%", label: "Share of 2026 funding to Athlete Tech, up from 34% in Jan–Oct 2025", icon: "trending" }],
   icon: "watch",
   figures: [
     { value: "$10.1B", label: "Whoop's valuation after a $575M Series G in March 2026, up from $3.6B in 2021" },
     { value: "$1.21B", label: "Oura revenue in the nine months to June 2026, up 74% year on year" },
     { value: "2.1x", label: "Before / After Activity funding, Jan–Oct 2026 ($738M) vs the same months of 2025 ($352M)" },
-    { value: "58%", label: "Athlete Tech's share of equity funding, Jan–Oct 2026, up from 29% in the same months of 2025" },
+    { value: "62%", label: "Athlete Tech's share of equity funding, Jan–Oct 2026, up from 34% in the same months of 2025" },
   ],
   happening: [
     "Whoop raised $575M at a $10.1B valuation in March 2026, with more than 2.5M members. Oura filed its S-1 in September, launched a $2.1B–2.2B Nasdaq offering at $40–44 per share, then postponed it citing market uncertainty. Strava filed confidentially in January.",
     "The shift is in the business model. Both leaders now pitch preventive health: blood testing, women's health panels, and in Whoop's case a reimbursed chronic-care pathway with a medtech investor (Abbott) on the cap table. That widens the addressable market from athletes to patients and insurers.",
-    "Capital is concentrating. Athlete Tech raised $1.65B from January to October 2026, up 13% on the same months of 2025, while the market as a whole fell 44%. The growth is narrow: Whoop and Stats Perform alone account for half of it ($850M), and activity software (tracking, analytics and classes) fell 47%, from $1.04B to $548M. Recovery & Injury Prevention went from $154M to $641M, and hardware for the activity itself (Equipment & Infrastructure plus Wearables) from $74M to $349M across 35 rounds.",
+    "Capital is concentrating. Athlete Tech raised $1.65B from January to October 2026, up 13% on the same months of 2025, while the market as a whole fell 39%. The growth is narrow: Whoop and Stats Perform alone account for half of it ($850M), and activity software (tracking, analytics and classes) fell 47%, from $1.04B to $548M. Recovery & Injury Prevention went from $154M to $641M, and hardware for the activity itself (Equipment & Infrastructure plus Wearables) from $74M to $349M across 35 rounds.",
   ],
   charts: [
     {
@@ -211,9 +211,9 @@ const WRIST_TO_WALL_STREET: TrendDeepDive = {
       unit: "pct",
       series: ["2025", "2026"],
       rows: [
-        { label: "Athlete Tech", values: [29, 58] },
-        { label: "Fan Tech", values: [44, 35] },
-        { label: "Executive Tech", values: [27, 8] },
+        { label: "Athlete Tech", values: [34, 62] },
+        { label: "Fan Tech", values: [52, 30] },
+        { label: "Executive Tech", values: [15, 8] },
       ],
     },
     {
@@ -255,28 +255,11 @@ const WRIST_TO_WALL_STREET: TrendDeepDive = {
     },
   ],
   evidenceTitle: "A recurring pattern",
-  evidence: [
-    { who: "Whoop", what: "Series G; Abbott and Mayo Clinic among investors; GCC expansion via a Doha lab", date: "Mar 2026", why: "Medtech strategics validate the health thesis" },
-    { who: "Oura", what: "Public S-1, roadshow, postponement", date: "Sep–Oct 2026", why: "First public test of the model; price discovery failed for now" },
-    { who: "Strava", what: "Confidential IPO filing, Goldman Sachs lead", date: "Jan 2026", why: "Same exit route for software-led fitness" },
-    { who: "Temple (India)", what: "$54M for a wearable startup from Steadview and Peak XV", date: "Q1 2026", why: "Pattern spreading to India" },
-    { who: "Oura", what: "Tender offer at a 25% discount to its $11B Series E", date: "Jan 2026", why: "Secondary pricing signals valuation tension" },
-  ],
-  watch: [
-    { name: "Whoop", country: "US", note: "Strap plus blood panels plus clinical services; IPO is the stated next step" },
-    { name: "Oura", country: "Finland / US", note: "Profitable ring maker, IPO-ready and waiting for a window" },
-    { name: "Strava", country: "US", note: "Social training platform with a confidential filing" },
-    { name: "Temple", country: "India", note: "New entrant with large seed-to-growth capital" },
-    { name: "Ultrahuman", country: "India", note: "Smart ring maker backed by Qualcomm" },
-    { name: "Abbott, Dexcom", country: "Strategics", note: "Medtech investors in Whoop and Oura; potential acquirers" },
-  ],
-  meaning: [
-    "The opportunity sits in recurring health revenue on top of hardware: diagnostics, women's health, clinical integrations, and data services for insurers and employers.",
-    "Late-stage capital is concentrated in two or three names: Whoop and Stats Perform took half of Athlete Tech's 2026 funding. Early-stage room exists in specialised sensors and B2B layers, such as team and military use and reimbursement software.",
-    "The device is the entry ticket. The valuation comes from the recurring health service built on its data.",
-  ],
-  risks:
-    "Concentration: without Whoop and Stats Perform, Athlete Tech funding would have fallen in 2026. Public investors balked at Oura's price and lock-up; big-tech competition (Apple, Samsung, Google); medical-device regulation once products move into diagnosis.",
+  // Gated (Raise / Scout): served by GET /api/reports/gstvcr26/trend-extras.
+  evidence: [],
+  watch: [],
+  meaning: [],
+  risks: "",
   narrative:
     "For three years, athlete hardware looked like a post-pandemic hangover. In 2026 two of its survivors became health platforms. Whoop raised at $10.1B with Abbott and Mayo Clinic in the round; Oura showed $1.21B of revenue in nine months and launched a Nasdaq IPO before postponing it. The lesson for founders is that the device is the entry ticket. The valuation comes from the recurring health service built on its data.",
   sources: [
@@ -300,21 +283,21 @@ const MAP_REDRAWS: TrendDeepDive = {
   title: "THE MAP REDRAWS",
   headline: "Europe's 2025 spike fades as Asia-Pacific rises",
   summary:
-    "North America is back on top without raising more. Europe's record 2025 rested on three rounds, and India is now the third-largest market for sports tech funding.",
+    "North America is back on top and raised more than a year earlier. Europe's record 2025 rested on three rounds, and India is now the second-largest market for sports tech funding.",
   category: "All sectors · North America, Europe, Asia-Pacific",
   stat: "2.5x",
   statLabel: "Asia-Pacific funding, Jan–Oct 2026 vs the same months of 2025",
   icon: "globe",
   highlights: [{ num: "2.5x", label: "Asia-Pacific funding, Jan–Oct 2026 vs 2025, led by India", icon: "globe" }],
   figures: [
-    { value: "63%", label: "of equity funding went to North America, Jan–Oct 2026, up from 36% a year earlier, on almost unchanged dollars ($1.80B vs $1.86B)" },
-    { value: "−81%", label: "Europe's equity funding, Jan–Oct 2026 vs 2025 ($579M vs $3.08B)" },
+    { value: "68%", label: "of equity funding went to North America, Jan–Oct 2026, up from 27% a year earlier, as its funding rose 53% ($1.80B vs $1.18B)" },
+    { value: "−87%", label: "Europe's equity funding, Jan–Oct 2026 vs 2025 ($378M vs $2.99B)" },
     { value: "2.5x", label: "Asia-Pacific equity funding, Jan–Oct 2026 vs 2025 ($478M vs $188M), across 40 rounds vs 29" },
-    { value: "$382M", label: "raised by Indian sports tech companies in 2026, third behind the US and the UK" },
+    { value: "$382M", label: "raised by Indian sports tech companies in 2026, second only to the US" },
   ],
   happening: [
-    "North America took 63% of sports tech equity funding between January and October 2026, up from 36% in the same months of 2025. The share moved; the money didn't. North American companies raised $1.80B, against $1.86B a year earlier. The shift came from Europe.",
-    "Europe's record 2025 rested on three rounds: DAZN twice ($1.0B and $827M) and Oura's $900M Series E, together 89% of the region's total. Without them, European funding rose from $349M to $579M (+66%). Almost all of that is the UK: British companies raised $432M, led by Matchroom ($201M). Outside the UK, European sports tech raised $147M in 2026; the next-largest country, Sweden, raised $35M.",
+    "North America took 68% of sports tech equity funding between January and October 2026, up from 27% in the same months of 2025. North American companies raised $1.80B, 53% more than a year earlier, while Europe's total fell back.",
+    "Europe's record 2025 rested on three rounds: DAZN twice ($1.0B and $827M) and Oura's $900M Series E, together 91% of the region's total. Without them, European funding went from $266M to $378M (+42%). The UK raised $230M of that; the rest of Europe raised $147M, with Sweden the next-largest country at $35M.",
     "Asia-Pacific raised $478M across 40 rounds, 2.5x the same months of 2025. India drove it: Nazara ($137M across two raises), Ultrahuman ($109M across two rounds), Temple ($54M) and Cult.fit ($47M), mostly fitness and wearables built for a domestic market, even as the real-money gaming ban took three Indian platforms off the unicorn list. Southeast Asia, by contrast, raised $4.3M across two rounds.",
   ],
   charts: [
@@ -325,8 +308,8 @@ const MAP_REDRAWS: TrendDeepDive = {
       unit: "usd_m",
       series: ["2025", "2026"],
       rows: [
-        { label: "North America", values: [1856, 1805], displays: ["$1.86B", "$1.80B"] },
-        { label: "Europe", values: [3076, 579], displays: ["$3.08B", null] },
+        { label: "North America", values: [1181, 1805], displays: ["$1.18B", "$1.80B"] },
+        { label: "Europe", values: [2993, 378], displays: ["$2.99B", null] },
         { label: "Asia-Pacific", values: [188, 478] },
         { label: "Rest of World", values: [8.8, 0.1] },
       ],
@@ -337,9 +320,9 @@ const MAP_REDRAWS: TrendDeepDive = {
       note: "SportsTechX database, equity, January to October. Excludes DAZN's two 2025 rounds and Oura's Series E.",
       unit: "usd_m",
       items: [
-        { label: "Europe 2025", value: 3076 },
-        { label: "Europe 2025 without DAZN and Oura", value: 349 },
-        { label: "Europe 2026", value: 579, highlight: true },
+        { label: "Europe 2025", value: 2993 },
+        { label: "Europe 2025 without DAZN and Oura", value: 266 },
+        { label: "Europe 2026", value: 378, highlight: true },
       ],
     },
     {
@@ -349,8 +332,8 @@ const MAP_REDRAWS: TrendDeepDive = {
       unit: "usd_m",
       items: [
         { label: "United States", value: 1791, highlight: true },
-        { label: "United Kingdom", value: 432 },
         { label: "India", value: 382 },
+        { label: "United Kingdom", value: 230 },
         { label: "Sweden", value: 35 },
         { label: "France", value: 33 },
         { label: "Japan", value: 32.5 },
@@ -370,36 +353,17 @@ const MAP_REDRAWS: TrendDeepDive = {
     },
   ],
   evidenceTitle: "A recurring pattern",
-  evidence: [
-    { who: "DAZN", what: "Two rounds, $1.0B and $827M", date: "2025", why: "One company can make a region's year" },
-    { who: "Oura", what: "$900M Series E", date: "Oct 2025", why: "Europe's record rested on mega-rounds" },
-    { who: "Whoop", what: "$575M Series G, the largest round of 2026", date: "Mar 2026", why: "The year's biggest cheque went to the US" },
-    { who: "Temple (India)", what: "$54M from Steadview and Peak XV", date: "Q1 2026", why: "India's wearable wave" },
-    { who: "Ultrahuman (India)", what: "$109M across two Series C rounds, Qualcomm among investors", date: "Feb and Sep 2026", why: "Indian hardware raises at scale" },
-    { who: "Matchroom (UK)", what: "$201M from Bruin Capital", date: "May 2026", why: "The UK carries Europe in 2026" },
-  ],
-  watch: [
-    { name: "Ultrahuman", country: "India", note: "Smart ring maker backed by Qualcomm" },
-    { name: "Temple", country: "India", note: "Brain-centred performance wearable for elite athletes" },
-    { name: "Cult.fit", country: "India", note: "Fitness platform spanning gyms, digital training and nutrition" },
-    { name: "Nazara Technologies", country: "India", note: "Mobile gaming and esports group" },
-    { name: "Matchroom", country: "UK", note: "Sports promoter and TV producer, the UK's largest round of 2026" },
-    { name: "Poolhouse", country: "UK", note: "Tech-enabled pool venues" },
-  ],
-  meaning: [
-    "Regional shares swing on a handful of rounds. Read Europe's 2025 as three deals rather than a shift in where sports tech gets built.",
-    "Underlying European funding grew, but outside the UK it is thin. For continental founders, that means few local investors writing sports tech cheques; for investors, less competition for the companies that are there.",
-    "India is Asia-Pacific's growth market, and it is built on fitness and wearables for a domestic audience rather than on gaming.",
-  ],
-  risks:
-    "Small samples, where a single round can move a region's total. India's regulatory environment for gaming and real-money platforms. Undisclosed amounts are more common in 2026 (74 of 208 rounds, against 57 of 213 in 2025), so totals may still change.",
+  // Gated (Raise / Scout): served by GET /api/reports/gstvcr26/trend-extras.
+  evidence: [],
+  watch: [],
+  meaning: [],
+  risks: "",
   narrative:
-    "In 2025 Europe looked like it was catching North America. Three rounds made that year. In 2026 North America is back at 63% of funding without raising more, Europe's underlying funding grew but sits almost entirely in the UK, and the fastest-growing region is Asia-Pacific, led by Indian fitness and wearable companies. Where sports tech gets funded is shifting less than the headline shares suggest, and India is the exception.",
+    "In 2025 Europe looked like it was catching North America. Three rounds made that year. In 2026 North America is back at 68% of funding and raised more than a year earlier, Europe's underlying funding grew and sits mostly in the UK, and the fastest-growing region is Asia-Pacific, led by Indian fitness and wearable companies. Where sports tech gets funded is shifting less than the headline shares suggest, and India is the exception.",
   sources: [
     { label: "TechCrunch (Ultrahuman)", url: "https://techcrunch.com/2026/09/03/qualcomm-backs-ultrahuman-in-70m-round-on-bet-to-turn-smart-rings-into-computers/" },
     { label: "Digital Health News (Ultrahuman)", url: "https://www.digitalhealthnews.com/ultrahuman-bags-inr-400-cr-in-series-c-funding-to-expand-global-wearables-biz" },
     { label: "Ventureburn (Temple)", url: "https://ventureburn.com/temple-raises-54-million-to-build-high-performance-wearable-for-elite-athletes/" },
-    { label: "Sportcal (Matchroom)", url: "https://www.sportcal.com/news/matchroom-targets-us-growth-with-minority-stake-sale-to-bruin-capital/" },
   ],
 };
 

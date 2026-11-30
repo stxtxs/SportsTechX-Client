@@ -104,7 +104,12 @@ function ChartCard({ chart, t }: { chart: TrendChart; t: TrendTheme }) {
   );
 }
 
-export function TrendDeepDiveBody({ trend, t, isMobile }: { trend: TrendDeepDive; t: TrendTheme; isMobile: boolean }) {
+/**
+ * `gate`: shown in place of the gated parts (A recurring pattern, Companies to
+ * watch, What it means, Risks) when the reader has no access; the closing
+ * narrative stays visible.
+ */
+export function TrendDeepDiveBody({ trend, t, isMobile, gate }: { trend: TrendDeepDive; t: TrendTheme; isMobile: boolean; gate?: React.ReactNode }) {
   const twoCol = isMobile ? "1fr" : "1fr 1fr";
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 36, textAlign: "left" }}>
@@ -137,6 +142,12 @@ export function TrendDeepDiveBody({ trend, t, isMobile }: { trend: TrendDeepDive
         {trend.charts.map((c) => <ChartCard key={c.title} chart={c} t={t} />)}
       </div>
 
+      {gate ? (<>
+        {gate}
+        <blockquote style={{ margin: 0, paddingLeft: 16, borderLeft: `3px solid ${BRAND.pink}`, fontSize: 15, lineHeight: 1.7, fontStyle: "italic", color: t.titleColor }}>
+          {trend.narrative}
+        </blockquote>
+      </>) : (<>
       <div style={{ display: "grid", gridTemplateColumns: twoCol, gap: 24 }}>
         <div style={{ breakInside: "avoid" }}>
           {heading(trend.evidenceTitle, t)}
@@ -186,6 +197,7 @@ export function TrendDeepDiveBody({ trend, t, isMobile }: { trend: TrendDeepDive
           {trend.narrative}
         </blockquote>
       </div>
+      </>)}
 
       <div style={{ fontSize: 12, lineHeight: 1.7, color: t.textMuted }}>
         <span style={{ fontFamily: MONO, letterSpacing: 2, textTransform: "uppercase", marginRight: 8 }}>Sources</span>

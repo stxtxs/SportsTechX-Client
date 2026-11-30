@@ -578,7 +578,7 @@ export const ECOMAP_DEFAULT = {
 export const UNICORNS_HEADER_DEFAULT = {
   eyebrow: "Unicorns",
   title: "THE UNICORN\nCLUB",
-  intro: "42 sports tech companies are valued at $1B or more, worth $190.3B combined. The club shrank from 45 last year: two joined and five left, three of them Indian fantasy platforms hit by the real-money gaming ban. Filter the ranking by continent, or click the map.",
+  intro: "49 sports tech companies are valued at $1B or more, worth $271.4B combined. Against last year's 45, five left, three of them Indian fantasy platforms hit by the real-money gaming ban. Three joined on new rounds (Novig, Eight Sleep and TMRW Sports), and six were added as we widened coverage to prediction markets, ticketing, online gaming and gym operators (Kalshi, Polymarket, StubHub, Rush Street Interactive, Planet Fitness and Life Time). Filter the ranking by continent, or click the map.",
 };
 
 /**
@@ -611,6 +611,18 @@ export const GSTVCR26_GATED_BLOCKS = {
   topFunded11to20: {
     tiers: ['raise', 'scout'],
     message: 'See the next ten most-funded sports tech companies for the selected period and continent.',
+  },
+  notableMa11to20: {
+    tiers: ['raise', 'scout'],
+    message: 'See the next ten largest acquisitions for the selected period and filters.',
+  },
+  trendExtras: {
+    tiers: ['raise', 'scout'],
+    message: 'The recurring pattern behind this trend, the companies to watch, what it means for investors and founders, and the risks.',
+  },
+  unicornDetail: {
+    tiers: ['raise', 'scout'],
+    message: 'See which companies joined, were added to coverage or left the list, plus the companies on the cusp of $1B and other notable valuations.',
   },
 } as const satisfies Record<string, { tiers: readonly ('explore' | 'raise' | 'scout')[]; message: string }>;
 export type Gstvcr26GatedBlock = keyof typeof GSTVCR26_GATED_BLOCKS;

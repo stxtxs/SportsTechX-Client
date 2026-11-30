@@ -146,6 +146,10 @@ export const qk = {
       [`/api/reports/${idOrSlug}/sections`, as ? { as } : {}] as const,
     sectionData: (sectionId: string) => [`/api/reports/sections/${sectionId}/data`] as const,
     pollResults: (pollId: string) => [`/api/reports/polls/${pollId}/results`] as const,
+    // VC Report 2026: the server cuts the unicorn list to the free top 10 for Explore.
+    gstvcr26UnicornsList: () => ['/api/reports/gstvcr26/unicorns-list'] as const,
+    // VC Report 2026, trends 2 and 3: Raise / Scout only (402 otherwise, so only fetch with access).
+    gstvcr26TrendExtras: () => ['/api/reports/gstvcr26/trend-extras'] as const,
     // Fresh (tier-gated) PDF URL for a version. `download` uses a short TTL +
     // Content-Disposition; the in-app `viewer` gets 15 min; bare view, hours.
     pdfUrl: (versionId: string, mode?: 'download' | 'viewer') =>

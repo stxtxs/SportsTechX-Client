@@ -391,12 +391,12 @@ export const FEATURED_ARTICLES_DEFAULT: FeaturedArticle[] = [
 // ── Page copy (extracted from report-gstvcr26.tsx so the admin can edit it) ──
 
 export const NAV_DEFAULT = {
-  insights: "Insights",
+  insights: "Trends",
   innovators: "Innovators",
   startups: "Startups to Watch",
   ecosystem: "Ecosystem",
   unicorns: "Unicorns",
-  data: "Investment",
+  data: "Deal Flow",
   downloadPdf: "↓ Download PDF",
 };
 
@@ -414,9 +414,9 @@ export const HERO_DEFAULT = {
 
 export const TRENDS_HEADER_DEFAULT = {
   eyebrow: "Trends",
-  title: "THE FORCES RESHAPING\nSPORTSTECH",
+  title: "THE FORCES RESHAPING\nSPORTS TECH",
   trendsTab: "Trend",
-  trendsIntro: "Three signals that point to structural shifts, not temporary blips.",
+  trendsIntro: "Three shifts that will outlast 2026, and the year's biggest outlier.",
 };
 
 export const PEAK_COPY_DEFAULT = {
@@ -465,7 +465,7 @@ export const STARTUPS_HEADER_DEFAULT = {
   "peakIntro": "Finalists in the PEAK Startup World Cup: pitching in Las Vegas on April 21 in front of investors and industry leaders.",
   "picksIntro": "Companies that stood out to our team: for the problem they address, or the moment they're in.",
   "ctaTitle": "Is your company on the global Sports Tech database?",
-  "ctaText": "ADD or VERIFY your company to get discovered by investors, programs, and sports organizations worldwide",
+  "ctaText": "ADD or VERIFY your company to get discovered by investors, programmes, and sports organisations worldwide",
   "ctaLabel": "VERIFY YOUR COMPANY",
   "ctaUrl": "/companies"
 };
@@ -506,11 +506,11 @@ export const DATA_HEADER_DEFAULT = {
   "maToggle": "M&A",
   "projectionNote": "2026 covers 1 Jan to 31 Oct. The dashed bar is the full-year projection: Jan–Oct ÷ 10 × 12, plus 15% for reporting lag.",
   "regionalShare": "BY REGION",
-  "topCountries": "TOP COUNTRIES",
+  "topCountries": "BY COUNTRY",
   "sectorSplit": "BY SECTOR",
-  "dealSizeBands": "FUNDING ROUND SIZES",
+  "dealSizeBands": "BY ROUND SIZE",
   "dealSizeBandsCaption": "Funding split by round size. Amount and share of disclosed funding on the left, number of rounds on the right. Rounds without a disclosed amount are counted separately.",
-  "maAttribution": "M&A is counted by the acquired company's region, country and sector. M&A outside the STX sector framework is left out of the sector view.",
+  "maAttribution": "M&A is counted by the acquired company's region, country and sector. M&A outside the SportsTechX sector framework is left out of the sector view.",
   "subSectorSnapshot": "INSIDE THE SECTORS",
   "topFunded": "TOP FUNDED COMPANIES",
   "maByYear": "M&A BY YEAR",
@@ -518,10 +518,10 @@ export const DATA_HEADER_DEFAULT = {
   "ctaTitle": "Dive Deeper into the Data",
   "ctaText": "Interactive charts, custom filters, and real-time analytics across every deal, sector, and region",
   /** Explore and signed-out readers; the component appends "Atlas Raise and Atlas Scout." */
-  "ctaTextExplore": "See the full report, numbers updated in real time and every deal behind these charts with Atlas",
+  "ctaTextExplore": "Every deal behind these charts, updated in real time, is in Atlas",
   "ctaLabelExplore": "SEE PLANS",
   /** Raise, Scout and admins: no upgrade link, points to Analytics. */
-  "ctaTextPaid": "See the full report, numbers updated in real time and every deal behind these charts in Analytics, included in your plan.",
+  "ctaTextPaid": "Every deal behind these charts, updated in real time, is in Analytics. Included in your plan.",
   "ctaLabel": "OPEN ANALYTICS ",
   "ctaUrl": "/analytics"
 };
@@ -558,7 +558,7 @@ export const METHODOLOGY_DEFAULT = {
   categories: [
     { name: "Funding", description: "Equity rounds raised by sports tech companies. Debt rounds and deals outside sports tech are excluded from every total. Rounds without a disclosed amount count towards the number of rounds only.", color: "#ED1A5E" },
     { name: "M&A", description: "Acquisitions where the buyer or the company bought is a sports tech company. Values are disclosed deal values. By region, country and sector, M&A is counted for the acquired company.", color: "#3B435E" },
-    { name: "Regions", description: "Each deal is placed by the country recorded for it: North America, Europe, Asia Pacific (Asia and Oceania) and Rest of World (South America and Africa). Shares of global funding compare against all regions for the selected period.", color: "#181C28" },
+    { name: "Regions", description: "Each deal is placed by the country recorded for it: North America, Europe, Asia-Pacific (Asia and Oceania) and Rest of World (South America and Africa). Shares of global funding compare against all regions for the selected period.", color: "#181C28" },
   ],
   fullHref: "/reports/methodology",
   fullLink: "Full methodology ↗",
@@ -617,7 +617,7 @@ export const GSTVCR26_HIDDEN_PARTS: readonly string[] = ['innovators', 'startups
 export const GSTVCR26_GATED_BLOCKS = {
   dealSizeBands: {
     tiers: ['raise', 'scout'],
-    message: 'Funding Round Sizes split funding by round size, with the amount and number of rounds in each band.',
+    message: 'By Round Size splits funding by round size, with the amount and number of rounds in each band.',
   },
   subSectorSnapshot: {
     tiers: ['raise', 'scout'],

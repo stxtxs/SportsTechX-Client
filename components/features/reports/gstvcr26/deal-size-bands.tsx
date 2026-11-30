@@ -70,7 +70,7 @@ export function DealSizeBandsSection({ period, region, currency, header, caption
       {rows.length > 0 && (
         <div role="table" aria-label="Funding by deal size" style={{ border: `1px solid ${t.border}`, borderRadius: 6, overflow: "hidden" }}>
           <div role="row" style={{ display: "grid", gridTemplateColumns: isMobile ? "110px 1fr" : "160px 1fr 1fr", gap: 16, padding: "12px 20px", background: BRAND.darkTitle, color: "#fff", fontFamily: MONO, fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase" }}>
-            <span role="columnheader">Deal size</span>
+            <span role="columnheader">Round size</span>
             <span role="columnheader">Amount{total ? ` · ${money(total)}` : ""}</span>
             {!isMobile && <span role="columnheader">Rounds · {deals}</span>}
           </div>

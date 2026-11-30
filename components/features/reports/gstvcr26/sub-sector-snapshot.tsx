@@ -15,7 +15,7 @@ import { BRAND } from "./brand";
 import { getCountryFlag } from "./flags";
 import { companyLogoSrc, websiteHref } from "./logos";
 import { money, periodYears, subSectorCaption, type Period, type RegionCode } from "./captions";
-import { currencySymbol, millions, type ReportCurrency } from "./format";
+import { currencySymbol, millions, trimZero, type ReportCurrency } from "./format";
 
 type Theme = {
   bg: string; bgSec: string; bgCard: string; text: string; textSec: string;
@@ -175,7 +175,7 @@ function SnapshotCard({ s, period, region, t, isMobile }: { s: Snapshot; period:
 
       <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1.4fr 1fr", gap: isMobile ? 28 : 40, marginTop: 28 }}>
         <div>
-          <BlockTitle t={t}>Funding Amounts</BlockTitle>
+          <BlockTitle t={t}>By year</BlockTitle>
           <div style={{ display: "inline-block", background: t.bg, border: `1px solid ${t.border}`, borderRadius: 4, padding: "8px 12px", margin: "4px 0 16px" }}>
             <div style={{ fontFamily: MONO, fontSize: 12, color: t.textMuted }}>{totalLabel}</div>
             <div style={{ fontFamily: MONO, fontSize: 14, color: BRAND.pink, fontWeight: 700, marginTop: 2 }}>{totalValue}</div>
@@ -184,25 +184,25 @@ function SnapshotCard({ s, period, region, t, isMobile }: { s: Snapshot; period:
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
           <div>
-            <BlockTitle t={t}>{s.whole ? "Funding per Sub-Sector" : "Funding per Sub-Sub-Sector"}</BlockTitle>
+            <BlockTitle t={t}>{s.whole ? "By sub-sector" : "By sub-sub-sector"}</BlockTitle>
             <Donut slices={s.subSubSectors} colors={(i) => subColors[i % subColors.length]} t={t} />
           </div>
           <div>
-            <BlockTitle t={t}>B2B vs B2C Funding</BlockTitle>
+            <BlockTitle t={t}>By business model</BlockTitle>
             <Donut slices={s.businessModels} colors={(i, name) => MODEL_COLORS[name] ?? EXTRA_SLICE_COLORS[i % EXTRA_SLICE_COLORS.length]} t={t} />
           </div>
         </div>
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: isMobile ? 28 : 32, marginTop: 36 }}>
-        <RankTable t={t} title="Top Funded Countries" headers={["#", "Country", `Amount (${currencySymbol()}M)`, "Top City"]}
+        <RankTable t={t} title="Top countries" headers={["#", "Country", `Amount (${currencySymbol()}M)`, "Top City"]}
           rows={s.topCountries.map((c, i) => [
             String(i + 1),
             <span key="c" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>{getCountryFlag(c.country)}<span style={{ fontWeight: 600, color: t.text }}>{c.country}</span></span>,
             <span key="a" style={{ color: BRAND.pink }}>{millions(c.total_m)}</span>,
             c.top_city ?? "—",
           ])} />
-        <RankTable t={t} title="Top Funded Companies" headers={["#", "Company", `Amount (${currencySymbol()}M)`, "HQ City"]}
+        <RankTable t={t} title="Top companies" headers={["#", "Company", `Amount (${currencySymbol()}M)`, "HQ City"]}
           rows={s.topCompanies.map((c, i) => [
             String(i + 1),
             <CompanyCell key="c" name={c.name} website={c.website} logoUrl={c.logo_url} color={st.main} t={t} />,
@@ -271,7 +271,7 @@ function Donut({ slices, colors, t }: { slices: Slice[]; colors: (i: number, nam
           <div key={s.name} style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
             <span style={{ width: 10, height: 10, borderRadius: "50%", background: colors(i, s.name), flexShrink: 0, alignSelf: "center" }} />
             <span style={{ fontSize: 13, color: t.text, fontWeight: 600 }}>{s.name}</span>
-            <span style={{ fontFamily: MONO, fontSize: 12, color: t.textMuted }}>{((s.total_m / total) * 100).toFixed(1)}%</span>
+            <span style={{ fontFamily: MONO, fontSize: 12, color: t.textMuted }}>{trimZero(((s.total_m / total) * 100).toFixed(1))}%</span>
           </div>
         ))}
       </div>

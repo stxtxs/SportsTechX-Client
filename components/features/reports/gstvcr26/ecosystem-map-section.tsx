@@ -51,7 +51,7 @@ const TAB_COLORS: Record<TabKey, string> = {
   investors: "#E08B35", initiatives: BRAND.tealBright, programs: BRAND.navy,
 };
 const TAB_LABELS: Record<TabKey, string> = {
-  investors: "Investors", initiatives: "Initiatives", programs: "Programs",
+  investors: "Investors", initiatives: "Initiatives", programs: "Programmes",
 };
 
 /* ─── Map dimensions ─────────────────────────────────────────────────────── */
@@ -345,7 +345,7 @@ export default function EcosystemMapSection({
 
           <div>
             <p style={{ fontSize: 16, color: t.textMuted, lineHeight: 1.8, margin: "0 0 16px 0" }}>
-              {intro ?? <>{liveData ? `${tabCount("investors")} investors, ${tabCount("initiatives")} initiatives, and ${tabCount("programs")} programs` : "Investors, initiatives, and programs"} across every major region. Select a region to explore the organisations driving sports technology forward.</>}
+              {intro ?? <>{liveData ? `${tabCount("investors")} investors, ${tabCount("initiatives")} initiatives, and ${tabCount("programs")} programmes` : "Investors, initiatives, and programmes"} across every major region. Select a region to explore the organisations driving sports technology forward.</>}
             </p>
             {(isLoading || loadError) && (
               <p role="status" style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1, color: loadError ? BRAND.pink : t.textMuted, margin: "0 0 12px 0" }}>
@@ -498,7 +498,7 @@ export default function EcosystemMapSection({
               Explore by Region
             </div>
             <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, lineHeight: 1.5, letterSpacing: 0.3 }}>
-              Select a region to explore investors, initiatives and programs.
+              Select a region to explore investors, initiatives and programmes.
             </div>
             {liveData && (
               <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${t.border}` }}>
@@ -560,7 +560,7 @@ export default function EcosystemMapSection({
           <div style={{ position: "relative", zIndex: 1, textAlign: isMobile ? "center" : "left" }}>
             <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 26, color: "#fff", lineHeight: 1.2, marginBottom: 4 }}>Discover the Full Ecosystem</div>
             <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: isMobile ? 12 : 12, color: "rgba(255,255,255,0.6)", letterSpacing: 0.5 }}>
-              {liveData ? `${tabCount("investors")} investors, ${tabCount("initiatives")} initiatives and ${tabCount("programs")} programs on Atlas` : "Investors, initiatives and programs on Atlas"}
+              {liveData ? `${tabCount("investors")} investors, ${tabCount("initiatives")} initiatives and ${tabCount("programs")} programmes on Atlas` : "Investors, initiatives and programmes on Atlas"}
             </div>
           </div>
           <a href="https://www.atlas.sportstechx.com/investors" target="_blank" rel="noopener noreferrer" style={{
@@ -650,7 +650,7 @@ export default function EcosystemMapSection({
                         boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
                         width: 260,
                       }}>
-                        {liveData ? `View all ${tabCount("investors")} investors, ${tabCount("initiatives")} initiatives and ${tabCount("programs")} programs on Atlas` : "View all investors, initiatives and programs on Atlas"}
+                        {liveData ? `View all ${tabCount("investors")} investors, ${tabCount("initiatives")} initiatives and ${tabCount("programs")} programmes on Atlas` : "View all investors, initiatives and programmes on Atlas"}
                         <div style={{
                           position: "absolute", top: -5, left: 24, transform: "rotate(45deg)",
                           width: 10, height: 10,

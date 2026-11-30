@@ -35,7 +35,7 @@ export function fundingCard(ctx: CaptionContext | undefined): SummaryCard {
     id: "data",
     icon: "funding",
     num: ctx ? money(sumFrom(ctx.fundingTimeline) + sumFrom(ctx.maTimeline)) : LOADING,
-    label: `Invested in sports tech through equity and M&A, ${FIRST_YEAR} to ${LAST_MONTH}`,
+    label: `Equity funding and disclosed M&A value, ${FIRST_YEAR} to ${LAST_MONTH}`,
     target: "#dealflow",
   };
 }
@@ -51,7 +51,7 @@ export function ecosystemCard(counts: EcosystemCounts | undefined): SummaryCard 
     id: "ecosystem",
     icon: "investors",
     num: counts ? String(counts.investors + counts.initiatives + counts.programs) : LOADING,
-    label: "Investors, initiatives & programs mapped across the global sports ecosystem",
+    label: "Investors, initiatives & programmes mapped across the global sports ecosystem",
     target: "#ecomap",
   };
 }

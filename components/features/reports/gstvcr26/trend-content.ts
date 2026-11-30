@@ -88,30 +88,27 @@ const FULL_STACK: TrendDeepDive = {
   id: "full-stack",
   tag: "CAPITAL & EXITS",
   title: "FUNDING FALLS, M&A TAKES OVER",
-  headline: "",
+  headline: "Fewer big cheques, more exits",
   summary:
-    "Outside prediction markets, equity funding fell 39% in the first ten months of 2026 (1% with them) while disclosed M&A value passed all of 2025. Founders kept raising at the same pace, but the largest cheques shrank, and for many companies a sale to a scaled platform became the realistic exit.",
-  category: "All categories · M&A focus: Team & Club Management, Media & Sponsors, Fantasy Sports & Betting",
+    "Outside prediction markets, equity funding fell 39%, while M&A value passed all of 2025 by October. Founders raised as often as before, but the biggest cheques shrank, and a sale to a platform became the realistic exit.",
+  category: "All sectors · Funding and M&A",
   stat: "−39%",
-  statLabel: "equity funding outside prediction markets, Jan–Oct 2026 vs the same months of 2025 (−1% with them), while M&A value rose to $4.9B",
+  statLabel: "equity funding outside prediction markets, Jan–Oct 2026 vs 2025, while M&A value rose to $4.9B",
   highlights: [
     { num: "−39%", label: "Equity funding outside prediction markets, Jan–Oct 2026 vs 2025 (−1% including them)", icon: "down" },
     { num: "1.7x", label: "M&A value, Jan–Oct 2026 vs 2025", icon: "ma" },
   ],
   icon: "merge",
   figures: [
-    { value: "−39%", label: "equity funding outside prediction markets, Jan–Oct 2026 ($2.7B) vs the same months of 2025 ($4.4B); −1% including Kalshi and Polymarket ($5.96B vs $6.01B)" },
-    { value: "$4.9B", label: "disclosed M&A value, Jan–Oct 2026, 1.7x the total for all of 2025 ($2.9B)" },
-    { value: "82%", label: "of acquisitions in 2026 (Jan–Oct) were made by sports tech companies" },
-    { value: "15", label: "acquisitions by Teamworks since 2022, the most of any acquirer in the SportsTechX database (next: NODWIN Gaming, 9)" },
+    { value: "−39%", label: "Equity funding outside prediction markets, Jan–Oct 2026 vs 2025" },
+    { value: "$4.9B", label: "M&A value, Jan–Oct 2026, 1.7x all of 2025" },
+    { value: "82%", label: "of 2026 acquisitions were made by sports tech companies" },
+    { value: "15", label: "Teamworks acquisitions since 2022, the most of any buyer" },
   ],
   happening: [
-    "Rounds held, cheques shrank. Outside prediction markets, founders closed 206 equity rounds from January to October 2026, against 207 in the same months of 2025, but the money raised fell from $4.4B to $2.7B. The change sits at the top of the market: 6 rounds of $100M or more raised $1.4B in 2026, against $3.1B across 5 rounds in 2025. The median disclosed round moved from $3.0M to $3.5M.",
-    "Prediction markets offset most of the fall. Kalshi and Polymarket, counted as sports tech for the first time in this report, raised $1.6B in the same months of 2025 and $3.3B in 2026. With them, funding was roughly flat: $6.01B to $5.96B, down 1%. Their story is the bonus trend below.",
-    "### Platforms buy their way to the whole workflow",
-    "The serial-acquirer pattern the 2025 report noted (Catapult, Hudl, Teamworks) became the main exit path in 2026 and spread to data and betting infrastructure. Teamworks bought Pro Football Focus's enterprise business after Zelus, Telemetry Sports and Sportlogiq, then Atrium Sports. Genius Sports closed its largest deal, Legend, moving from data into media and audience monetisation.",
-    "Three forces drive it. AI needs proprietary data to be defensible, so platforms buy data owners. Clubs want fewer vendors. And the 2023–2024 funding drought left many subscale startups open to sale. What is new in 2026 is the size, with nine- and ten-figure deals, and the move from adjacent features to data and audience assets.",
-    "Other 2026 deals in the data: IG Group buying Underdog for up to $1.3B, Playlist (ClassPass owner) merging with eGym at $785M, Versant buying Full Swing Golf for $530M, Bilt buying Lava for $300M, VALD buying GymAware and BridgeAthletic, DAZN buying three companies including Everpass, and Fastbreak AI two.",
+    "Rounds held, cheques shrank. Founders closed 206 rounds outside prediction markets, as many as in 2025, but raised $2.7B against $4.4B. The gap is at the top: $100M+ rounds raised $1.4B, down from $3.1B.",
+    "Platforms bought the rest. The serial acquirers we flagged in 2025 (Catapult, Hudl, Teamworks) made M&A the main exit, and the pattern spread to data and betting. Teamworks added Sportlogiq, PFF's enterprise business and Atrium Sports. Genius Sports bought Legend to move from data into media.",
+    "Three forces drive it: AI makes proprietary data the moat, clubs want fewer vendors, and the 2023–24 drought left subscale startups open to offers. What's new is the size: nine- and ten-figure deals.",
   ],
   charts: [
     {
@@ -130,12 +127,12 @@ const FULL_STACK: TrendDeepDive = {
     {
       kind: "group",
       title: "Same months, different market: January to October",
-      note: "SportsTechX database, equity rounds, excluding Kalshi and Polymarket (see the bonus trend). 6 rounds of $100M+ in 2026 against 5 in 2025, raising less than half as much.",
+      note: "SportsTechX database, equity rounds, excluding Kalshi and Polymarket (see the bonus trend).",
       unit: "count",
       series: ["2025", "2026"],
       rows: [
-        { label: "Funding", values: [4373, 2664], displays: ["$4.4B", "$2.7B"] },
-        { label: "Rounds", values: [207, 206] },
+        { label: "Funding", values: [4366, 2664], displays: ["$4.4B", "$2.7B"] },
+        { label: "Rounds", values: [206, 206] },
         { label: "$100M+ rounds", values: [5, 6] },
         { label: "Raised in $100M+ rounds", values: [3062, 1425], displays: ["$3.1B", "$1.4B"] },
       ],
@@ -157,7 +154,7 @@ const FULL_STACK: TrendDeepDive = {
       ],
     },
   ],
-  evidenceTitle: "A recurring pattern",
+  evidenceTitle: "How the roll-up spread",
   evidence: [
     { who: "Catapult / IMPECT", what: "German football data, up to {{EUR 78 2025}}", date: "Oct 2025", why: "Baseline for the pattern" },
     { who: "Teamworks / Sportlogiq", what: "Hockey and soccer tracking data", date: "Jan 2026", why: "Same playbook, new sports" },
@@ -172,17 +169,17 @@ const FULL_STACK: TrendDeepDive = {
     { name: "Catapult", country: "Australia", note: "Wearables to a full athlete-monitoring stack" },
     { name: "Genius Sports", country: "UK", note: "Data plus media; the test case for data-to-audience integration" },
     { name: "Sportradar", country: "Switzerland", note: "Data incumbent and NBA prediction-market data distributor" },
-    { name: "Stats Perform", country: "UK", note: "Likely counter-mover, newly funded" },
+    { name: "Stats Perform", country: "UK", note: "Freshly funded with $275M; the obvious counter-buyer" },
   ],
   meaning: [
-    "The market didn't stop, the top of it reset. Round counts held; the largest cheques halved, so late-stage companies need a buyer list as well as an investor list.",
-    "Proprietary data and sport-specific depth command the premium. Generic dashboards get bundled.",
-    "This is a mature category: returns come from capital efficiency and timing. Likely targets are sport-specific tracking and event-data startups, scouting tools, and athlete-management systems in Europe and APAC.",
+    "Round counts held but the largest cheques halved. Late-stage companies need a buyer list as well as an investor list.",
+    "Proprietary, sport-specific data commands the premium. Generic dashboards get bundled into platforms.",
+    "Returns now come from capital efficiency and timing. Likely targets: tracking, event-data, scouting and athlete-management tools in Europe and Asia-Pacific.",
   ],
   risks:
-    "Acquirers' public-market reaction (Genius shares fell 27% after the Legend announcement). Undisclosed amounts: 42 of 56 acquisitions and 74 of 211 funding rounds (including prediction markets) in 2026 (Jan–Oct) have no published value, so totals and multiples rest on the deals that do.",
+    "Buyers' shares can punish big deals: Genius Sports fell 27% after announcing Legend. 42 of 56 acquisitions and 73 of 210 funding rounds (including prediction markets) in 2026 (Jan–Oct) have no published value, so totals rest on the deals that do.",
   narrative:
-    "Outside prediction markets, equity funding fell by 39% in the first ten months of 2026, yet founders closed almost as many rounds as a year earlier; what disappeared was the size of the largest cheques. At the same time M&A value passed all of 2025. In 2025 we noted acquirers assembling full-stack platforms. In 2026 that became the dominant exit route in team and data technology. For founders, the likeliest buyer for a sport-specific data or workflow tool is one of a handful of platforms, and the price depends on how hard that data is to recreate.",
+    "In 2025 acquirers were assembling platforms. In 2026 they became the exit. For a sport-specific data tool, the buyer list is short, and the price depends on how hard the data is to recreate.",
   sources: [
     { label: "Teamworks", url: "https://teamworks.com/blog/teamworks-acquires-pff-enterprise/" },
     { label: "Business Wire", url: "https://www.businesswire.com/news/home/20260501560591/en" },
@@ -201,29 +198,29 @@ const WRIST_TO_WALL_STREET: TrendDeepDive = {
   title: "FROM WRIST TO WALL STREET",
   headline: "Athlete wearables become health platforms and test the public markets",
   summary:
-    "The leading performance wearables now sell recurring health services and have reached the scale to file for IPOs, giving Athlete Tech its first public-market benchmark since Peloton. Outside prediction markets, Athlete Tech is the only category whose funding grew in 2026, and it now takes 62% of that total.",
+    "Whoop and Oura now sell health services as well as devices, and both are big enough to test the public markets. Outside prediction markets, Athlete Tech was the only category to grow in 2026, and took 62% of funding.",
   category: "Athlete Tech: Before / After Activity (Recovery & Injury Prevention) · For Activity: Hardware (Wearables)",
-  stat: "2.1x",
-  statLabel: "Before / After Activity funding, Jan–Oct 2026 vs 2025 ($738M vs $352M)",
+  stat: "62%",
+  statLabel: "Athlete Tech's share of funding outside prediction markets, Jan–Oct 2026, up from 34%",
   // No hero card: the bonus trend takes this slot.
   highlights: [],
   icon: "watch",
   figures: [
-    { value: "$10.1B", label: "Whoop's valuation after a $575M Series G in March 2026, up from $3.6B in 2021" },
-    { value: "$1.21B", label: "Oura revenue in the nine months to June 2026, up 74% year on year" },
-    { value: "2.1x", label: "Before / After Activity funding, Jan–Oct 2026 ($738M) vs the same months of 2025 ($352M)" },
-    { value: "62%", label: "Athlete Tech's share of equity funding outside prediction markets, Jan–Oct 2026, up from 34% in the same months of 2025 (28% and 24% including them)" },
+    { value: "$10.1B", label: "Whoop's valuation after its $575M Series G (from $3.6B in 2021)" },
+    { value: "$1.21B", label: "Oura revenue, nine months to June 2026, +74%" },
+    { value: "2.1x", label: "Before / After Activity funding, Jan–Oct 2026 vs 2025" },
+    { value: "62%", label: "Athlete Tech's share of funding outside prediction markets, up from 34%" },
   ],
   happening: [
-    "Whoop raised $575M at a $10.1B valuation in March 2026, with more than 2.5M members. Oura filed its S-1 in September, launched a $2.1B–2.2B Nasdaq offering at $40–44 per share, then postponed it citing market uncertainty. Strava filed confidentially in January.",
-    "The shift is in the business model. Both leaders now pitch preventive health: blood testing, women's health panels, and in Whoop's case a reimbursed chronic-care pathway with a medtech investor (Abbott) on the cap table. That widens the addressable market from athletes to patients and insurers.",
-    "Capital is concentrating. Athlete Tech raised $1.65B from January to October 2026, up 13% on the same months of 2025, while the market as a whole, outside prediction markets, fell 39%. The growth is narrow: Whoop and Stats Perform alone account for half of it ($850M), and activity software (tracking, analytics and classes) fell 47%, from $1.04B to $548M. Recovery & Injury Prevention went from $154M to $641M, and hardware for the activity itself (Equipment & Infrastructure plus Wearables) from $74M to $349M across 35 rounds.",
+    "Whoop raised $575M at $10.1B in March. Oura filed for a Nasdaq IPO in September, then postponed it. Strava filed confidentially in January.",
+    "Both now sell preventive health: blood testing, women's health and, at Whoop, a reimbursed chronic-care pathway with Abbott on the cap table. The market widens from athletes to patients and insurers.",
+    "The growth is narrow. Athlete Tech raised $1.65B, up 13%, but two companies account for half of it. Recovery & Injury Prevention quadrupled to $641M; activity software fell 47%.",
   ],
   charts: [
     {
       kind: "group",
       title: "Funding share by category: January to October",
-      note: "SportsTechX database, equity, excluding Kalshi and Polymarket. Share of total funding in the same ten months of each year. Including them, Fan Tech took 65% in 2025 and 69% in 2026.",
+      note: "SportsTechX database, equity, excluding Kalshi and Polymarket. Share of total funding, January to October.",
       unit: "pct",
       series: ["2025", "2026"],
       rows: [
@@ -251,21 +248,21 @@ const WRIST_TO_WALL_STREET: TrendDeepDive = {
       unit: "usd_b",
       items: [
         { label: "Whoop, 2021", value: 3.6 },
-        { label: "Eight Sleep, 2026", value: 1.5 },
         { label: "Whoop, Series G 2026", value: 10.1, highlight: true },
         { label: "Oura, Series E", value: 11.0 },
         { label: "Oura, IPO midpoint", value: 13.5, display: "~$13.5B" },
+        { label: "Eight Sleep, 2026", value: 1.5 },
       ],
     },
   ],
-  evidenceTitle: "A recurring pattern",
+  evidenceTitle: "The road to IPO",
   // Gated (Raise / Scout): served by GET /api/reports/gstvcr26/trend-extras.
   evidence: [],
   watch: [],
   meaning: [],
   risks: "",
   narrative:
-    "For three years, athlete hardware looked like a post-pandemic hangover. In 2026 two of its survivors became health platforms. Whoop raised at $10.1B with Abbott and Mayo Clinic in the round; Oura showed $1.21B of revenue in nine months and launched a Nasdaq IPO before postponing it. The lesson for founders is that the device is the entry ticket. The valuation comes from the recurring health service built on its data.",
+    "In 2026 two athlete wearables became health platforms: Whoop raised at $10.1B, and Oura launched a Nasdaq IPO before postponing it. The device is the entry ticket; the valuation comes from the recurring health service built on its data.",
   sources: [
     { label: "Whoop", url: "https://www.whoop.com/ae/en/press-center/whoop-announces-series-g-funding/" },
     { label: "The Next Web", url: "https://thenextweb.com/news/whoop-series-g-575m-valuation-ipo-health-platform" },
@@ -285,30 +282,30 @@ const MAP_REDRAWS: TrendDeepDive = {
   id: "map-redraws",
   tag: "CAPITAL GEOGRAPHY",
   title: "THE MAP REDRAWS",
-  headline: "Europe's 2025 spike fades as Asia-Pacific rises",
+  headline: "North America returns, India rises",
   summary:
-    "North America is back on top and raised more than a year earlier, even before counting prediction markets. Europe's record 2025 rested on three rounds, and India is now the third-largest market for sports tech funding, behind the US and the UK.",
+    "North America is back on top and raised more than a year earlier, even without prediction markets. Europe's record 2025 rested on three rounds. India is now the third-largest market, behind the US and the UK.",
   category: "All sectors · North America, Europe, Asia-Pacific",
   stat: "2.5x",
   statLabel: "Asia-Pacific funding, Jan–Oct 2026 vs the same months of 2025",
   icon: "globe",
   highlights: [{ num: "2.5x", label: "Asia-Pacific funding, Jan–Oct 2026 vs 2025, led by India", icon: "globe" }],
   figures: [
-    { value: "57%", label: "of equity funding outside prediction markets went to North America, Jan–Oct 2026, up from 27% a year earlier, as its funding rose 30% ($1.53B vs $1.18B); 81% including Kalshi and Polymarket" },
-    { value: "−78%", label: "Europe's equity funding, Jan–Oct 2026 vs 2025 ($653M vs $2.99B)" },
-    { value: "2.5x", label: "Asia-Pacific equity funding, Jan–Oct 2026 vs 2025 ($478M vs $188M), across 40 rounds vs 29" },
-    { value: "$382M", label: "raised by Indian sports tech companies in 2026, third behind the US and the UK" },
+    { value: "57%", label: "North America's share of funding outside prediction markets, up from 27%" },
+    { value: "−78%", label: "Europe's funding, Jan–Oct 2026 vs 2025" },
+    { value: "2.5x", label: "Asia-Pacific funding, Jan–Oct 2026 vs 2025" },
+    { value: "$382M", label: "raised in India, third behind the US and the UK" },
   ],
   happening: [
-    "North America took 57% of sports tech equity funding outside prediction markets between January and October 2026, up from 27% in the same months of 2025. North American companies raised $1.53B, 30% more than a year earlier, while Europe's total fell back. Kalshi and Polymarket are both US companies: counted in, North America's share is 81%.",
-    "Europe's record 2025 rested on three rounds: DAZN twice ($1.0B and $827M) and Oura's $900M Series E, together 91% of the region's total. Without them, European funding went from $266M to $653M (+146%). The UK raised $505M of that, including Stats Perform's $275M; the rest of Europe raised $147M, with Sweden the next-largest country at $35M.",
-    "Asia-Pacific raised $478M across 40 rounds, 2.5x the same months of 2025. India drove it: Nazara ($137M across two raises), Ultrahuman ($109M across two rounds), Temple ($54M) and Cult.fit ($47M), mostly fitness and wearables built for a domestic market, even as the real-money gaming ban took three Indian platforms off the unicorn list. Southeast Asia, by contrast, raised $4.3M across two rounds.",
+    "North America raised $1.53B, up 30%, and its share of funding outside prediction markets rose from 27% to 57%. Add Kalshi and Polymarket, both US companies, and it's 81%.",
+    "Europe's 2025 record was three rounds, DAZN twice and Oura's Series E, 91% of the total. Without them Europe grew from $266M to $653M, and the UK raised $505M of that.",
+    "Asia-Pacific raised $478M, driven by India: Nazara, Ultrahuman, Temple and Cult.fit, mostly fitness and wearables for a domestic market, even as the gaming ban took three Indian platforms off the unicorn list.",
   ],
   charts: [
     {
       kind: "group",
       title: "Funding by region, January to October",
-      note: "SportsTechX database, equity, excluding Kalshi and Polymarket (North America with them: $2.82B in 2025, $4.83B in 2026). 2025 and 2026 = January to October. Region by the country of each round.",
+      note: "SportsTechX database, equity, excluding Kalshi and Polymarket. January to October. Region by the country of each round.",
       unit: "usd_m",
       series: ["2025", "2026"],
       rows: [
@@ -321,7 +318,7 @@ const MAP_REDRAWS: TrendDeepDive = {
     {
       kind: "bars",
       title: "Top countries, 2026 funding",
-      note: "SportsTechX database, equity, excluding Kalshi and Polymarket (United States with them: $4.82B). 2026 = January to October.",
+      note: "SportsTechX database, equity, excluding Kalshi and Polymarket. 2026 = January to October.",
       unit: "usd_m",
       items: [
         { label: "United States", value: 1516, highlight: true },
@@ -333,14 +330,14 @@ const MAP_REDRAWS: TrendDeepDive = {
       ],
     },
   ],
-  evidenceTitle: "A recurring pattern",
+  evidenceTitle: "Where the big rounds landed",
   // Gated (Raise / Scout): served by GET /api/reports/gstvcr26/trend-extras.
   evidence: [],
   watch: [],
   meaning: [],
   risks: "",
   narrative:
-    "In 2025 Europe looked like it was catching North America. Three rounds made that year. In 2026 North America is back at 57% of funding outside prediction markets and raised more than a year earlier, Europe's underlying funding grew and sits mostly in the UK, and the fastest-growing region is Asia-Pacific, led by Indian fitness and wearable companies. Where sports tech gets funded is shifting less than the headline shares suggest, and India is the exception.",
+    "Europe's 2025 surge was three rounds, and in 2026 North America took back 57% of funding outside prediction markets. The shift that lasts is India, now the third-largest market, built on fitness and wearables for home users.",
   sources: [
     { label: "TechCrunch (Ultrahuman)", url: "https://techcrunch.com/2026/09/03/qualcomm-backs-ultrahuman-in-70m-round-on-bet-to-turn-smart-rings-into-computers/" },
     { label: "Digital Health News (Ultrahuman)", url: "https://www.digitalhealthnews.com/ultrahuman-bags-inr-400-cr-in-series-c-funding-to-expand-global-wearables-biz" },
@@ -353,9 +350,9 @@ const PREDICTION_MARKETS: TrendDeepDive = {
   id: "prediction-markets",
   bonus: true,
   lead: {
-    title: "Why we count them as sports tech",
+    title: "Why they're in",
     text: [
-      "Sports is the largest category on both exchanges. From July 2024 to July 2026, sports made up 80% of Kalshi's trading volume and 51% of Polymarket's*. That is why, from this report on, we count both companies as sports tech (Fan Tech: Fantasy Sports & Betting).",
+      "Sports made up 80% of Kalshi's trading volume and 51% of Polymarket's* from July 2024 to July 2026. From this report on, we count both as Fan Tech (Fantasy Sports & Betting), for every year from 2022. Neither announced a round in 2022 or 2023; Polymarket announced $125M in 2024.",
     ],
     chart: {
       title: "Trading volume by market category",
@@ -373,10 +370,10 @@ const PREDICTION_MARKETS: TrendDeepDive = {
   title: "THE PREDICTION-MARKET BOOM",
   headline: "Two sports-driven exchanges raised more than the rest of sports tech combined",
   summary:
-    "Kalshi and Polymarket, counted as sports tech for the first time in this report, raised $3.3B from January to October 2026, 55% of all sports tech equity funding. Sports is the largest market on both: 80% of Kalshi's trading volume and 51% of Polymarket's from July 2024 to July 2026. Counted in, funding was roughly flat (−1%); left out, it fell 39%.",
+    "Kalshi and Polymarket, counted as sports tech for the first time, raised $3.3B from January to October 2026, 55% of all sports tech funding. Sports is the biggest market on both exchanges.",
   category: "Fan Tech: Fantasy Sports & Betting (prediction markets) · Newly included in the SportsTechX database in 2026",
   stat: "55%",
-  statLabel: "of sports tech equity funding, Jan–Oct 2026, went to Kalshi and Polymarket ($3.3B of $6.0B)",
+  statLabel: "of sports tech equity funding, Jan–Oct 2026, went to Kalshi and Polymarket ($3.3B of $5.96B)",
   highlights: [{ num: "$3.3B", label: "Raised by prediction markets Kalshi and Polymarket, Jan–Oct 2026: 55% of all sports tech funding", icon: "trending" }],
   icon: "spark",
   figures: [
@@ -386,10 +383,8 @@ const PREDICTION_MARKETS: TrendDeepDive = {
   ],
   happening: [
     "Kalshi and Polymarket let users trade contracts on the outcome of events, and sports is now by far their largest market. In June and July 2026, during the FIFA World Cup, sports trading topped $58B on Kalshi and neared $22B on Polymarket, about four-fifths of their combined volume. Their combined monthly volume doubled from $26B in May to $53B in July.",
-    "Capital followed the volume. Kalshi announced five rounds in 16 months: $185M at a $2B valuation (June 2025), $300M at $5B (October 2025), $1B at $11B (December 2025), $1B at $22B (May 2026) and $1B at $40B (October 2026). Polymarket took $1B from NYSE owner Intercontinental Exchange in October 2025 and $600M more in March 2026, part of a round that closed in April at about $1B with investors including D.E. Shaw and G Squared (reported by The Information and Bloomberg; Polymarket did not comment). In August 2026 a round led by 1789 Capital was reported at a $21B valuation; Polymarket has not announced it, so we count only 1789's reported $300M.",
-    "### New to the data this year",
-    "Until this report we treated prediction markets as financial exchanges. With sports now most of their volume, we count both companies as sports tech (Fan Tech: Fantasy Sports & Betting) for every year from 2022. Neither announced a round in 2022 or 2023; Polymarket announced $125M in 2024. Where a figure elsewhere in this report leaves them out, it says so.",
-    "Counted in, they change the headline. Funding from January to October 2026 was $5.96B, 1% below 2025's $6.01B; without them it was $2.7B, 39% below $4.4B. They hold 4 of the 5 largest rounds of 2026, raise North America's share of funding from 57% to 81%, and Fan Tech's from 30% to 69%.",
+    "Capital followed. Kalshi raised five times in 16 months, from a $2B to a $40B valuation. Polymarket took about $2B from ICE and others, plus a reported $300M round led by 1789 Capital.",
+    "Counted in, they change the headline: funding from January to October 2026 was $5.96B, 1% below 2025's $6.00B, against a 39% fall without them. They hold 4 of the 5 largest rounds of 2026 and raise North America's share of funding from 57% to 81%.",
   ],
   charts: [
     {
@@ -399,8 +394,8 @@ const PREDICTION_MARKETS: TrendDeepDive = {
       unit: "usd_m",
       series: ["2025", "2026"],
       rows: [
-        { label: "All sports tech", values: [6008, 5964], displays: ["$6.01B", "$5.96B"] },
-        { label: "Without Kalshi and Polymarket", values: [4373, 2664], displays: ["$4.4B", "$2.7B"] },
+        { label: "All sports tech", values: [6001, 5964], displays: ["$6.00B", "$5.96B"] },
+        { label: "Without Kalshi and Polymarket", values: [4366, 2664], displays: ["$4.4B", "$2.7B"] },
         { label: "Kalshi and Polymarket", values: [1635, 3300], displays: ["$1.6B", "$3.3B"] },
       ],
     },
@@ -410,9 +405,9 @@ const PREDICTION_MARKETS: TrendDeepDive = {
       note: "SportsTechX database, equity, January to October. Polymarket's Mar–Apr round: ICE's announced $600M plus about $400M from other investors reported by Bloomberg. 1789 Capital's $300M was reported by the press; Polymarket has not announced it.",
       unit: "usd_m",
       items: [
-        { label: "Kalshi, Series G (Oct)", value: 1000, display: "$1.0B", highlight: true },
-        { label: "Kalshi, Series F (May)", value: 1000, display: "$1.0B", highlight: true },
-        { label: "Polymarket, ICE and others (Mar–Apr)", value: 1000, display: "$1.0B", highlight: true },
+        { label: "Kalshi, Series G (Oct)", value: 1000, display: "$1B", highlight: true },
+        { label: "Kalshi, Series F (May)", value: 1000, display: "$1B", highlight: true },
+        { label: "Polymarket, ICE and others (Mar–Apr)", value: 1000, display: "$1B", highlight: true },
         { label: "Whoop, Series G (Mar)", value: 575 },
         { label: "Polymarket, 1789 Capital (Aug)", value: 300, highlight: true },
         { label: "Stats Perform (Apr)", value: 275 },
@@ -439,7 +434,7 @@ const PREDICTION_MARKETS: TrendDeepDive = {
   meaning: [],
   risks: "",
   narrative:
-    "Two companies we did not count a year ago raised more in 2026 than the rest of sports tech combined. Sports became the main thing people trade on Kalshi and Polymarket, and investors priced that in: Kalshi went from a $2B to a $40B valuation in 16 months. Whether that makes prediction markets sports tech's new growth engine or a regulatory bet will be decided in courts as much as by users.",
+    "Two companies we did not count a year ago raised more in 2026 than the rest of sports tech combined, and Kalshi went from a $2B to a $40B valuation in 16 months. Whether prediction markets become sports tech's growth engine will be decided in courts as much as by users.",
   sources: [
     { label: "Pew Research Center (May 2026)", url: "https://www.pewresearch.org/short-reads/2026/05/27/trading-volume-on-prediction-markets-has-soared-in-recent-months/" },
     { label: "Pew Research Center (Sep 2026)", url: "https://www.pewresearch.org/short-reads/2026/09/23/prediction-markets-trading-volume-doubled-between-may-and-july-largely-driven-by-sports/" },

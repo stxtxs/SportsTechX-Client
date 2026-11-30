@@ -16,7 +16,7 @@ import { BRAND } from "./brand";
 import { getCountryFlag } from "./flags";
 import { companyLogoSrc } from "./logos";
 import { qk } from "@/lib/query-keys";
-import { money } from "./format";
+import { money, trimZero } from "./format";
 import { SECTOR_LABEL } from "./sector-labels";
 import {
   SECTOR_COLORS, STATUS_LABELS, UNICORNS_2025_COUNT, UNICORNS_2025_VALUE_B,
@@ -117,7 +117,7 @@ function MoversChart({ list, t }: { list: Mover[]; t: SectionTheme }) {
               <div style={{ position: "relative", height: 16 }}>
                 <div style={{ position: "absolute", left: "50%", top: -2, bottom: -2, width: 1, background: t.border }} />
                 <div style={{ position: "absolute", top: 2, height: 12, borderRadius: 2, background: up ? UP : DOWN, width: w, ...(up ? { left: "50%" } : { right: "50%" }) }} />
-                <div style={{ position: "absolute", top: 0, fontFamily: MONO, fontSize: 12, color: up ? UP : DOWN, ...(up ? { right: 0 } : { left: 0 }) }}>{up ? "+" : ""}{m.delta.toFixed(1)}</div>
+                <div style={{ position: "absolute", top: 0, fontFamily: MONO, fontSize: 12, color: up ? UP : DOWN, ...(up ? { right: 0 } : { left: 0 }) }}>{up ? "+" : ""}{trimZero(m.delta.toFixed(1))}</div>
               </div>
             </div>
           );
@@ -173,7 +173,7 @@ function UnicornList({ rows, links, t, showAll, isPdf }: { rows: (Unicorn & { ra
       {visible.map((r) => {
         const link = links.get(r.domain);
         const delta = r.val2025 === null ? null : Math.round((r.val2026 - r.val2025) * 10) / 10;
-        const deltaText = delta === null ? "NEW" : r.prevCorrected || delta === 0 ? "" : `${delta > 0 ? "+" : ""}${delta.toFixed(1)}`;
+        const deltaText = delta === null ? "NEW" : r.prevCorrected || delta === 0 ? "" : `${delta > 0 ? "+" : ""}${trimZero(delta.toFixed(1))}`;
         const raised = link && link.total_raised_m > 0 ? ` · ${money(link.total_raised_m, "USD")} raised` : "";
         return (
           <div key={r.name} title={`${r.basis}${raised}`} style={{ display: "grid", gridTemplateColumns: "22px 28px 1fr auto 44px", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: `1px solid ${t.border}`, breakInside: "avoid" }}>

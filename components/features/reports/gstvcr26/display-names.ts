@@ -13,7 +13,26 @@ const NAME_FIXES: Record<string, string> = {
   Tickpick: "TickPick",
   Openbet: "OpenBet",
   "iFit - fitness technology": "iFit",
+  "Penn National Gaming": "PENN Entertainment",
+  Quintevents: "QuintEvents",
+  "Sao Paulo": "São Paulo",
 };
+
+/** Buyer-side names: shown when the company is the acquirer. */
+const ACQUIRER_FIXES: Record<string, string> = {
+  "Disney Streaming (Formerly BAMTECH)": "Disney",
+};
+/** Seller-side names: shown when the company is the one bought. */
+const ACQUIREE_FIXES: Record<string, string> = {
+  "Disney Streaming (Formerly BAMTECH)": "Disney Streaming",
+};
+
+/** "Sports Merchandise Platform" → "Sports merchandise platform"; acronyms (NFL, AI) stay. */
+function sentenceCase(d: string): string {
+  const words = d.split(" ");
+  if (words.length < 2 || !words.every((w) => /^[A-Z]/.test(w))) return d;
+  return words.map((w, i) => (i === 0 || w === w.toUpperCase() ? w : w.toLowerCase())).join(" ");
+}
 
 /** Short labels for companies whose database description is a full sentence (by name as shown). */
 const DESCRIPTION_LABELS: Record<string, string> = {
@@ -42,6 +61,11 @@ export function fixLiveNames<T>(v: T): T {
   if (v && typeof v === "object") {
     const out = Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, x]) => [k, fixLiveNames(x)])) as Record<string, unknown>;
     if (typeof out.name === "string" && "description" in out && DESCRIPTION_LABELS[out.name]) out.description = DESCRIPTION_LABELS[out.name];
+    else if (typeof out.description === "string") out.description = sentenceCase(out.description);
+    if (typeof out.acquirer_name === "string" && ACQUIRER_FIXES[out.acquirer_name]) out.acquirer_name = ACQUIRER_FIXES[out.acquirer_name];
+    if (typeof out.acquiree_name === "string" && ACQUIREE_FIXES[out.acquiree_name]) out.acquiree_name = ACQUIREE_FIXES[out.acquiree_name];
+    // Hulu's record has the state, not the city.
+    if (out.acquiree_name === "Hulu" && out.acquiree_city === "California") out.acquiree_city = "Santa Monica";
     return out as T;
   }
   return v;

@@ -1,13 +1,16 @@
 /**
  * GSTVCR26 number formats (Nov 2026): every dollar amount and percentage the
- * report computes is shown to exactly one decimal place, whatever the unit.
- *   money(12979) → "$13.0B" · money(412) → "$412.0M" · money(3.4) → "$3.4M"
+ * report computes is rounded to one decimal place; a trailing ".0" is dropped.
+ *   money(12979) → "$13B" · money(412) → "$412M" · money(3.4) → "$3.4M"
  *   pctText(57.64) → "57.6%"
  * Amounts arrive in millions of the selected report currency (USD or EUR). Editorial copy (quotes, prices, CMS text)
  * is left as written.
  */
 
 const ONE_DECIMAL = { minimumFractionDigits: 1, maximumFractionDigits: 1 } as const;
+
+/** Drops a trailing ".0" ("$412.0M" to "$412M", "2,330.0" to "2,330"). */
+export const trimZero = (s: string): string => s.replace(/\.0(?!\d)/g, "");
 
 /** Round to one decimal place, as a number. */
 export const round1 = (n: number): number => Math.round(n * 10) / 10;
@@ -26,13 +29,13 @@ export const currencySymbol = (c: ReportCurrency = current): string => SYMBOL[c]
 /** "$13.0B" from 1,000M up, "$412.0M" below. Pass `cur` for figures that stay in one currency. */
 export function money(m: number, cur: ReportCurrency = current): string {
   const sym = SYMBOL[cur];
-  if (Math.abs(m) >= 1000) return `${sym}${(m / 1000).toFixed(1)}B`;
-  return `${sym}${m.toFixed(1)}M`;
+  if (Math.abs(m) >= 1000) return trimZero(`${sym}${(m / 1000).toFixed(1)}B`);
+  return trimZero(`${sym}${m.toFixed(1)}M`);
 }
 
 /** A millions figure for columns already headed "($M)": "1,234.0". */
 export function millions(m: number): string {
-  return m.toLocaleString('en-US', ONE_DECIMAL);
+  return trimZero(m.toLocaleString('en-US', ONE_DECIMAL));
 }
 
 /** part as a share of whole, rounded to one decimal (0 when whole is 0). */
@@ -42,5 +45,5 @@ export function pctOf(part: number, whole: number): number {
 
 /** A percentage value (already ×100) as "57.6%". */
 export function pctText(n: number): string {
-  return `${n.toFixed(1)}%`;
+  return trimZero(`${n.toFixed(1)}%`);
 }

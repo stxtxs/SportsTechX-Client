@@ -122,7 +122,7 @@ const FULL_STACK: TrendDeepDive = {
       items: [
         { label: "2022", value: 58 },
         { label: "2023", value: 81 },
-        { label: "2024", value: 67 },
+        { label: "2024", value: 66 },
         { label: "2025", value: 86 },
         { label: "2026", value: 84, highlight: true },
       ],

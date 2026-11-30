@@ -618,7 +618,7 @@ export const GSTVCR26_GATED_BLOCKS = {
   },
   trendExtras: {
     tiers: ['raise', 'scout'],
-    message: 'The recurring pattern behind this trend, the companies to watch, what it means for investors and founders, and the risks.',
+    message: 'The deals behind this trend, the companies to watch, what it means for investors and founders, and the risks.',
   },
   unicornDetail: {
     tiers: ['raise', 'scout'],

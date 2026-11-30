@@ -453,29 +453,11 @@ const PREDICTION_MARKETS: TrendDeepDive = {
     },
   ],
   evidenceTitle: "How the money came in",
-  evidence: [
-    { who: "Kalshi", what: "$185M led by Paradigm at $2B", date: "Jun 2025", why: "First sports-led growth round" },
-    { who: "Polymarket", what: "$1B from Intercontinental Exchange", date: "Oct 2025", why: "A stock-exchange owner buys in" },
-    { who: "Kalshi", what: "$1B Series E led by Paradigm at $11B", date: "Dec 2025", why: "Valuation more than doubles in two months" },
-    { who: "Polymarket", what: "$600M more from ICE", date: "Mar 2026", why: "ICE completes its commitment" },
-    { who: "Kalshi", what: "$1B Series F led by Coatue at $22B", date: "May 2026", why: "Crossover funds arrive" },
-    { who: "Kalshi", what: "$1B Series G led by Wellington and Sequoia at $40B", date: "Oct 2026", why: "Largest sports tech round of 2026" },
-  ],
-  watch: [
-    { name: "Kalshi", country: "US", note: "Most valuable company in this report; Bloomberg reported talks at $65B in November 2026" },
-    { name: "Polymarket", country: "US", note: "ICE-backed; US users rose from 4% to 39% of its volume between January and July 2026 (Pew)" },
-    { name: "Novig", country: "US", note: "Sports prediction exchange, reported at $2B in September 2026" },
-    { name: "Underdog", country: "US", note: "Bought by IG Group for up to $1.3B to push into US prediction markets" },
-    { name: "Sportradar", country: "Switzerland", note: "Data supplier to prediction markets" },
-    { name: "Genius Sports", country: "UK", note: "Official league data plus betting media since buying Legend" },
-  ],
-  meaning: [
-    "One category now moves the whole funding total. Read 2026 with and without prediction markets: the two tell different stories.",
-    "Prediction markets are becoming buyers of what sports tech already sells: official data, integrity services, odds and fan audiences.",
-    "These valuations rest on volume that doubled in two months and on a legal position that is still being argued. Investors are pricing a regulatory outcome as much as a user base.",
-  ],
-  risks:
-    "Regulation: state gaming regulators dispute whether sports event contracts are gambling, and court rulings could restrict them. Volume is seasonal and event-driven. Both companies list markets outside sport, and their valuations cover the whole business. Polymarket's 2026 round beyond ICE's $600M was reported but not announced.",
+  // Gated: served by GET /api/reports/gstvcr26/trend-extras
+  evidence: [],
+  watch: [],
+  meaning: [],
+  risks: "",
   narrative:
     "Two companies we did not count a year ago raised more in 2026 than the rest of sports tech combined. Sports became the main thing people trade on Kalshi and Polymarket, and investors priced that in: Kalshi went from a $2B to a $40B valuation in 16 months. Whether that makes prediction markets sports tech's new growth engine or a regulatory bet will be decided in courts as much as by users.",
   sources: [

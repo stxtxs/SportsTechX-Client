@@ -1165,7 +1165,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   const trendExtrasAccess = useGstvcr26BlockAccess("trendExtras", preview);
   const { data: trendExtras } = useSWR<Record<string, Pick<TrendDeepDive, "evidence" | "watch" | "meaning" | "risks">>>(trendExtrasAccess === true ? qk.reports.gstvcr26TrendExtras() : null);
   /** Trends whose evidence, watch list, meaning and risks are gated (they ship empty in trend-content.ts). */
-  const GATED_TRENDS = ["wrist-to-wall-street", "map-redraws"];
+  const GATED_TRENDS = ["wrist-to-wall-street", "map-redraws", "prediction-markets"];
   const withExtras = (trend: TrendDeepDive): TrendDeepDive => (trendExtras?.[trend.id] ? { ...trend, ...trendExtras[trend.id] } : trend);
   const trendGate = (trend: TrendDeepDive): React.ReactNode =>
     GATED_TRENDS.includes(trend.id) && trendExtrasAccess === false

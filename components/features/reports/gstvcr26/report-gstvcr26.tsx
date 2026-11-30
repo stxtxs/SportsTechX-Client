@@ -43,7 +43,7 @@ import * as topojsonClient from "topojson-client";
 import { geoMercator, geoPath } from "d3-geo";
 import { Users, Building2, Activity, Bot, Trophy, TrendingUp, Lightbulb, BarChart3, Landmark, Globe, Menu, X } from "lucide-react";
 // Report icons follow the brand set: heroicons outline, 24px grid, 1.5 stroke (STX guidelines 01.14).
-import { ArrowsPointingInIcon, ClockIcon, PaperAirplaneIcon, CurrencyDollarIcon, SparklesIcon, UserGroupIcon, GlobeAltIcon, ArrowTrendingUpIcon, ArrowTrendingDownIcon, MinusCircleIcon, ArrowsRightLeftIcon } from "@heroicons/react/24/outline";
+import { ArrowsPointingInIcon, ClockIcon, PaperAirplaneIcon, CurrencyDollarIcon, SparklesIcon, UserGroupIcon, GlobeAltIcon, ArrowTrendingUpIcon, ArrowTrendingDownIcon, MinusCircleIcon, ArrowsRightLeftIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import { INNOVATORS_DATA } from "../gster26/data/gster26-innovators-data";
 import { getCountryFlag } from "./flags";
 import { countryToIso } from "@/lib/countries";
@@ -1156,6 +1156,8 @@ export default function ReportGSTVCR26({ content, preview = false }: {
     return canvas.toDataURL("image/png");
   };
   const [fundingRegion, _setFundingRegion]       = useState<RegionCode | null>(null);
+  /** Collapsible charts in the data section: only the lead chart starts open (the PDF opens all). */
+  const [openCharts, setOpenCharts] = useState<Record<string, boolean>>({ valueByYear: true });
   const setFundingRegion = (v: RegionCode | null) => { _setFundingRegion(v); trackVCR26("region_filter", { filter: "funding", region: v || "global" }); };
   const [maAcquireeRegion, _setMaAcquireeRegion] = useState<RegionCode | null>(null);
   const setMaAcquireeRegion = (v: RegionCode | null) => { _setMaAcquireeRegion(v); trackVCR26("region_filter", { filter: "ma_acquiree", region: v || "global" }); };
@@ -1299,7 +1301,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   const [activeDot, setActiveDot] = useState(0);
   /* Stable randomised exit directions for hero + 6 sections (assigned once per page load) */
   const exitDirsRef = useRef<number[]>(Array.from({ length: 9 }, () => (Math.random() > 0.5 ? 1 : -1)));
-  useReveal(`${isDark}-${currency}-${valueMode}-${watchTab}-${fundingRegion}-${maAcquireeRegion}-${maAcquirerRegion}-${fundingYear}-${maYear}-${isLoading}`);
+  useReveal(`${isDark}-${currency}-${valueMode}-${watchTab}-${fundingRegion}-${maAcquireeRegion}-${maAcquirerRegion}-${fundingYear}-${maYear}-${isLoading}-${Object.keys(openCharts).filter(k => openCharts[k]).join(",")}`);
 
   /* Preview: the editor asks to jump to the part being edited. Uses Lenis like
      the nav does, so the smooth-scroll position stays in sync. */
@@ -1577,9 +1579,23 @@ export default function ReportGSTVCR26({ content, preview = false }: {
     </div>
   );
 
-  const fundingHeader = (text: string, size = "clamp(26px,3vw,40px)", extra?: React.ReactNode) => (
+  const chartOpen = (key: string) => isPdf || !!openCharts[key];
+  /** Chart heading; with a key it is a button that opens and closes the chart. */
+  const chartTitle = (text: string, size: string, key?: string) => {
+    const h = <h2 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: size, lineHeight: 0.92, color: t.titleColor, margin: 0 }}>{text}</h2>;
+    if (!key || isPdf) return h;
+    const open = chartOpen(key);
+    return (
+      <button type="button" aria-expanded={open} onClick={() => { setOpenCharts(o => ({ ...o, [key]: !open })); trackVCR26("tab_switch", { tab: "chart", value: `${key}:${open ? "close" : "open"}` }); }}
+        style={{ display: "inline-flex", alignItems: "center", gap: 10, background: "none", border: "none", padding: 0, margin: 0, cursor: "pointer", textAlign: "left", font: "inherit", color: "inherit" }}>
+        {h}
+        <ChevronDownIcon aria-hidden="true" strokeWidth={1.5} style={{ width: 24, height: 24, flexShrink: 0, color: t.textMuted, transform: open ? "rotate(180deg)" : "none", transition: "transform 0.2s" }} />
+      </button>
+    );
+  };
+  const fundingHeader = (text: string, size = "clamp(26px,3vw,40px)", extra?: React.ReactNode, key?: string) => (
     <div style={{ display: "flex", alignItems: "flex-end", gap: 16, flexWrap: "wrap", marginBottom: 0 }}>
-      <h2 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: size, lineHeight: 0.92, color: t.titleColor, margin: 0 }}>{text}</h2>
+      {chartTitle(text, size, key)}
       <YearPill />
       {extra}
     </div>
@@ -1654,10 +1670,16 @@ export default function ReportGSTVCR26({ content, preview = false }: {
     </div>
   );
 
-  const maHeader = (text: string, size = "clamp(26px,3vw,40px)") => (
+  const maHeader = (text: string, size = "clamp(26px,3vw,40px)", key?: string) => (
     <div style={{ display: "flex", alignItems: "flex-end", gap: 16, flexWrap: "wrap", marginBottom: 0 }}>
-      <h2 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: size, lineHeight: 0.92, color: t.titleColor, margin: 0 }}>{text}</h2>
+      {chartTitle(text, size, key)}
       <MaYearPill />
+    </div>
+  );
+  /** The funding continent filter, shown under the heading of every chart it applies to (one shared selection). */
+  const fundingFilter = (
+    <div style={{ marginTop: 20 }}>
+      <ContinentFilterBar value={fundingRegion} onChange={setFundingRegion} t={t} label="Filter by continent" />
     </div>
   );
 
@@ -2539,9 +2561,10 @@ export default function ReportGSTVCR26({ content, preview = false }: {
           {/* ── Lead chart: Total / Funding / M&A by year, 2022 to Oct 2026, global ── */}
           <div style={{ marginTop: 40 }} className="stx-reveal">
             <div style={{ display: "flex", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
-              <h2 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(26px,3vw,40px)", lineHeight: 0.92, color: t.titleColor, margin: 0 }}>{DATA_HEADER.valueByYear ?? DATA_HEADER_DEFAULT.valueByYear}</h2>
+              {chartTitle(DATA_HEADER.valueByYear ?? DATA_HEADER_DEFAULT.valueByYear, "clamp(26px,3vw,40px)", "valueByYear")}
               <MeasureToggle value={valueMode} onChange={setValueMode} labels={measureLabels} t={t} />
             </div>
+            {chartOpen("valueByYear") && (<>
             <SourceBadge chartId="CHART-02" source="deals (equity, excl. debt) + M&A · GROUP BY year · 1 Jan 2022 – 31 Oct 2026 · global" />
             {(() => {
               const bars = valueYearBars(summaryFull?.captionContext, valueMode);
@@ -2560,6 +2583,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 </p>
               </>);
             })()}
+            </>)}
           </div>
 
           {/* ════════════════════════════════════════
@@ -2567,12 +2591,11 @@ export default function ReportGSTVCR26({ content, preview = false }: {
           ════════════════════════════════════════ */}
           <div style={{ marginTop: 72 }}>
             <div>
-              {/* Continent filter */}
-              <ContinentFilterBar value={fundingRegion} onChange={setFundingRegion} t={t} label="Filter by continent" />
-
               {/* CHART-06: Regional Share */}
               <div style={{ marginTop: 24 }} className="stx-reveal">
-                {fundingHeader(DATA_HEADER.regionalShare, "clamp(22px,2.8vw,36px)", measureToggle(regionMode, setRegionMode))}
+                {fundingHeader(DATA_HEADER.regionalShare, "clamp(22px,2.8vw,36px)", measureToggle(regionMode, setRegionMode), "regionalShare")}
+                {chartOpen("regionalShare") && (<>
+                {fundingFilter}
                 <SourceBadge chartId="CHART-06" source="dm_test · SUM(Round_Amount_USD) GROUP BY VC_Report_Region" />
                 <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, margin: "16px 0 16px" }}>
                   {regionMode === "funding" || !bd ? (captions?.regionalShare ?? "") : mixCaption("region", regionMode)}
@@ -2588,11 +2611,14 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                     </div>
                   ))}
                 </div>
+                </>)}
               </div>
 
               {/* CHART-03: Top Countries */}
               <div style={{ marginTop: 72 }} className="stx-reveal">
-                {fundingHeader(DATA_HEADER.topCountries, undefined, measureToggle(countryMode, setCountryMode))}
+                {fundingHeader(DATA_HEADER.topCountries, undefined, measureToggle(countryMode, setCountryMode), "topCountries")}
+                {chartOpen("topCountries") && (<>
+                {fundingFilter}
                 <SourceBadge chartId="CHART-03" source="dm_test · SUM(Round_Amount_USD) GROUP BY Country · VC_Date 2022–Oct 2026" />
                 <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, margin: "16px 0 16px" }}>
                   {countryMode === "funding" || !bd ? (captions?.topCountries ?? "") : mixCaption("country", countryMode)}
@@ -2626,6 +2652,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                   );
                 })()}
                 {maNote("M&A counted by the acquired company's region and country.")}
+                </>)}
               </div>
 
               {/* Atlas CTA Banner , same style as ecosystem map */}
@@ -2665,7 +2692,9 @@ export default function ReportGSTVCR26({ content, preview = false }: {
 
               {/* CHART-04: Sector Split */}
               <div style={{ marginTop: 72 }} className="stx-reveal">
-                {fundingHeader(DATA_HEADER.sectorSplit, undefined, measureToggle(sectorMode, setSectorMode))}
+                {fundingHeader(DATA_HEADER.sectorSplit, undefined, measureToggle(sectorMode, setSectorMode), "sectorSplit")}
+                {chartOpen("sectorSplit") && (<>
+                {fundingFilter}
                 <SourceBadge chartId="CHART-04" source="dm_test · SUM(Round_Amount_USD) GROUP BY Sector → Sub-Sector → Sub-Sub-Sector · VC_Date 2022–Oct 2026" />
                 <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, margin: "16px 0 16px" }}>
                   {sectorMode === "funding" || !bd ? (captions?.sectorSplit ?? "") : mixCaption("sector", sectorMode)}
@@ -2701,20 +2730,8 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                   <div style={{ height: 460, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6 }} />
                 )}
                 {maNote(DATA_HEADER.maAttribution ?? DATA_HEADER_DEFAULT.maAttribution)}
+                </>)}
               </div>
-
-              {/* Deal size bands — Raise / Scout only; follows the funding period and continent filter */}
-              <TierGate block="dealSizeBands" bypass={preview} header={<div style={{ marginTop: 72 }}>{fundingHeader(DATA_HEADER.dealSizeBands ?? DATA_HEADER_DEFAULT.dealSizeBands)}</div>} t={t} isMobile={isMobile}>
-                <DealSizeBandsSection
-                  period={fundingYear}
-                  currency={currency}
-                  region={fundingRegion}
-                  header={fundingHeader(DATA_HEADER.dealSizeBands ?? DATA_HEADER_DEFAULT.dealSizeBands)}
-                  caption={DATA_HEADER.dealSizeBandsCaption ?? DATA_HEADER_DEFAULT.dealSizeBandsCaption}
-                  t={t}
-                  isMobile={isMobile}
-                />
-              </TierGate>
 
               {/* Sub-Sector Snapshot — live per sub-sector (all of them in the PDF) */}
               <TierGate block="subSectorSnapshot" bypass={preview} header={fundingHeader(DATA_HEADER.subSectorSnapshot)} t={t} isMobile={isMobile}>
@@ -2722,16 +2739,35 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                   period={fundingYear}
                   currency={currency}
                   region={fundingRegion}
-                  header={fundingHeader(DATA_HEADER.subSectorSnapshot)}
+                  header={fundingHeader(DATA_HEADER.subSectorSnapshot, undefined, undefined, "subSectorSnapshot")}
+                  open={chartOpen("subSectorSnapshot")}
+                  filter={fundingFilter}
                   t={t}
                   isMobile={isMobile}
                   isPdf={isPdf}
                 />
               </TierGate>
 
+              {/* Deal size bands — Raise / Scout only; follows the funding period and continent filter */}
+              <TierGate block="dealSizeBands" bypass={preview} header={<div style={{ marginTop: 72 }}>{fundingHeader(DATA_HEADER.dealSizeBands ?? DATA_HEADER_DEFAULT.dealSizeBands)}</div>} t={t} isMobile={isMobile}>
+                <DealSizeBandsSection
+                  period={fundingYear}
+                  currency={currency}
+                  region={fundingRegion}
+                  header={fundingHeader(DATA_HEADER.dealSizeBands ?? DATA_HEADER_DEFAULT.dealSizeBands, undefined, undefined, "dealSizeBands")}
+                  open={chartOpen("dealSizeBands")}
+                  filter={fundingFilter}
+                  caption={DATA_HEADER.dealSizeBandsCaption ?? DATA_HEADER_DEFAULT.dealSizeBandsCaption}
+                  t={t}
+                  isMobile={isMobile}
+                />
+              </TierGate>
+
               {/* CHART-05: Top Funded Companies — one top-20 list; follows the Equity continent filter (all continents in the PDF) */}
               <div style={{ marginTop: 72 }} className="stx-reveal">
-                {fundingHeader(DATA_HEADER.topFunded)}
+                {fundingHeader(DATA_HEADER.topFunded, undefined, undefined, "topFunded")}
+                {chartOpen("topFunded") && (<>
+                {fundingFilter}
                 <SourceBadge chartId="CHART-05" source="dm_test · SUM(Round_Amount_USD) GROUP BY Name · top 20" />
                 <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, margin: "16px 0 16px" }}>
                   {captions?.topFunded ?? ""}
@@ -2781,6 +2817,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                     </div>
                   );
                 })()}
+                </>)}
               </div>
 
             </div>
@@ -2791,19 +2828,19 @@ export default function ReportGSTVCR26({ content, preview = false }: {
           ════════════════════════════════════════ */}
           <div style={{ marginTop: 88 }}>
             <div>
-              {/* Acquiree + Acquirer continent filters */}
-              <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 24, marginBottom: 12 }}>
-                <ContinentFilterBar value={maAcquireeRegion} onChange={setMaAcquireeRegion} t={t} label="Acquiree continent" />
-                <ContinentFilterBar value={maAcquirerRegion} onChange={setMaAcquirerRegion} t={t} label="Acquirer continent" />
-              </div>
-
               {/* CHART-09: Notable Acquisitions */}
               {(() => {
                 const maDeals = maDealsQuery.data?.topMaDeals || [];
                 const cols09 = isMobile ? "1fr auto" : "1.2fr 150px 1fr 150px 60px 96px";
                 return (
-                  <div style={{ marginTop: 72 }} className="stx-reveal">
-                    {maHeader(DATA_HEADER.notableAcquisitions)}
+                  <div className="stx-reveal">
+                    {maHeader(DATA_HEADER.notableAcquisitions, undefined, "notableAcquisitions")}
+                    {chartOpen("notableAcquisitions") && (<>
+                    {/* Acquiree + Acquirer continent filters */}
+                    <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 24, marginTop: 20 }}>
+                      <ContinentFilterBar value={maAcquireeRegion} onChange={setMaAcquireeRegion} t={t} label="Acquiree continent" />
+                      <ContinentFilterBar value={maAcquirerRegion} onChange={setMaAcquirerRegion} t={t} label="Acquirer continent" />
+                    </div>
                     <SourceBadge chartId="CHART-09" source="ma_test_new · WHERE round_amount_usd > 0 · ORDER BY round_amount_usd DESC · date 2022–Oct 2026" />
                     <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, margin: "16px 0 16px" }}>
                       {captions?.notableAcquisitions ?? ""}
@@ -2848,6 +2885,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                         <div style={{ padding: "24px 20px", fontSize: 16, color: t.textMuted, textAlign: "center" }}>No acquisitions found for the selected period.</div>
                       )}
                     </div>
+                    </>)}
                   </div>
                 );
               })()}
@@ -2876,7 +2914,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
     <div ref={reportContainerRef} data-report-root style={{ background: t.bg, color: t.text, fontFamily: "'new-frank','Open Sans',system-ui,sans-serif", overflowX: "hidden", minHeight: "100vh", transition: "background 0.35s, color 0.35s" }}>
       {/* ── NAV (shared with every custom report — only the section links differ) ── */}
       <ReportNav ref={navRef}
-        items={[{ href: "#dealflow", label: NAV.data }, { href: "#unicorns", label: NAV.unicorns ?? "Unicorns" }, { href: "#trends", label: NAV.insights }, { href: "#ecomap", label: NAV.ecosystem }]}
+        items={[{ href: "#dealflow", label: NAV.data }, { href: "#trends", label: NAV.insights }, { href: "#unicorns", label: NAV.unicorns ?? "Unicorns" }, { href: "#ecomap", label: NAV.ecosystem }]}
         activeIndex={activeDot} isDark={isDark} isMobile={isMobile} hidden={authGateActive || isPdf} theme={t}
         pdf={{ url: GSTVCR26_PDF_URL, file: "GSTVCR26-LITE.pdf", label: NAV.downloadPdf }}
         byline

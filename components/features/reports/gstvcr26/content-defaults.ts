@@ -589,7 +589,7 @@ export const UNICORNS_HEADER_DEFAULT = {
  */
 /** The reorderable page parts between the hero and the closing quote, in page order. */
 /** Innovators and Startups to Watch are not part of the VC report (Nov 2026). */
-export const GSTVCR26_PART_ORDER = ['data', 'unicorns', 'gpBullhound', 'trends', 'ecomap'];
+export const GSTVCR26_PART_ORDER = ['data', 'trends', 'unicorns', 'gpBullhound', 'ecomap'];
 /** Parts never rendered, even if a saved partOrder still lists them. */
 export const GSTVCR26_HIDDEN_PARTS: readonly string[] = ['innovators', 'startups', 'peak', 'ngsc'];
 

@@ -7,7 +7,7 @@
  * Type follows this report (Oswald, Barlow, Space Mono); colour follows the
  * partner's brand through `accent` / `buttonColor`.
  */
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { PartnerFeatureContent } from "./gp-bullhound-content";
 import "./partner-feature.css";
 
@@ -86,9 +86,28 @@ export function PartnerFeature({ content: P, id }: { content: PartnerFeatureCont
         </div>
         <div>
           <h3 className="bmp-label">{P.nextLabel}</h3>
-          <p className="bmp-body">{P.next}</p>
+          <p className="bmp-body">{withLinks(P.next, P.nextLinks)}</p>
         </div>
       </div>
     </section>
   );
+}
+
+/** Splits `text` so each `links[].text` (first occurrence) becomes an outbound link. */
+function withLinks(text: string, links?: { text: string; href: string }[]) {
+  if (!links?.length) return text;
+  const hits = links
+    .map((l) => ({ ...l, at: text.indexOf(l.text) }))
+    .filter((l) => l.at >= 0)
+    .sort((a, b) => a.at - b.at);
+  const out: ReactNode[] = [];
+  let pos = 0;
+  for (const l of hits) {
+    if (l.at < pos) continue;
+    out.push(text.slice(pos, l.at));
+    out.push(<a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">{l.text}</a>);
+    pos = l.at + l.text.length;
+  }
+  out.push(text.slice(pos));
+  return out;
 }

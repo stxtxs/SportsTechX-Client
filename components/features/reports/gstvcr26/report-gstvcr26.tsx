@@ -18,7 +18,7 @@ import { PartnerFeature } from "../benchmark26/partner-feature";
 import { GP_BULLHOUND_DEFAULT } from "../benchmark26/gp-bullhound-content";
 import { ReportAbout, ReportMethodologyNote, ReportCredits } from "../report-kit/report-endmatter";
 import "./gstvcr26-partner.css";
-import { INNOVATOR_RESPONSES_DEFAULT, watchInnovators_DEFAULT, watchPeak_DEFAULT, PEAK_SWC_FINALISTS_DEFAULT, GROUNDBREAKERS_ORGS_DEFAULT, PEAK_PARTNERS_TIER1_DEFAULT, PEAK_PARTNERS_TIER2_DEFAULT, PEAK_PARTNERS_TIER3_DEFAULT, watchStxRecommends_DEFAULT, FEATURED_ARTICLES_DEFAULT, NAV_DEFAULT, HERO_DEFAULT, TRENDS_HEADER_DEFAULT, PEAK_COPY_DEFAULT, INNOVATORS_HEADER_DEFAULT, STARTUPS_HEADER_DEFAULT, NGSC_DEFAULT, DATA_HEADER_DEFAULT, CLOSING_DEFAULT, ABOUT_DEFAULT, METHODOLOGY_DEFAULT, CREDITS_DEFAULT, ECOMAP_DEFAULT, UNICORNS_HEADER_DEFAULT, GSTVCR26_PART_ORDER, GSTVCR26_HIDDEN_PARTS } from './content-defaults';
+import { GSTVCR26_ALLSTARS_FINALIST_LINKS, INNOVATOR_RESPONSES_DEFAULT, watchInnovators_DEFAULT, watchPeak_DEFAULT, PEAK_SWC_FINALISTS_DEFAULT, GROUNDBREAKERS_ORGS_DEFAULT, PEAK_PARTNERS_TIER1_DEFAULT, PEAK_PARTNERS_TIER2_DEFAULT, PEAK_PARTNERS_TIER3_DEFAULT, watchStxRecommends_DEFAULT, FEATURED_ARTICLES_DEFAULT, NAV_DEFAULT, HERO_DEFAULT, TRENDS_HEADER_DEFAULT, PEAK_COPY_DEFAULT, INNOVATORS_HEADER_DEFAULT, STARTUPS_HEADER_DEFAULT, NGSC_DEFAULT, DATA_HEADER_DEFAULT, CLOSING_DEFAULT, ABOUT_DEFAULT, METHODOLOGY_DEFAULT, CREDITS_DEFAULT, ECOMAP_DEFAULT, UNICORNS_HEADER_DEFAULT, GSTVCR26_PART_ORDER, GSTVCR26_HIDDEN_PARTS } from './content-defaults';
 import { TREND_DEEP_DIVES_DEFAULT, type TrendDeepDive } from './trend-content';
 import { TrendDeepDiveBody } from './trend-deep-dive';
 import { UnicornsSection, useUnicornsList } from './unicorns-section';
@@ -2555,7 +2555,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       {/* ── GP BULLHOUND PARTNER FEATURE (same component and copy as the VC Benchmark report) ── */}
       <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px" }}>
         <div className="stx-report gstvcr26-partner">
-          <PartnerFeature id="partner-gp-bullhound" content={ov?.gpBullhound ?? { ...GP_BULLHOUND_DEFAULT, about: GP_BULLHOUND_DEFAULT.about.map(sportsTechCopy), about: [...GP_BULLHOUND_DEFAULT.about, ...GP_BULLHOUND_DEFAULT.achievements.filter(a => a.includes("Market Update"))].map(sportsTechCopy), achievementsLabel: "Recent Sports Tech deals", achievements: GP_BULLHOUND_DEFAULT.achievements.filter(a => !a.includes("Market Update")).map(a => a.startsWith("Advised IMPECT") ? `Advised IMPECT on its sale to Catapult for up to ${money(convert(78, "EUR", currency, 2025))}.` : sportsTechCopy(a)), nextLabel: "The Allstars Awards", next: sportsTechCopy(GP_BULLHOUND_DEFAULT.next), mosaicCaption: { text: "MAGIC AI, winner of the 2026 Allstars Award for Sports Tech Company of the Year", linkText: "MAGIC AI", href: "https://magic.fit/" } }} />
+          <PartnerFeature id="partner-gp-bullhound" content={ov?.gpBullhound ?? { ...GP_BULLHOUND_DEFAULT, about: GP_BULLHOUND_DEFAULT.about.map(sportsTechCopy), about: [...GP_BULLHOUND_DEFAULT.about, ...GP_BULLHOUND_DEFAULT.achievements.filter(a => a.includes("Market Update"))].map(sportsTechCopy), achievementsLabel: "Recent Sports Tech deals", achievements: GP_BULLHOUND_DEFAULT.achievements.filter(a => !a.includes("Market Update")).map(a => a.startsWith("Advised IMPECT") ? `Advised IMPECT on its sale to Catapult for up to ${money(convert(78, "EUR", currency, 2025))}.` : sportsTechCopy(a)), nextLabel: "The Allstars Awards", next: sportsTechCopy(GP_BULLHOUND_DEFAULT.next.replace("Last year's finalists included", "Finalists included")), nextLinks: GSTVCR26_ALLSTARS_FINALIST_LINKS, mosaicCaption: { text: "MAGIC AI, winner of the 2026 Allstars Award for Sports Tech Company of the Year", linkText: "MAGIC AI", href: "https://magic.fit/" } }} />
         </div>
       </div>
     </>),
@@ -2842,7 +2842,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                     <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, margin: "16px 0 16px" }}>
                       {captions?.notableAcquisitions ?? ""}
                     </p>
-                    <div role="table" aria-label="Notable acquisitions" style={{ ...TBL.wrap, marginTop: 24 }}>
+                    <div role="table" aria-label="Top acquisitions" style={{ ...TBL.wrap, marginTop: 24 }}>
                       <div role="row" style={{ ...TBL.head, gridTemplateColumns: cols09 }}>
                         <span role="columnheader">Acquiree</span>{!isMobile && <span role="columnheader">Location</span>}{!isMobile && <span role="columnheader">Acquirer</span>}{!isMobile && <span role="columnheader">Location</span>}{!isMobile && <span role="columnheader">Year</span>}<span role="columnheader" style={{ textAlign: "right" }}>Value</span>
                       </div>

@@ -505,16 +505,16 @@ export const DATA_HEADER_DEFAULT = {
   "fundingToggle": "Funding",
   "maToggle": "M&A",
   "projectionNote": "2026 covers 1 Jan to 31 Oct. The dashed bar is the full-year projection: Jan–Oct ÷ 10 × 12, plus 15% for reporting lag.",
-  "regionalShare": "REGIONAL SHARE OF GLOBAL INVESTMENT",
-  "topCountries": "TOP COUNTRIES BY INVESTMENT",
-  "sectorSplit": "SECTOR SPLIT BY INVESTMENT",
-  "dealSizeBands": "DEAL SIZE BANDS",
+  "regionalShare": "BY REGION",
+  "topCountries": "TOP COUNTRIES",
+  "sectorSplit": "BY SECTOR",
+  "dealSizeBands": "FUNDING ROUND SIZES",
   "dealSizeBandsCaption": "Funding split by round size. Amount and share of disclosed funding on the left, number of rounds on the right. Rounds without a disclosed amount are counted separately.",
   "maAttribution": "M&A is counted by the acquired company's region, country and sector. M&A outside the STX sector framework is left out of the sector view.",
-  "subSectorSnapshot": "SUB-SECTOR SNAPSHOT",
+  "subSectorSnapshot": "INSIDE THE SECTORS",
   "topFunded": "TOP FUNDED COMPANIES",
   "maByYear": "M&A BY YEAR",
-  "notableAcquisitions": "NOTABLE ACQUISITIONS",
+  "notableAcquisitions": "TOP ACQUISITIONS",
   "ctaTitle": "Dive Deeper into the Data",
   "ctaText": "Interactive charts, custom filters, and real-time analytics across every deal, sector, and region",
   "ctaLabel": "OPEN ANALYTICS ",
@@ -602,11 +602,11 @@ export const GSTVCR26_HIDDEN_PARTS: readonly string[] = ['innovators', 'startups
 export const GSTVCR26_GATED_BLOCKS = {
   dealSizeBands: {
     tiers: ['raise', 'scout'],
-    message: 'Deal Size Bands split funding by round size, with the amount and number of rounds in each band.',
+    message: 'Funding Round Sizes split funding by round size, with the amount and number of rounds in each band.',
   },
   subSectorSnapshot: {
     tiers: ['raise', 'scout'],
-    message: 'Sub-Sector Snapshots show funding and rounds by year, segments, business models, top countries and top-funded companies for each sub-sector.',
+    message: 'Inside the Sectors shows funding and rounds by year, the split by sub-sector, business models, top countries and top-funded companies for Athlete, Fan and Executive Tech and for every sub-sector.',
   },
   topFunded11to20: {
     tiers: ['raise', 'scout'],
@@ -653,3 +653,17 @@ export const GSTVCR26_DEFAULTS: Record<string, unknown> = {
   unicornsHeader: UNICORNS_HEADER_DEFAULT,
   innovators: INNOVATORS_DATA,
 };
+
+/** GP Bullhound Allstars finalists named in the partner feature, linked to their websites (checked 30 Nov 2026). */
+export const GSTVCR26_ALLSTARS_FINALIST_LINKS = [
+  { text: "aiball", href: "https://www.aiball.io/" },
+  { text: "bsport", href: "https://pro.bsport.io/" },
+  { text: "Carv", href: "https://getcarv.com/" },
+  { text: "MAGIC AI", href: "https://magic.fit/" },
+  { text: "Mindfly", href: "https://www.mindfly.live/" },
+  { text: "MatchWornShirt", href: "https://www.matchwornshirt.com/" },
+  { text: "Playermaker", href: "https://www.playermaker.com/" },
+  { text: "Sportlight", href: "https://www.sportlight.ai/" },
+  { text: "WeWard", href: "https://wewardapp.com/" },
+  { text: "Zenniz", href: "https://zenniz.com/" },
+];

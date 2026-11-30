@@ -267,7 +267,7 @@ export function UnicornsSection({ copy, t, isDark, isMobile, isPdf }: { copy: Un
           </div>
           <div style={card(t)}>
             {!isPdf && (
-              <div role="tablist" aria-label="Filter by continent" style={{ display: "flex", gap: 4, flexWrap: isMobile ? "wrap" : "nowrap", marginBottom: 8 }}>
+              <div role="tablist" aria-label="Filter by region" style={{ display: "flex", gap: 4, flexWrap: isMobile ? "wrap" : "nowrap", marginBottom: 8 }}>
                 {tabs.map((x) => (
                   <button key={x.key} type="button" role="tab" aria-selected={tab === x.key} onClick={() => pick(x.key)} style={tabStyle(tab === x.key)}>
                     {x.key === "North America" ? "N. America" : x.key === "South America" ? "S. America" : x.key} {x.count}

@@ -53,7 +53,7 @@ import { ReportNav } from "../report-nav";
 import { dataInFullCaptions } from "./captions";
 import { companyLogoSrc, websiteHref } from "./logos";
 import { SubSectorSnapshotSection } from "./sub-sector-snapshot";
-import { GateCard, TierGate, useGstvcr26BlockAccess } from "./tier-gate";
+import { GateCard, ProductMark, TierGate, useGstvcr26BlockAccess, useGstvcr26PaidAccess } from "./tier-gate";
 import { DealSizeBandsSection } from "./deal-size-bands";
 import { toReportSectorKeys } from "./sector-keys";
 import { renameSectorLabels } from "./sector-labels";
@@ -1164,6 +1164,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   /* Trends 2 and 3: the gated parts come from the server, fetched only with access
      (the endpoint answers 402 otherwise, which would open the upgrade modal). */
   const trendExtrasAccess = useGstvcr26BlockAccess("trendExtras", preview);
+  const paidAccess = useGstvcr26PaidAccess(preview);
   const { data: trendExtras } = useSWR<Record<string, Pick<TrendDeepDive, "evidence" | "watch" | "meaning" | "risks">>>(trendExtrasAccess === true ? qk.reports.gstvcr26TrendExtras() : null);
   /** Trends whose evidence, watch list, meaning and risks are gated (they ship empty in trend-content.ts). */
   const GATED_TRENDS = ["wrist-to-wall-street", "map-redraws", "prediction-markets"];
@@ -1221,6 +1222,9 @@ export default function ReportGSTVCR26({ content, preview = false }: {
      defaults (same key as Data In Full on first load, so one request), so the
      reader's filters further down never change the headline numbers. */
   const { data: summaryFull } = useSWR<LiveDataInFull>(["/api/reports/gstvcr26/data-in-full", { fundingPeriod: "last5", maPeriod: "last5", fundingRegion: undefined, acquireeRegion: undefined, acquirerRegion: undefined, currency }]);
+  /* By Year with the Overview Region filter: funding by the company's region, M&A by the
+     acquired company's region (as in By Region). Fetched only when a region is picked. */
+  const { data: yearRegionFull } = useSWR<LiveDataInFull>(fundingRegion ? ["/api/reports/gstvcr26/data-in-full", { fundingPeriod: "last5", maPeriod: "last5", fundingRegion, acquireeRegion: fundingRegion, acquirerRegion: undefined, currency }] : null);
   const { data: ecoLists } = useSWR<{ investors: unknown[]; initiatives: unknown[]; programs: unknown[] }>(["/api/reports/gstvcr26/ecosystem-map"]);
   const { data: unicornsList } = useUnicornsList();
   const summaryCards = useMemo(() => buildSummaryCards(
@@ -2628,21 +2632,21 @@ export default function ReportGSTVCR26({ content, preview = false }: {
           {filterLine(<>
             {filterField("Show", <MeasureToggle value={valueMode} onChange={setValueMode} labels={measureLabels} t={t} />)}
             {filterField("Period", <PeriodToggle value={fundingYear} onChange={setFundingYear} />)}
-            {filterField("Continent", <ContinentFilterBar value={fundingRegion} onChange={setFundingRegion} t={t} flush />)}
-          </>, "By Year always shows every year from 2022, worldwide: only Show applies to it.")}
+            {filterField("Region", <ContinentFilterBar value={fundingRegion} onChange={setFundingRegion} t={t} flush />)}
+          </>)}
 
           {/* ── Lead chart: Total / Funding / M&A by year, 2022 to Oct 2026, global ── */}
           <div style={{ marginTop: 40 }} className="stx-reveal">
             {chartRow("valueByYear", DATA_HEADER.valueByYear ?? DATA_HEADER_DEFAULT.valueByYear,
               <div style={{ display: "flex", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
                 {chartTitle(DATA_HEADER.valueByYear ?? DATA_HEADER_DEFAULT.valueByYear, "clamp(26px,3vw,40px)")}
-                <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1, color: t.textMuted, border: `1px dashed ${t.border}`, borderRadius: 14, padding: "4px 12px", alignSelf: "center" }}>All years · worldwide</span>
+                <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1, color: t.textMuted, border: `1px dashed ${t.border}`, borderRadius: 14, padding: "4px 12px", alignSelf: "center" }}>All years · {fundingRegion ? (regionLabels[fundingRegion] ?? fundingRegion) : "worldwide"}</span>
               </div>
             )}
             {chartOpen("valueByYear") && (<>
             <SourceBadge chartId="CHART-02" source="deals (equity, excl. debt) + M&A · GROUP BY year · 1 Jan 2022 – 31 Oct 2026 · global" />
             {(() => {
-              const bars = valueYearBars(summaryFull?.captionContext, valueMode);
+              const bars = valueYearBars(fundingRegion ? yearRegionFull?.captionContext : summaryFull?.captionContext, valueMode);
               const last = bars.find(b => b.year === PARTIAL_YEAR);
               const prev = bars.find(b => b.year === PARTIAL_YEAR - 1);
               const what = valueMode === "funding" ? "funding" : valueMode === "ma" ? "disclosed M&A value" : "funding and disclosed M&A value";
@@ -2775,7 +2779,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
           {groupOpen("funding") && (<>
           {filterLine(<>
             {filterField("Period", <PeriodToggle value={fbYear} onChange={setFbYear} />)}
-            {filterField("Continent", <ContinentFilterBar value={fbRegion} onChange={setFbRegion} t={t} flush />)}
+            {filterField("Region", <ContinentFilterBar value={fbRegion} onChange={setFbRegion} t={t} flush />)}
           </>, "Funding rounds only, so there is no Total / M&A switch here.")}
 
               {/* Inside the Sectors — live per sector and sub-sector (all of them in the PDF) */}
@@ -2867,12 +2871,12 @@ export default function ReportGSTVCR26({ content, preview = false }: {
           </>)}
 
           {/* ════ GROUP 3: M&A (Top Acquisitions) ════ */}
-          {groupHead("ma", "03 / 03", "M&A", "The largest acquisitions with a disclosed value.")}
+          {groupHead("ma", "03 / 03", "M&A Breakdown", "The largest acquisitions with a disclosed value.")}
           {groupOpen("ma") && (<>
           {filterLine(<>
             {filterField("Period", <PeriodToggle value={maYear} onChange={setMaYear} />)}
-            {filterField("Acquiree continent", <ContinentFilterBar value={maAcquireeRegion} onChange={setMaAcquireeRegion} t={t} flush />)}
-            {filterField("Acquirer continent", <ContinentFilterBar value={maAcquirerRegion} onChange={setMaAcquirerRegion} t={t} flush />)}
+            {filterField("Acquiree region", <ContinentFilterBar value={maAcquireeRegion} onChange={setMaAcquireeRegion} t={t} flush />)}
+            {filterField("Acquirer region", <ContinentFilterBar value={maAcquirerRegion} onChange={setMaAcquirerRegion} t={t} flush />)}
           </>)}
               {/* CHART-09: Top Acquisitions */}
               {(() => {
@@ -2952,11 +2956,13 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             <img src="/landing/atlas-wordmark-white.svg" alt="SportsTechX Atlas" style={{ width: isMobile ? 120 : 160, opacity: 0.9, position: "relative", zIndex: 1, flexShrink: 0, objectFit: "contain" }} />
             <div style={{ position: "relative", zIndex: 1, textAlign: isMobile ? "center" : "left", flex: isMobile ? "0 1 auto" : "1 1 260px", minWidth: 0, maxWidth: 520 }}>
               <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 26, color: "#fff", lineHeight: 1.2, marginBottom: 4 }}>{DATA_HEADER.ctaTitle}</div>
-              <div style={{ fontSize: isMobile ? 12 : 12, color: "rgba(255,255,255,0.6)" }}>
-                {DATA_HEADER.ctaText}
+              <div style={{ fontSize: isMobile ? 14 : 16, color: "rgba(255,255,255,0.75)", lineHeight: 1.5 }}>
+                {paidAccess
+                  ? <>{DATA_HEADER.ctaTextPaid ?? DATA_HEADER_DEFAULT.ctaTextPaid}</>
+                  : <>{DATA_HEADER.ctaTextExplore ?? DATA_HEADER_DEFAULT.ctaTextExplore} <ProductMark tier="raise" /> and Atlas <ProductMark tier="scout" />.</>}
               </div>
             </div>
-            <a href={DATA_HEADER.ctaUrl} target="_blank" rel="noopener noreferrer" style={{
+            <a href={paidAccess ? DATA_HEADER.ctaUrl : "/solutions"} target="_blank" rel="noopener noreferrer" onClick={() => trackVCR26("atlas_cta_click", { target: paidAccess ? "analytics" : "solutions" })} style={{
               position: "relative", zIndex: 1,
               display: "inline-block", fontFamily: "'Bebas Neue',sans-serif", fontSize: 14, letterSpacing: 2,
               color: "#fff", background: BRAND.pink, textDecoration: "none",
@@ -2966,7 +2972,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             }}
               onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)"; (e.currentTarget as HTMLElement).style.boxShadow = `0 8px 24px ${BRAND.pink}55`; }}
               onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "translateY(0)"; (e.currentTarget as HTMLElement).style.boxShadow = `0 4px 16px ${BRAND.pink}44`; }}
-            >{DATA_HEADER.ctaLabel}</a>
+            >{paidAccess ? DATA_HEADER.ctaLabel : (DATA_HEADER.ctaLabelExplore ?? DATA_HEADER_DEFAULT.ctaLabelExplore)}</a>
           </div>
 
         </div>
@@ -2984,7 +2990,9 @@ export default function ReportGSTVCR26({ content, preview = false }: {
     return [...order.slice(0, at), id, ...order.slice(at)];
   }, savedOrder);
   const partOrder = [...new Set(withNewParts)]
-    .filter((id) => id in PARTS && !GSTVCR26_HIDDEN_PARTS.includes(id));
+    .filter((id) => id in PARTS && !GSTVCR26_HIDDEN_PARTS.includes(id))
+    .filter((id) => id !== "gpBullhound");
+  partOrder.splice(partOrder.includes("unicorns") ? partOrder.indexOf("unicorns") : partOrder.length, 0, "gpBullhound");
 
   return (
     <div ref={reportContainerRef} data-report-root style={{ background: t.bg, color: t.text, fontFamily: "'new-frank','Open Sans',system-ui,sans-serif", overflowX: "hidden", minHeight: "100vh", transition: "background 0.35s, color 0.35s" }}>
@@ -3118,7 +3126,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       {partOrder.map((id) => <React.Fragment key={id}>{PARTS[id]}</React.Fragment>)}
 
       {/* ── METHODOLOGY (shared report template) ── */}
-      <ReportMethodologyNote content={METHODOLOGY} theme={t} isMobile={isMobile} />
+      <ReportMethodologyNote content={METHODOLOGY} theme={t} isMobile={isMobile} collapsible forceOpen={isPdf} />
 
       {/* ── CLOSING QUOTE ───────────────────────────────────────────────── */}
       <div id="closing" style={{ background: isDark ? BRAND.darkTitle : BRAND.grey, padding: isMobile ? "48px 0 32px" : "88px 0 40px" }}>

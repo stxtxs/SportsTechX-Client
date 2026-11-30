@@ -96,7 +96,7 @@ export function UnicornsMap({ continents, selected, onSelect, t, isDark, isPdf }
       {!world ? (
         <div style={{ height: 380, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 3, color: t.textMuted }}>LOADING MAP…</div>
       ) : (
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Unicorns by continent" style={{ width: "100%", height: "auto", display: "block" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Unicorns by region" style={{ width: "100%", height: "auto", display: "block" }}>
           <defs>
             <radialGradient id="unicornOcean" cx="50%" cy="50%" r="70%">
               <stop offset="0%" stopColor={isDark ? "#0e1624" : "#e8f0f8"} />

@@ -517,6 +517,11 @@ export const DATA_HEADER_DEFAULT = {
   "notableAcquisitions": "TOP ACQUISITIONS",
   "ctaTitle": "Dive Deeper into the Data",
   "ctaText": "Interactive charts, custom filters, and real-time analytics across every deal, sector, and region",
+  /** Explore and signed-out readers; the component appends "Atlas Raise and Atlas Scout." */
+  "ctaTextExplore": "See the full report, numbers updated in real time and every deal behind these charts with Atlas",
+  "ctaLabelExplore": "SEE PLANS",
+  /** Raise, Scout and admins: no upgrade link, points to Analytics. */
+  "ctaTextPaid": "See the full report, numbers updated in real time and every deal behind these charts in Analytics, included in your plan.",
   "ctaLabel": "OPEN ANALYTICS ",
   "ctaUrl": "/analytics"
 };
@@ -539,6 +544,16 @@ export const ABOUT_DEFAULT = {
 /** Methodology note at the end of the report (shared ReportMethodologyNote). */
 export const METHODOLOGY_DEFAULT = {
   heading: "Methodology",
+  points: [
+    "Period: sports tech funding rounds and acquisitions announced between 1 January 2022 and 31 October 2026, so 2026 figures cover January to October.",
+    "Comparisons for 2026 are made against January to October 2025, so they compare like for like.",
+    "The full-year 2026 estimate in the first chart is the January–October total ÷ 10 × 12, plus 15% for reporting lag.",
+    "Deals recorded with a year but no exact date are counted as 1 January of that year.",
+    "New this year: the prediction markets Kalshi and Polymarket are counted as sports tech (Fan Tech: Fantasy Sports & Betting) for every year from 2022, because sports is now most of their trading. They add $125M in 2024, $2.6B in 2025 and $2.9B in January–October 2026. Trend figures that leave them out say so, and the bonus trend covers them.",
+    "Currency: amounts are shown in USD or EUR (use the currency toggle). Deals in other currencies are converted to USD at the rate for the deal year; EUR figures use the average USD to EUR rate of each deal's year, the same rates as on Atlas. Unicorn valuations and most figures quoted in the trend articles stay in USD.",
+    "The headline numbers cover the whole period and do not change with the period or region filters.",
+    "As far as possible, we source public-domain information for all deals included.",
+  ],
   intro: "This report covers sports tech funding rounds and acquisitions announced between 1 January 2022 and 31 October 2026, so figures for 2026 cover January to October. Comparisons for 2026 are made against January to October 2025, so they compare like for like. The full-year 2026 estimate in the first chart is the January–October total ÷ 10 × 12, plus 15% for reporting lag. Deals recorded with a year but no exact date are counted as 1 January of that year. New this year: the prediction markets Kalshi and Polymarket are counted as sports tech (Fan Tech: Fantasy Sports & Betting) for every year from 2022, because sports is now most of their trading. They add $125M in 2024, $2.6B in 2025 and $2.9B in January–October 2026; trend figures that leave them out say so, and the bonus trend covers them. Amounts are shown in USD or EUR (use the currency toggle). Deals in other currencies are converted to USD at the rate for the deal year; EUR figures use the average USD to EUR rate of each deal's year, the same rates as on Atlas. Unicorn valuations and most figures quoted in the trend articles stay in USD. The headline numbers cover the whole period and do not change with the period or region filters. As far as possible, we source public-domain information for all deals included.",
   categories: [
     { name: "Funding", description: "Equity rounds raised by sports tech companies. Debt rounds and deals outside sports tech are excluded from every total. Rounds without a disclosed amount count towards the number of rounds only.", color: "#ED1A5E" },
@@ -578,7 +593,7 @@ export const ECOMAP_DEFAULT = {
 export const UNICORNS_HEADER_DEFAULT = {
   eyebrow: "Unicorns",
   title: "THE UNICORN\nCLUB",
-  intro: "49 sports tech companies are valued at $1B or more, worth $271.4B combined. Against last year's 45, five left, three of them Indian fantasy platforms hit by the real-money gaming ban. Three joined on new rounds, and six were added as we widened coverage to prediction markets, ticketing, online gaming and gym operators. Filter the ranking by continent, or click the map.",
+  intro: "49 sports tech companies are valued at $1B or more, worth $271.4B combined. Against last year's 45, five left, three of them Indian fantasy platforms hit by the real-money gaming ban. Three joined on new rounds, and six were added as we widened coverage to prediction markets, ticketing, online gaming and gym operators. Filter the ranking by region, or click the map.",
 };
 
 /**
@@ -610,7 +625,7 @@ export const GSTVCR26_GATED_BLOCKS = {
   },
   topFunded11to20: {
     tiers: ['raise', 'scout'],
-    message: 'See the next ten most-funded sports tech companies for the selected period and continent.',
+    message: 'See the next ten most-funded sports tech companies for the selected period and region.',
   },
   notableMa11to20: {
     tiers: ['raise', 'scout'],

@@ -51,13 +51,32 @@ export function PartnerFeature({ content: P, id }: { content: PartnerFeatureCont
             </ol>
           </div>
         </div>
-        <div className={`bmp-mosaic bmp-mosaic--${Math.min(P.images.length, 3)}`} aria-label={P.mosaicAria}>
-          {P.images.map((img, i) => (
-            <figure key={img.src} className={`bmp-figure${i === 0 ? " bmp-figure--lead" : ""}`}>
-              <img src={img.src} alt={img.alt} loading="lazy" style={{ objectPosition: img.position ?? "center" }} />
-            </figure>
-          ))}
-        </div>
+        {(() => {
+          const mosaic = (
+            <div className={`bmp-mosaic bmp-mosaic--${Math.min(P.images.length, 3)}`} aria-label={P.mosaicAria}>
+              {P.images.map((img, i) => (
+                <figure key={img.src} className={`bmp-figure${i === 0 ? " bmp-figure--lead" : ""}`}>
+                  <img src={img.src} alt={img.alt} loading="lazy" style={{ objectPosition: img.position ?? "center" }} />
+                </figure>
+              ))}
+            </div>
+          );
+          const c = P.mosaicCaption;
+          if (!c) return mosaic;
+          const at = c.linkText && c.href ? c.text.indexOf(c.linkText) : -1;
+          return (
+            <div style={{ minWidth: 0, alignSelf: "start" }}>
+              {mosaic}
+              <p className="bmp-caption">
+                {at < 0 ? c.text : (<>
+                  {c.text.slice(0, at)}
+                  <a href={c.href} target="_blank" rel="noopener noreferrer">{c.linkText}</a>
+                  {c.text.slice(at + c.linkText!.length)}
+                </>)}
+              </p>
+            </div>
+          );
+        })()}
       </div>
 
       <div className="bmp-bottom">

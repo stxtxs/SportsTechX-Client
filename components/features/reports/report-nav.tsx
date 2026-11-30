@@ -12,8 +12,9 @@ import { downloadReport } from '@/lib/report-pdf';
  */
 
 const PINK = '#ED1A5E';
-const PILL = '#f32163';
-const SANS = 'var(--font-space-grotesk), system-ui, sans-serif';
+const PILL = '#ED1A5E';
+const SANS_DEFAULT = 'var(--font-space-grotesk), system-ui, sans-serif';
+const BRAND_MONO = "'CommitMono', 'DM Mono', ui-monospace, monospace";
 
 export type ReportNavItem = { href: string; label: string };
 
@@ -30,23 +31,38 @@ type Props = {
 	pdf?: { url: string; file: string; label?: string; slug?: string };
 	mobileOpen: boolean;
 	onToggleMobile: () => void;
-	onToggleDark: () => void;
+	/** Gets the click, so a report can grow its theme switch from the button (lib/theme-sweep.ts). */
+	onToggleDark: (e: React.MouseEvent<HTMLButtonElement>) => void;
 	onNavigate: (href: string, label: string, mobile: boolean) => void;
 	onDownload?: (mobile: boolean) => void;
+	/** Show "BY SPORTSTECHX" (Bebas Neue, `.stx-byline`) under the Atlas wordmark, as on the landing nav. */
+	byline?: boolean;
+	/** Brand type (STX guidelines 01.9): CommitMono for links and buttons instead of Space Grotesk / DM Mono. */
+	brandType?: boolean;
 };
 
 export const ReportNav = forwardRef<HTMLElement, Props>(function ReportNav(
-	{ items, activeIndex, isDark, isMobile, hidden, theme: t, pdf, mobileOpen, onToggleMobile, onToggleDark, onNavigate, onDownload },
+	{ items, activeIndex, isDark, isMobile, hidden, theme: t, pdf, mobileOpen, onToggleMobile, onToggleDark, onNavigate, onDownload, byline, brandType },
 	navRef,
 ) {
 	const pdfLabel = pdf?.label ?? '↓ Download PDF';
+	const SANS = brandType ? BRAND_MONO : SANS_DEFAULT;
 	const themeLabel = isDark ? 'Switch to light mode' : 'Switch to dark mode';
 	return (
 		<>
-			<nav ref={navRef} style={{ position: 'fixed', top: 'calc(3px + var(--announce-vis, 0px))' /* below the site announcement while on screen */, left: 0, right: 0, zIndex: 100, padding: isMobile ? '12px 16px' : '16px 40px', display: hidden ? 'none' : 'flex', alignItems: 'center', justifyContent: 'space-between', backdropFilter: 'blur(20px)', background: t.navBg, borderBottom: `1px solid ${t.divider}`, gap: 16, transition: 'transform 0.4s cubic-bezier(0.16,1,0.3,1)', willChange: 'transform' }}>
-				<a href="https://www.atlas.sportstechx.com" target="_blank" rel="noopener noreferrer" style={{ lineHeight: 0, flexShrink: 0 }}>
-					<img src={isDark ? '/landing/atlas-wordmark-white.svg' : '/landing/atlas-wordmark-dark.svg'} alt="Atlas" style={{ height: isMobile ? 26 : 34, display: 'block' }} />
-				</a>
+			<nav ref={navRef} style={{ position: 'fixed', top: 'calc(3px + var(--announce-vis, 0px))' /* below the site announcement while on screen */, left: 0, right: 0, zIndex: 100, padding: isMobile ? '12px 16px' : byline ? '12px 40px' : '16px 40px', display: hidden ? 'none' : 'flex', alignItems: 'center', justifyContent: 'space-between', backdropFilter: 'blur(20px)', background: t.navBg, borderBottom: `1px solid ${t.divider}`, gap: 16, transition: 'transform 0.4s cubic-bezier(0.16,1,0.3,1)', willChange: 'transform' }}>
+				{byline ? (
+					<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: isMobile ? 4 : 5, flexShrink: 0 }}>
+						<a href="https://www.atlas.sportstechx.com" target="_blank" rel="noopener noreferrer" style={{ lineHeight: 0 }}>
+							<img src={isDark ? '/landing/atlas-wordmark-white.svg' : '/landing/atlas-wordmark-dark.svg'} alt="Atlas" style={{ height: isMobile ? 22 : 28, display: 'block' }} />
+						</a>
+						<a href="https://sportstechx.com" target="_blank" rel="noopener noreferrer" className="stx-byline" style={{ fontSize: isMobile ? 11 : 13, color: t.textMuted, textDecoration: 'none' }}>By SportsTechX ↗</a>
+					</div>
+				) : (
+					<a href="https://www.atlas.sportstechx.com" target="_blank" rel="noopener noreferrer" style={{ lineHeight: 0, flexShrink: 0 }}>
+						<img src={isDark ? '/landing/atlas-wordmark-white.svg' : '/landing/atlas-wordmark-dark.svg'} alt="Atlas" style={{ height: isMobile ? 26 : 34, display: 'block' }} />
+					</a>
+				)}
 				{!isMobile && (
 					<div className="stx-nav-links" style={{ display: 'flex', gap: 28, flexWrap: 'wrap' }}>
 						{items.map(({ href, label }, i) => {
@@ -73,7 +89,7 @@ export const ReportNav = forwardRef<HTMLElement, Props>(function ReportNav(
 						</button>
 					) : pdf && (
 						<a href={pdf.url} download={pdf.file}
-							style={{ fontFamily: SANS, fontSize: 11, letterSpacing: 1.6, fontWeight: 500, color: '#fff', background: PILL, border: `1px solid ${PILL}`, padding: '8px 18px', textDecoration: 'none', textTransform: 'uppercase', transition: 'opacity 0.2s', borderRadius: 99 }}
+							style={{ fontFamily: SANS, fontSize: brandType ? 12 : 11, letterSpacing: 1.6, fontWeight: 500, color: '#fff', background: brandType ? '#ED1A5E' : PILL, border: `1px solid ${brandType ? '#ED1A5E' : PILL}`, padding: '8px 18px', textDecoration: 'none', textTransform: 'uppercase', transition: 'opacity 0.2s', borderRadius: 99 }}
 							onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.85'; }}
 							onMouseLeave={(e) => { e.currentTarget.style.opacity = '1'; }}
 							onClick={(e) => { if (pdf.slug) { e.preventDefault(); void downloadReport(pdf.slug); } onDownload?.(false); }}>{pdfLabel}</a>
@@ -81,11 +97,11 @@ export const ReportNav = forwardRef<HTMLElement, Props>(function ReportNav(
 				</div>
 			</nav>
 			{isMobile && (
-				<div style={{ position: 'fixed', top: 'calc(52px + var(--announce-vis, 0px))', left: 0, right: 0, zIndex: 99, maxHeight: mobileOpen ? 400 : 0, opacity: mobileOpen ? 1 : 0, overflow: 'hidden', background: t.navBg, backdropFilter: 'blur(20px)', borderBottom: mobileOpen ? `1px solid ${t.divider}` : 'none', transition: 'max-height 0.35s cubic-bezier(0.4,0,0.2,1), opacity 0.3s ease', display: hidden ? 'none' : undefined }}>
+				<div style={{ position: 'fixed', top: `calc(${byline ? 63 : 52}px + var(--announce-vis, 0px))`, left: 0, right: 0, zIndex: 99, maxHeight: mobileOpen ? 400 : 0, opacity: mobileOpen ? 1 : 0, overflow: 'hidden', background: t.navBg, backdropFilter: 'blur(20px)', borderBottom: mobileOpen ? `1px solid ${t.divider}` : 'none', transition: 'max-height 0.35s cubic-bezier(0.4,0,0.2,1), opacity 0.3s ease', display: hidden ? 'none' : undefined }}>
 					<div style={{ padding: '12px 20px', display: 'flex', flexDirection: 'column', gap: 4 }}>
 						{items.map(({ href, label }) => (
 							<a key={href} href={href}
-								style={{ fontSize: 12, letterSpacing: 2, textTransform: 'uppercase', color: t.textMuted, textDecoration: 'none', padding: '10px 0', borderBottom: `1px solid ${t.divider}`, fontFamily: "'DM Mono',monospace", transition: 'color 0.2s' }}
+								style={{ fontSize: 12, letterSpacing: 2, textTransform: 'uppercase', color: t.textMuted, textDecoration: 'none', padding: '10px 0', borderBottom: `1px solid ${t.divider}`, fontFamily: brandType ? BRAND_MONO : "'DM Mono',monospace", transition: 'color 0.2s' }}
 								onClick={(e) => { e.preventDefault(); onNavigate(href, label, true); }}>
 								{label}
 							</a>

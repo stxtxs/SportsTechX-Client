@@ -93,7 +93,7 @@ export function UnicornsMap({ rows, selected, onSelect, t, isDark, isPdf }: {
   return (
     <div style={{ position: "relative", background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 8, overflow: "hidden" }}>
       {!world ? (
-        <div style={{ height: 380, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'DM Mono',monospace", fontSize: 11, letterSpacing: 3, color: t.textMuted }}>LOADING MAP…</div>
+        <div style={{ height: 380, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 3, color: t.textMuted }}>LOADING MAP…</div>
       ) : (
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Unicorns by continent" style={{ width: "100%", height: "auto", display: "block" }}>
           <defs>
@@ -125,7 +125,7 @@ export function UnicornsMap({ rows, selected, onSelect, t, isDark, isPdf }: {
                 <circle cx={x} cy={y} r={r + 2} fill={isSel ? `${BRAND.pink}22` : "rgba(0,0,0,0.18)"} stroke={ring} strokeWidth={isSel ? 2 : 1} />
                 <Pie cx={x} cy={y} r={r} rows={cRows} />
                 <text x={x} y={y + 5} textAnchor="middle" style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: Math.max(14, r * 0.7), fill: "#fff", pointerEvents: "none" }}>{cRows.length}</text>
-                <text x={x} y={y + r + 15} textAnchor="middle" style={{ fontFamily: "'DM Mono',monospace", fontSize: 9, letterSpacing: 1.5, textTransform: "uppercase", fill: isSel ? BRAND.pink : isDark ? "rgba(190,208,227,0.75)" : "rgba(45,59,73,0.75)", pointerEvents: "none" }}>
+                <text x={x} y={y + r + 15} textAnchor="middle" style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", fill: isSel ? BRAND.pink : isDark ? "rgba(190,208,227,0.75)" : "rgba(45,59,73,0.75)", pointerEvents: "none" }}>
                   {c} · {billions(sumValue(cRows))}
                 </text>
               </g>

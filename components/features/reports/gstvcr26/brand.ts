@@ -2,9 +2,12 @@
 /* eslint-disable */
 export const BRAND = {
   pink:      "#ED1A5E",
-  darkTitle: "#2D3B49",
+  darkTitle: "#181C28", // Navy (brand 01.7)
+  night:     "#12141B", // Night
+  cream:     "#F6F0E5", // Cream (not used in this report: the team prefers grey or white)
+  grey:      "#F4F5F7", // Light grey for secondary backgrounds
   peach:     "#FDE1D9",
-  slate:     "#4D5E72",
+  slate:     "#3B435E", // Slate
   lightBlue: "#BED0E3",
   teal:      "#76ADA7",
   tealBright:"#6A9DA9",

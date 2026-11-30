@@ -8,26 +8,31 @@
  */
 import React from "react";
 import { BRAND } from "./brand";
-import { money } from "./format";
+import { money, reportCurrency } from "./format";
+import { convert } from "@/lib/currency";
 import type { TrendChart, TrendDeepDive } from "./trend-content";
+
+/** "{{EUR 78 2025}}" → the amount in the report's currency at that year's average rate ("€78.0M" / "$88.1M"). */
+const fxText = (s: string): string =>
+  s.replace(/\{\{(USD|EUR) ([\d.]+) (\d{4})\}\}/g, (_, cur: string, m: string, y: string) => money(convert(Number(m), cur, reportCurrency(), Number(y))));
 
 type TrendTheme = { bg: string; bgSec: string; bgCard: string; text: string; textMuted: string; border: string; titleColor: string };
 
-const MONO = "'DM Mono',monospace";
+const MONO = "'CommitMono','DM Mono',monospace";
 const DISPLAY = "'Bebas Neue',sans-serif";
 const EARLIER_SERIES = [BRAND.lightBlue, BRAND.slate];
 /** The latest series (the last one) is always pink; earlier ones are muted. */
 const seriesColor = (i: number, count: number): string => (i === count - 1 ? BRAND.pink : EARLIER_SERIES[i % EARLIER_SERIES.length]);
 
 function formatValue(value: number, unit: TrendChart["unit"]): string {
-  if (unit === "usd_m") return money(value);
+  if (unit === "usd_m") return money(value, "USD");
   if (unit === "usd_b") return `$${value.toFixed(1)}B`;
   if (unit === "pct") return `${value}%`;
   return value.toLocaleString("en-US");
 }
 
 const eyebrow = (text: string, color: string = BRAND.teal): React.ReactNode => (
-  <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 3, color, textTransform: "uppercase", marginBottom: 14 }}>{text}</div>
+  <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 3, color, textTransform: "uppercase", marginBottom: 14 }}>{text}</div>
 );
 
 const heading = (text: string, t: TrendTheme): React.ReactNode => (
@@ -43,7 +48,7 @@ function BarsChart({ chart, t }: { chart: Extract<TrendChart, { kind: "bars" }>;
           <div style={{ fontSize: 12, color: t.text, lineHeight: 1.3 }}>{d.label}</div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <div style={{ height: 14, width: `${Math.max((d.value / max) * 100, d.value > 0 ? 2 : 0)}%`, maxWidth: "calc(100% - 64px)", borderRadius: 3, background: d.highlight ? BRAND.pink : BRAND.slate }} />
-            <div style={{ fontFamily: MONO, fontSize: 11, color: d.highlight ? BRAND.pink : t.text, whiteSpace: "nowrap" }}>{d.display ?? formatValue(d.value, chart.unit)}</div>
+            <div style={{ fontFamily: MONO, fontSize: 12, color: d.highlight ? BRAND.pink : t.text, whiteSpace: "nowrap" }}>{d.display ?? formatValue(d.value, chart.unit)}</div>
           </div>
         </div>
       ))}
@@ -60,7 +65,7 @@ function GroupChart({ chart, t }: { chart: Extract<TrendChart, { kind: "group" }
         {chart.series.map((s, i) => (
           <div key={s} style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <div style={{ width: 10, height: 10, borderRadius: 2, background: seriesColor(i, chart.series.length) }} />
-            <span style={{ fontFamily: MONO, fontSize: 10, color: t.textMuted }}>{s}</span>
+            <span style={{ fontFamily: MONO, fontSize: 12, color: t.textMuted }}>{s}</span>
           </div>
         ))}
       </div>
@@ -76,7 +81,7 @@ function GroupChart({ chart, t }: { chart: Extract<TrendChart, { kind: "group" }
                   return (
                     <div key={chart.series[i]} style={{ display: "flex", alignItems: "center", gap: 8 }}>
                       <div style={{ height: 10, width: `${v === null ? 0 : Math.max((v / max) * 100, 2)}%`, maxWidth: "calc(100% - 72px)", borderRadius: 2, background: seriesColor(i, chart.series.length) }} />
-                      <div style={{ fontFamily: MONO, fontSize: 10, color: v === null ? t.textMuted : t.text, whiteSpace: "nowrap" }}>{label}</div>
+                      <div style={{ fontFamily: MONO, fontSize: 12, color: v === null ? t.textMuted : t.text, whiteSpace: "nowrap" }}>{label}</div>
                     </div>
                   );
                 })}
@@ -94,7 +99,7 @@ function ChartCard({ chart, t }: { chart: TrendChart; t: TrendTheme }) {
     <div style={{ background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 10, padding: "20px 20px 16px", breakInside: "avoid" }}>
       {eyebrow(chart.title)}
       {chart.kind === "bars" ? <BarsChart chart={chart} t={t} /> : <GroupChart chart={chart} t={t} />}
-      {chart.note && <div style={{ fontSize: 11, lineHeight: 1.5, color: t.textMuted, marginTop: 14 }}>{chart.note}</div>}
+      {chart.note && <div style={{ fontSize: 12, lineHeight: 1.5, color: t.textMuted, marginTop: 14 }}>{chart.note}</div>}
     </div>
   );
 }
@@ -104,14 +109,14 @@ export function TrendDeepDiveBody({ trend, t, isMobile }: { trend: TrendDeepDive
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 36, textAlign: "left" }}>
       <div>
-        <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 2, color: BRAND.pink, textTransform: "uppercase" }}>{trend.tag}</div>
-        <div style={{ fontFamily: DISPLAY, fontSize: isMobile ? 26 : 36, lineHeight: 1.1, color: t.titleColor, marginTop: 6 }}>{trend.title}: {trend.headline}</div>
-        <p style={{ fontSize: 14, lineHeight: 1.7, color: t.textMuted, marginTop: 8 }}>{trend.summary}</p>
-        <div style={{ fontSize: 11, color: t.textMuted, marginTop: 6, fontFamily: MONO }}>{trend.category}</div>
+        <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 2, color: BRAND.pink, textTransform: "uppercase" }}>{trend.tag}</div>
+        <div style={{ fontFamily: DISPLAY, fontSize: isMobile ? 26 : 36, lineHeight: 1.1, color: t.titleColor, marginTop: 6 }}>{trend.headline ? `${trend.title}: ${trend.headline}` : trend.title}</div>
+        <p style={{ fontSize: 16, lineHeight: 1.7, color: t.textMuted, marginTop: 8 }}>{trend.summary}</p>
+        <div style={{ fontSize: 12, color: t.textMuted, marginTop: 6, fontFamily: MONO }}>{trend.category}</div>
       </div>
 
       {/* Big figures */}
-      <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(4, 1fr)", gap: 12, breakInside: "avoid" }}>
+      <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : `repeat(${Math.min(trend.figures.length, 5)}, 1fr)`, gap: 12, breakInside: "avoid" }}>
         {trend.figures.map((f) => (
           <div key={f.value + f.label} style={{ background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 10, padding: "18px 16px" }}>
             <div style={{ fontFamily: DISPLAY, fontSize: isMobile ? 34 : 44, lineHeight: 1, color: BRAND.pink }}>{f.value}</div>
@@ -122,7 +127,10 @@ export function TrendDeepDiveBody({ trend, t, isMobile }: { trend: TrendDeepDive
 
       <div>
         {heading("What is happening", t)}
-        {trend.happening.map((p, i) => <p key={i} style={{ fontSize: 14, lineHeight: 1.8, color: t.text, marginBottom: 14 }}>{p}</p>)}
+        {trend.happening.map((p, i) =>
+          p.startsWith("### ")
+            ? <div key={i} style={{ fontFamily: DISPLAY, fontSize: 22, color: t.titleColor, margin: "24px 0 10px" }}>{p.slice(4)}</div>
+            : <p key={i} style={{ fontSize: 14, lineHeight: 1.8, color: t.text, marginBottom: 14 }}>{p}</p>)}
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: twoCol, gap: 16 }}>
@@ -137,10 +145,10 @@ export function TrendDeepDiveBody({ trend, t, isMobile }: { trend: TrendDeepDive
               <div key={e.who + e.date} style={{ borderLeft: `3px solid ${BRAND.teal}`, paddingLeft: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
                   <span style={{ fontSize: 13, fontWeight: 600, color: t.titleColor }}>{e.who}</span>
-                  <span style={{ fontFamily: MONO, fontSize: 10, color: t.textMuted, whiteSpace: "nowrap" }}>{e.date}</span>
+                  <span style={{ fontFamily: MONO, fontSize: 12, color: t.textMuted, whiteSpace: "nowrap" }}>{e.date}</span>
                 </div>
-                <div style={{ fontSize: 12, lineHeight: 1.5, color: t.text }}>{e.what}</div>
-                <div style={{ fontSize: 11, lineHeight: 1.5, color: t.textMuted }}>{e.why}</div>
+                <div style={{ fontSize: 12, lineHeight: 1.5, color: t.text }}>{fxText(e.what)}</div>
+                <div style={{ fontSize: 12, lineHeight: 1.5, color: t.textMuted }}>{e.why}</div>
               </div>
             ))}
           </div>
@@ -151,8 +159,8 @@ export function TrendDeepDiveBody({ trend, t, isMobile }: { trend: TrendDeepDive
             {trend.watch.map((w) => (
               <div key={w.name} style={{ background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 8, padding: "12px 12px" }}>
                 <div style={{ fontSize: 13, fontWeight: 600, color: t.titleColor }}>{w.name}</div>
-                <div style={{ fontFamily: MONO, fontSize: 9, letterSpacing: 1, color: BRAND.teal, textTransform: "uppercase", marginTop: 2 }}>{w.country}</div>
-                <div style={{ fontSize: 11, lineHeight: 1.5, color: t.textMuted, marginTop: 6 }}>{w.note}</div>
+                <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 1, color: BRAND.teal, textTransform: "uppercase", marginTop: 2 }}>{w.country}</div>
+                <div style={{ fontSize: 12, lineHeight: 1.5, color: t.textMuted, marginTop: 6 }}>{w.note}</div>
               </div>
             ))}
           </div>
@@ -165,13 +173,13 @@ export function TrendDeepDiveBody({ trend, t, isMobile }: { trend: TrendDeepDive
         <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : `repeat(${trend.meaning.length}, 1fr)`, gap: 20 }}>
           {trend.meaning.map((m, i) => (
             <div key={i}>
-              <div style={{ fontFamily: MONO, fontSize: 11, color: BRAND.pink, marginBottom: 6 }}>{String(i + 1).padStart(2, "0")}</div>
+              <div style={{ fontFamily: MONO, fontSize: 12, color: BRAND.pink, marginBottom: 6 }}>{String(i + 1).padStart(2, "0")}</div>
               <div style={{ fontSize: 13, lineHeight: 1.7, color: t.text }}>{m}</div>
             </div>
           ))}
         </div>
         <div style={{ fontSize: 12, lineHeight: 1.6, color: t.textMuted, marginTop: 18 }}>
-          <span style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 2, color: BRAND.pink, textTransform: "uppercase", marginRight: 8 }}>Risks</span>
+          <span style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 2, color: BRAND.pink, textTransform: "uppercase", marginRight: 8 }}>Risks</span>
           {trend.risks}
         </div>
         <blockquote style={{ margin: "24px 0 0", paddingLeft: 16, borderLeft: `3px solid ${BRAND.pink}`, fontSize: 15, lineHeight: 1.7, fontStyle: "italic", color: t.titleColor }}>
@@ -179,7 +187,7 @@ export function TrendDeepDiveBody({ trend, t, isMobile }: { trend: TrendDeepDive
         </blockquote>
       </div>
 
-      <div style={{ fontSize: 10, lineHeight: 1.7, color: t.textMuted }}>
+      <div style={{ fontSize: 12, lineHeight: 1.7, color: t.textMuted }}>
         <span style={{ fontFamily: MONO, letterSpacing: 2, textTransform: "uppercase", marginRight: 8 }}>Sources</span>
         SportsTechX database (January to October each year) ·{" "}
         {trend.sources.map((s, i) => (

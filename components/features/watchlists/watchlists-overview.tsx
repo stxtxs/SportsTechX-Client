@@ -45,7 +45,7 @@ export function WatchlistsOverview({ watchlistHref }: { watchlistHref: (id: stri
 	// Company watchlists other users shared with this user (read-only).
 	const sharedQ = useSWR<{ data: Array<{ id: string; name: string; owner_name: string | null; company_count: number; raise_count: number }> }>(qk.userWatchlists.sharedWithMe());
 	const shared = sharedQ.data?.data ?? [];
-	if (isLoading) return <Loading />;
+	if (isLoading || sharedQ.isLoading) return <Loading />;
 	if (lists.length === 0 && !isRaise && shared.length === 0) {
 		return (
 			<Empty>
@@ -87,7 +87,7 @@ export function WatchlistsOverview({ watchlistHref }: { watchlistHref: (id: stri
 					<div className="atlas-wl-grid">
 						{shared.map((s) => (
 							<ListCard key={s.id} title={s.name} href={`${hrefOf('watchlists')}/shared/${s.id}`}
-								meta={`${count(s.company_count, 'company')}${s.raise_count ? ` · ${count(s.raise_count, 'raise')}` : ''} · Shared by ${s.owner_name ?? 'an Atlas user'}`} />
+								meta={`${count(s.company_count, 'company')}${s.raise_count && tier === 'scout' ? ` · ${count(s.raise_count, 'raise')}` : ''} · Shared by ${s.owner_name ?? 'an Atlas user'}`} />
 						))}
 					</div>
 				</>

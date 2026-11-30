@@ -49,7 +49,7 @@ const MODEL_COLORS: Record<string, string> = { B2C: BRAND.b2c, B2B: BRAND.b2b, B
 
 const periodTitle = (p: Period) => (p === "2026" ? "2026" : "2022 – 2026");
 
-export function SubSectorSnapshotSection({ period, region, currency, header, t, isMobile, isPdf }: {
+export function SubSectorSnapshotSection({ period, region, currency, header, t, isMobile, isPdf, open = true, filter }: {
   period: Period;
   currency: ReportCurrency;
   region: RegionCode | null;
@@ -58,6 +58,10 @@ export function SubSectorSnapshotSection({ period, region, currency, header, t, 
   t: Theme;
   isMobile: boolean;
   isPdf: boolean;
+  /** false shows only the header (collapsed chart). */
+  open?: boolean;
+  /** Rendered under the header, e.g. the continent filter. */
+  filter?: ReactNode;
 }) {
   const key = useMemo(() => ["/api/reports/gstvcr26/sub-sector-snapshot", { fundingPeriod: period, fundingRegion: region ?? undefined, currency }] as const, [period, region, currency]);
   const { data, error, isLoading } = useCurrencySWR<{ subSectors: Snapshot[] }>(key, currency);
@@ -68,6 +72,8 @@ export function SubSectorSnapshotSection({ period, region, currency, header, t, 
   return (
     <div style={{ marginTop: 72 }} className="stx-reveal">
       {header}
+      {open && (<>
+      {filter}
       {error && <p role="status" style={{ fontFamily: MONO, fontSize: 12, color: BRAND.pink, marginTop: 16 }}>Couldn&apos;t load the sub-sector data. Please refresh the page.</p>}
       {!error && isLoading && !data && <div style={{ height: 520, marginTop: 24, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6 }} />}
       {snapshots.length > 0 && (isPdf ? (
@@ -82,6 +88,7 @@ export function SubSectorSnapshotSection({ period, region, currency, header, t, 
           {active && <SnapshotCard s={active} period={period} region={region} t={t} isMobile={isMobile} />}
         </>
       ))}
+      </>)}
     </div>
   );
 }

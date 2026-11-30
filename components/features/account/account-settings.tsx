@@ -24,9 +24,9 @@ import { OrganisationCard, ProfileDetailFields, SaveRow, useAccountDetails } fro
  * The notification preferences that actually exist.
  *
  * These are `profiles.notification_*` columns, written by `PATCH /api/me`.
- * Only two are shown (see NOTIFICATIONS): `notification_email`, enforced for
- * every non-essential email by the server's email outbox, and
- * `notification_newsletter`, read by `digest-email.processor.ts`.
+ * Only one is shown (see NOTIFICATIONS): `notification_email`, enforced for
+ * every non-essential email by the server's email outbox. `notification_newsletter`
+ * had one sender, the saved-search digest, which was switched off on 30 Nov 2026.
  *
  * What was here before was three per-tier lists of invented keys ("Weekly
  * raise recap", "Watchlist signals", "Overdue follow-up reminders") held in a
@@ -55,7 +55,6 @@ const PROVIDER_LABEL: Record<string, string> = {
 // email outbox (account and security mail always goes).
 const NOTIFICATIONS: { key: NotificationKey; label: string; sub: string }[] = [
 	{ key: 'notification_email', label: 'Email notifications', sub: 'The master switch — turn this off and we only send account and security emails (sign-in, password, verification).' },
-	{ key: 'notification_newsletter', label: 'Newsletter and digests', sub: 'Saved-search digests and the SportsTechX newsletter.' },
 ];
 
 export function AccountSettings({ extra }: { /** @deprecated The Account header has no byline. */ sub?: string; /** Product-specific cards before Log out (e.g. Explore's product access). */ extra?: React.ReactNode }) {

@@ -13,5 +13,7 @@ export function useCurrencySWR<T>(key: Key, currency: ReportCurrency) {
   const [loadedIn, setLoadedIn] = useState(currency);
   const res = useSWR<T>(key, { keepPreviousData: loadedIn === currency });
   if (loadedIn !== currency && res.data !== undefined && !res.isLoading) setLoadedIn(currency);
-  return res;
+  // While previous data is kept on screen, report "loading" only when there is
+  // nothing to show, so filter changes never swap charts for placeholders.
+  return { ...res, isLoading: res.isLoading && res.data === undefined };
 }

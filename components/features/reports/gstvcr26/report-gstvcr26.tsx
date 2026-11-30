@@ -1245,7 +1245,11 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   const { data: summaryFull } = useSWR<LiveDataInFull>(["/api/reports/gstvcr26/data-in-full", { fundingPeriod: "last5", maPeriod: "last5", fundingRegion: undefined, acquireeRegion: undefined, acquirerRegion: undefined, currency }]);
   /* By Year with the Overview Region filter: funding by the company's region, M&A by the
      acquired company's region (as in By Region). Fetched only when a region is picked. */
-  const { data: yearRegionFull } = useSWR<LiveDataInFull>(fundingRegion ? ["/api/reports/gstvcr26/data-in-full", { fundingPeriod: "last5", maPeriod: "last5", fundingRegion, acquireeRegion: fundingRegion, acquirerRegion: undefined, currency }] : null);
+  const yearRegionKey = useMemo(() => (fundingRegion ? ["/api/reports/gstvcr26/data-in-full", { fundingPeriod: "last5", maPeriod: "last5", fundingRegion, acquireeRegion: fundingRegion, acquirerRegion: undefined, currency }] as const : null), [fundingRegion, currency]);
+  const { data: yearRegionData } = useCurrencySWR<LiveDataInFull>(yearRegionKey, currency);
+  /* By Year by region: keep the bars on screen while a new region loads (the
+     previous region, or worldwide on the first switch), so the chart never blanks. */
+  const yearRegionFull = fundingRegion ? (yearRegionData ?? summaryFull) : undefined;
   const { data: ecoLists } = useSWR<{ investors: unknown[]; initiatives: unknown[]; programs: unknown[] }>(["/api/reports/gstvcr26/ecosystem-map"]);
   const { data: unicornsList } = useUnicornsList();
   const summaryCards = useMemo(() => buildSummaryCards(

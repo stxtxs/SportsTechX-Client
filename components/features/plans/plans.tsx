@@ -5,20 +5,18 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import useSWR from 'swr';
 import { toast } from 'sonner';
-import { Check, Loader2, Minus } from 'lucide-react';
-import { AtlasLogo, Badge, Button, Card, Loading, PageHead } from '@/components/atlas';
+import { Loader2 } from 'lucide-react';
+import { AtlasLogo, Button, Card, Loading, PageHead } from '@/components/atlas';
 import { apiRequest } from '@/lib/query-client';
-import { noteCancellation } from '@/lib/invalidate';
-import { useConfirm } from '@/components/ui/confirm-dialog';
 import { qk } from '@/lib/query-keys';
 import { track, Events } from '@/lib/analytics';
 import { getUserType, TIER_LABEL, useUserProfile } from '@/hooks/use-user-profile';
 import { useAuthSession } from '@/hooks/use-auth-session';
-import type { Feature } from '@/contexts/feature-access-context';
 import { PRODUCT } from '@/components/features/tier-gate/tier-gate';
+import { CARDS_NOTE, SOLUTIONS_INTRO, SOLUTION_COPY } from '@/lib/solutions';
+import { SolutionsTable } from './solutions-table';
 import type { Tier } from '@/lib/access';
 import './plans.css';
-import { fmtFullDate } from '@/lib/format';
 
 /**
  * Every tier, side by side — the single plan surface, in three contexts:
@@ -32,9 +30,10 @@ import { fmtFullDate } from '@/lib/format';
  *   - **public** (logged-out on /solutions): the same page — prices and the full
  *     comparison, both public endpoints. Every CTA goes to signup.
  *
- * Nothing here is hardcoded that the system already knows: prices come from
- * `GET /api/billing/plans` (public, cached), the comparison from `GET /api/features`
- * (the real entitlement matrix), the blurbs from `PRODUCT` (approved per-product copy).
+ * Prices come from `GET /api/billing/plans` (public, cached), always shown in
+ * EUR. The descriptions, card lines and the comparison table come from
+ * `lib/solutions.ts`, the one source shared with the landing page (Solutions
+ * page and table, 30 Nov 2026).
  */
 interface PlanRow {
 	slug: string;
@@ -54,8 +53,9 @@ const WELCOME_CREDITS = 300;
 const ORDER: Tier[] = ['explore', 'raise', 'scout'];
 
 
-const money = (cents: number, ccy: string) =>
-	new Intl.NumberFormat(undefined, { style: 'currency', currency: (ccy || 'eur').toUpperCase(), maximumFractionDigits: 0 })
+/** Prices are EUR only, whatever the user's currency setting (3.11). */
+const money = (cents: number) =>
+	new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
 		.format((cents ?? 0) / 100);
 
 export function Plans({ onboarding }: { onboarding?: { onDone: () => void } } = {}) {
@@ -64,18 +64,12 @@ export function Plans({ onboarding }: { onboarding?: { onDone: () => void } } = 
 	const { sessionValid, loading: authLoading } = useAuthSession();
 	const loggedOut = !authLoading && !sessionValid;
 	const current = getUserType(profile);
-	// Straight from the public endpoint, not the access context — that one only
-	// loads for a signed-in user, which hid the table from visitors.
-	const { data: featureRows, isLoading: featuresLoading } = useSWR<Feature[]>(qk.features());
-	const features = featureRows ?? [];
 	const plans = useSWR<{ data: PlanRow[] }>(qk.billing.plans());
 	const [busy, setBusy] = useState<string | null>(null);
 	const [err, setErr] = useState('');
-	const confirm = useConfirm();
-	// `subscription_cancel_at` is already on this payload; no new endpoint needed
-	// to know whether they have something to cancel.
-	const sub = useSWR<{ stripe_subscription_id?: string; subscription_cancel_at?: string | null } | null>(sessionValid ? qk.billing.subscription() : null);
-	const hasPaidPlan = !loggedOut && current !== 'explore' && !!sub.data?.stripe_subscription_id;
+	// A paying viewer sees "Included with every solution" on Explore; cancelling
+	// lives on the Subscription page (/billing), not here (Rohn, 30 Nov).
+	const onPaidSolution = !loggedOut && current !== 'explore';
 	// Only the signed-in in-app view marks one card as "yours".
 	const showCurrent = !onboarding && sessionValid && !!profile;
 
@@ -116,78 +110,26 @@ export function Plans({ onboarding }: { onboarding?: { onDone: () => void } } = 
 		}
 	};
 
+	// A signed-in viewer waits for their tier too: rendering before it showed
+	// every paying user the Explore defaults for a beat.
+	if (plans.isLoading || authLoading || (sessionValid && profileLoading)) return <Loading />;
+
 	/**
-	 * Cancel at the end of the billing period. The plan stays active — full
-	 * access — until then; it simply won't renew, and the user moves to Explore
-	 * when it ends. No automatic refund and no immediate cancellation (that's a
-	 * sales conversation). Atlas Raise carries a 30-day money-back guarantee on
-	 * the first payment (Terms, Cancellation & Refunds), claimed by email, so a
-	 * Raise subscriber is told how. Until it ends they keep the tier and can't
-	 * start another.
+	 * Card buttons (4.5): one outlined style. No button on the viewer's own
+	 * solution (its badge says it). Explore shows "Included with every
+	 * solution" to paying users. The sign-up step uses the same wording.
 	 */
-	const fmtDay = (iso: string | null) =>
-		iso ? fmtFullDate(new Date(iso)) : null;
-	const downgrade = async () => {
-		setBusy('explore');
-		try {
-			const res = await apiRequest('POST', '/api/billing/cancel?preview=1');
-			const { access_until } = (await res.json()) as { access_until: string | null };
-			const until = fmtDay(access_until);
-			const refund = current === 'raise'
-				? 'Within 30 days of your first Atlas Raise payment? Email hello@sportstechx.com for a full refund under our 30-day money-back guarantee.'
-				: 'No refund is issued.';
-			const ok = await confirm({
-				title: 'Cancel your solution?',
-				description: until
-					? `Your solution stays active with full access until ${until}. It won't renew — you'll move to Atlas Explore then, and you can't start a different solution until it ends. ${refund} To cancel sooner, contact the SportsTechX team.`
-					: `Your solution won't renew and you'll move to Atlas Explore at the end of the current billing period. ${refund} To cancel sooner, contact the SportsTechX team.`,
-				confirmLabel: 'Cancel at period end',
-				destructive: true,
-			});
-			if (!ok) { setBusy(null); return; }
-			const done = await apiRequest('POST', '/api/billing/cancel');
-			if (!done.ok) throw new Error(String(done.status));
-			const body = (await done.json()) as { access_until: string | null };
-			const end = fmtDay(body.access_until);
-			toast.success(end
-				? `Solution set to cancel on ${end}. You keep full access until then.`
-				: 'Solution set to cancel at the end of your billing period. You keep full access until then.');
-			await Promise.all([refreshProfile(), noteCancellation(body.access_until)]);
-		} catch {
-			toast.error("Couldn't cancel your solution. Please try again or contact support.");
-		} finally { setBusy(null); }
-	};
-
-	// A signed-in viewer waits for their tier and subscription too: rendering
-	// before them showed every paying user the Explore defaults for a beat.
-	if (plans.isLoading || authLoading || (sessionValid && (profileLoading || sub.isLoading))) return <Loading />;
-
 	const ctaFor = (tier: Tier, isCurrent: boolean) => {
-		const copy = tier === 'explore' ? null : PRODUCT[tier];
-		const name = copy?.name ?? (tier === 'explore' ? 'Explore' : tier);
+		const name = tier === 'explore' ? 'Explore' : PRODUCT[tier].name;
 		const spin = <Loader2 className="animate-spin" size={13} />;
-		// The current solution is marked once, by its badge (handover v1 B10).
 		if (isCurrent) return null;
-		if (loggedOut) {
-			return tier === 'explore'
-				? <Button size="sm" variant="outline" onClick={goSignup}>Start free</Button>
-				: <Button size="sm" variant={tier === 'raise' ? 'primary' : 'outline'} onClick={goSignup}>Get {name}</Button>;
-		}
-		if (onboarding) {
-			return tier === 'explore'
-				? <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void chooseExplore(false)}>{busy === 'explore' ? spin : 'Continue on Explore'}</Button>
-				: <Button size="sm" variant={tier === 'raise' ? 'primary' : 'outline'} disabled={busy !== null} onClick={() => void checkout(tier)}>{busy === tier ? spin : `Choose ${name}`}</Button>;
-		}
 		if (tier === 'explore') {
-			// Already set to cancel: say when, instead of offering to cancel again.
-			if (hasPaidPlan && sub.data?.subscription_cancel_at) {
-				return <Button size="sm" variant="outline" disabled>Moves to Explore {fmtDay(sub.data.subscription_cancel_at) ?? 'at period end'}</Button>;
-			}
-			return hasPaidPlan
-				? <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void downgrade()}>{busy === 'explore' ? spin : 'Switch to Explore'}</Button>
-				: <span className="plans-muted">Included with every solution</span>;
+			if (loggedOut) return <Button size="sm" variant="outline" onClick={goSignup}>Start free</Button>;
+			if (onboarding) return <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void chooseExplore(false)}>{busy === 'explore' ? spin : 'Start free'}</Button>;
+			return onPaidSolution ? <span className="plans-muted">Included with every solution</span> : null;
 		}
-		return <Button size="sm" variant={tier === 'raise' ? 'primary' : 'outline'} disabled={busy !== null} onClick={() => void checkout(tier)}>{busy === tier ? spin : `Get ${name}`}</Button>;
+		if (loggedOut) return <Button size="sm" variant="outline" onClick={goSignup}>Get {name}</Button>;
+		return <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void checkout(tier)}>{busy === tier ? spin : `Get ${name}`}</Button>;
 	};
 
 	return (
@@ -196,27 +138,30 @@ export function Plans({ onboarding }: { onboarding?: { onDone: () => void } } = 
 				title={onboarding ? 'Choose your solution' : 'Solutions'}
 				sub={onboarding
 					? 'Pick the solution that fits how you use SportsTechX. You can change it later.'
-					: 'Atlas Explore is free and stays free. Raise and Scout are separate solutions. Pick the one that matches what you do.'}
+					: SOLUTIONS_INTRO}
 			/>
 
 			<div className="plans-grid">
 				{ORDER.map((tier) => {
 					const plan = byTier.get(tier);
-					const copy = tier === 'explore' ? null : PRODUCT[tier];
+					const copy = SOLUTION_COPY[tier];
 					const isCurrent = showCurrent && tier === current;
 					return (
-						<Card key={tier} glow={isCurrent ? 'blue' : undefined} focus={isCurrent} className="plans-card">
+						<Card key={tier} className={`plans-card plans-card--${tier}`}>
+							<p className="plans-card__aud">{copy.audience}</p>
 							<div className="plans-card__head">
 								<AtlasLogo height={24} product={TIER_LABEL[tier]} />
-								{isCurrent && <Badge tone="ok">Current solution</Badge>}
+								{isCurrent && <span className="atlas-badge plans-current">Current solution</span>}
 							</div>
+							{/* Description above the price, as on the landing page. */}
+							<p className="plans-card__blurb">{copy.description}</p>
 							<div className="plans-card__price">
-								{plan ? money(plan.price_amount, plan.currency_code) : '—'}
+								{plan ? money(plan.price_amount) : '—'}
 							</div>
 							<div className="plans-card__interval">
 								{plan && plan.price_amount === 0 ? 'Free forever' : plan?.billing_interval === 'yearly' ? 'per year' : plan?.billing_interval === 'semiannual' ? 'per 6 months' : plan?.billing_interval === 'monthly' ? 'per month' : (plan?.billing_interval ?? '')}
 							</div>
-							{plan && (
+							{plan ? (
 								<div className="plans-card__credits">
 									{plan.stx_credits_monthly > 0 ? (
 										<><strong>{plan.stx_credits_monthly.toLocaleString()}</strong> credits / month
@@ -226,15 +171,11 @@ export function Plans({ onboarding }: { onboarding?: { onDone: () => void } } = 
 											<span className="plans-card__credits-note">one-time on sign-up · top up anytime</span></>
 									)}
 								</div>
-							)}
-							<p className="plans-card__blurb">
-								{copy?.tagline ?? 'Understand and explore the sports tech market.'}
-							</p>
-							{copy && (
-								<ul className="plans-card__points">
-									{copy.points.map(([t]) => <li key={t}>{t}</li>)}
-								</ul>
-							)}
+							) : <div />}
+							{/* The card lines, shared with the landing page (3.6, 3.7). */}
+							<ul className="plans-card__points">
+								{copy.points.map((t) => <li key={t}>{t}</li>)}
+							</ul>
 							<div className="plans-card__cta">{ctaFor(tier, isCurrent)}</div>
 						</Card>
 					);
@@ -242,7 +183,7 @@ export function Plans({ onboarding }: { onboarding?: { onDone: () => void } } = 
 			</div>
 
 			<p className="plans-credits-hint">
-				Credits power AI chat, pitch-deck analysis and data exports. Monthly credits don&rsquo;t roll over — <Link href="/credits">top up anytime</Link> if you need more.
+				{CARDS_NOTE.split('top up anytime')[0]}<Link href="/credits">top up anytime</Link>{CARDS_NOTE.split('top up anytime')[1]}
 			</p>
 
 			{err && <p role="alert" className="plans-err">{err}</p>}
@@ -259,38 +200,9 @@ export function Plans({ onboarding }: { onboarding?: { onDone: () => void } } = 
 				<div className="plans-table-head">
 					<div className="atlas-section-title">What each solution includes</div>
 				</div>
-				{featuresLoading ? <Loading /> : features.length === 0 ? (
-					<p className="plans-muted">The comparison couldn&rsquo;t be loaded. Please refresh.</p>
-				) : (
-					<div className="plans-table-scroll">
-						<table className="plans-table">
-							<thead>
-								<tr>
-									<th scope="col">Feature</th>
-									{ORDER.map((t) => (
-										<th key={t} scope="col" className={showCurrent && t === current ? 'is-current' : undefined}>
-											{t === 'explore' ? 'Explore' : PRODUCT[t].name.replace('Atlas ', '')}
-										</th>
-									))}
-								</tr>
-							</thead>
-							<tbody>
-								{features.map((f) => (
-									<tr key={f.id}>
-										<th scope="row">{f.name}</th>
-										{ORDER.map((t) => (
-											<td key={t} className={showCurrent && t === current ? 'is-current' : undefined}>
-												{f[t]
-													? <Check size={15} aria-label="Included" className="plans-yes" />
-													: <Minus size={15} aria-label="Not included" className="plans-no" />}
-											</td>
-										))}
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
-				)}
+				<div className="plans-table-scroll">
+					<SolutionsTable className="plans-table" current={showCurrent ? current : null} />
+				</div>
 			</Card>
 		</>
 	);

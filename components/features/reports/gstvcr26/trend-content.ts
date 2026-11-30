@@ -101,9 +101,9 @@ const FULL_STACK: TrendDeepDive = {
   icon: "merge",
   figures: [
     { value: "−39%", label: "equity funding outside prediction markets, Jan–Oct 2026 ($2.7B) vs the same months of 2025 ($4.4B); −7% including Kalshi and Polymarket ($5.6B vs $6.0B)" },
-    { value: "$4.6B", label: "disclosed M&A value, Jan–Oct 2026, 1.6x the total for all of 2025 ($2.8B)" },
-    { value: "85%", label: "of acquisitions in 2026 (Jan–Oct) were made by sports tech companies" },
-    { value: "15", label: "acquisitions by Teamworks since 2022, the most of any acquirer in the SportsTechX database (next: NODWIN Gaming, 10)" },
+    { value: "$4.6B", label: "disclosed M&A value, Jan–Oct 2026, 1.6x the total for all of 2025 ($2.9B)" },
+    { value: "84%", label: "of acquisitions in 2026 (Jan–Oct) were made by sports tech companies" },
+    { value: "15", label: "acquisitions by Teamworks since 2022, the most of any acquirer in the SportsTechX database (next: NODWIN Gaming, 9)" },
   ],
   happening: [
     "Rounds held, cheques shrank. Outside prediction markets, founders closed 206 equity rounds from January to October 2026, against 207 in the same months of 2025, but the money raised fell from $4.4B to $2.7B. The change sits at the top of the market: 6 rounds of $100M or more raised $1.4B in 2026, against $3.1B across 5 rounds in 2025. The median disclosed round moved from $3.0M to $3.5M.",
@@ -120,11 +120,11 @@ const FULL_STACK: TrendDeepDive = {
       note: "SportsTechX database. Acquisitions where the buyer or the company bought is a sports tech company; share where the buyer is. 2026 = January to October.",
       unit: "pct",
       items: [
-        { label: "2022", value: 59 },
-        { label: "2023", value: 80 },
-        { label: "2024", value: 66 },
-        { label: "2025", value: 84 },
-        { label: "2026", value: 85, highlight: true },
+        { label: "2022", value: 58 },
+        { label: "2023", value: 81 },
+        { label: "2024", value: 67 },
+        { label: "2025", value: 86 },
+        { label: "2026", value: 84, highlight: true },
       ],
     },
     {
@@ -143,13 +143,14 @@ const FULL_STACK: TrendDeepDive = {
     {
       kind: "bars",
       title: "Largest 2026 acquisitions",
-      note: "SportsTechX database, January to October. Underdog and Legend values are maximum prices, including any earn-out.",
+      note: "SportsTechX database, January to October, plus Bilt / Lava (2 Nov 2026, after the data cut-off, not in the totals). Underdog and Legend values are maximum prices, including any earn-out.",
       unit: "usd_m",
       items: [
         { label: "IG Group / Underdog", value: 1300, display: "$1.3B", highlight: true },
         { label: "Genius Sports / Legend", value: 1200, display: "$1.2B" },
         { label: "Playlist + eGym", value: 785 },
         { label: "Versant / Full Swing Golf", value: 530 },
+        { label: "Bilt / Lava (Nov)", value: 300 },
         { label: "Starman Optical / GoPro", value: 285 },
         { label: "Tabcorp / Betmakers", value: 178.9 },
         { label: "Teamworks / Atrium Sports", value: 170 },
@@ -179,7 +180,7 @@ const FULL_STACK: TrendDeepDive = {
     "This is a mature category: returns come from capital efficiency and timing. Likely targets are sport-specific tracking and event-data startups, scouting tools, and athlete-management systems in Europe and APAC.",
   ],
   risks:
-    "Acquirers' public-market reaction (Genius shares fell 27% after the Legend announcement). Undisclosed amounts: 40 of 53 acquisitions and 73 of 210 funding rounds in 2026 (Jan–Oct) have no published value, so totals and multiples rest on the deals that do.",
+    "Acquirers' public-market reaction (Genius shares fell 27% after the Legend announcement). Undisclosed amounts: 42 of 55 acquisitions and 73 of 210 funding rounds in 2026 (Jan–Oct) have no published value, so totals and multiples rest on the deals that do.",
   narrative:
     "Outside prediction markets, equity funding fell by 39% in the first ten months of 2026, yet founders closed almost as many rounds as a year earlier; what disappeared was the size of the largest cheques. At the same time M&A value passed all of 2025. In 2025 we noted acquirers assembling full-stack platforms. In 2026 that became the dominant exit route in team and data technology. For founders, the likeliest buyer for a sport-specific data or workflow tool is one of a handful of platforms, and the price depends on how hard that data is to recreate.",
   sources: [

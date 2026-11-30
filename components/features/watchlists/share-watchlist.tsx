@@ -16,7 +16,8 @@ import { qk } from '@/lib/query-keys';
 interface Person { profile_id: string; email: string; name: string | null }
 
 export function ShareWatchlistDialog({ id, name, onClose }: { id: string; name: string; onClose: () => void }) {
-	const { data, mutate } = useSWR<{ data: Person[] }>(qk.userWatchlists.shares(id));
+	const { data, error, isLoading, mutate } = useSWR<{ data: Person[] }>(qk.userWatchlists.shares(id));
+	const [removing, setRemoving] = useState<string | null>(null);
 	const people = data?.data ?? [];
 	const [email, setEmail] = useState('');
 	const [busy, setBusy] = useState(false);
@@ -34,11 +35,14 @@ export function ShareWatchlistDialog({ id, name, onClose }: { id: string; name: 
 		finally { setBusy(false); }
 	};
 	const remove = async (p: Person) => {
+		if (removing) return;
+		setRemoving(p.profile_id);
 		try {
 			await apiRequest('DELETE', `/api/user-watchlists/${id}/shares/${p.profile_id}`);
 			toast.success(`${p.name ?? p.email} no longer has access.`);
 			await mutate();
 		} catch (e) { toast.error((e as Error).message); }
+		finally { setRemoving(null); }
 	};
 
 	return (
@@ -53,13 +57,15 @@ export function ShareWatchlistDialog({ id, name, onClose }: { id: string; name: 
 				<Button type="submit" disabled={busy || !email.trim()}>{busy ? 'Sharing…' : 'Share'}</Button>
 			</form>
 			<div style={{ marginTop: 16, display: 'grid', gap: 8 }}>
-				{people.length === 0 ? <p style={{ margin: 0, fontSize: 13, color: 'var(--a-muted)' }}>Not shared with anyone yet.</p>
+				{isLoading ? <p style={{ margin: 0, fontSize: 13, color: 'var(--a-muted)' }}>Loading…</p>
+					: error ? <p style={{ margin: 0, fontSize: 13, color: 'var(--a-muted)' }}>Couldn&rsquo;t load who has access. Close and open this again.</p>
+					: people.length === 0 ? <p style={{ margin: 0, fontSize: 13, color: 'var(--a-muted)' }}>Not shared with anyone yet.</p>
 					: people.map((p) => (
 						<div key={p.profile_id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
 							<span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
 								{p.name ? <><strong>{p.name}</strong> <span style={{ color: 'var(--a-muted)' }}>{p.email}</span></> : p.email}
 							</span>
-							<button type="button" className="atlas-view-toggle__btn has-tip" data-tip="Remove access" aria-label={`Remove ${p.email}`} onClick={() => void remove(p)}>
+							<button type="button" className="atlas-view-toggle__btn has-tip" data-tip="Remove access" aria-label={`Remove ${p.email}`} disabled={removing !== null} onClick={() => void remove(p)}>
 								<X size={14} aria-hidden="true" />
 							</button>
 						</div>

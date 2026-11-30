@@ -21,9 +21,9 @@ import './investor-board.css';
 import { fmtAmount, fmtFullDate } from '@/lib/format';
 
 /**
- * One Raise investor watchlist — `listId` 'main' is the Main watchlist (investors
- * not filed in a named list), otherwise a named investor list. An investor is in
- * exactly one list; the detail panel moves it, keeping its stage and notes.
+ * One Raise investor watchlist — `listId` 'main' is the main watchlist (every investor
+ * tracked), otherwise a named investor list. An investor can be in several named lists;
+ * its stage and notes are one record, and the detail panel ticks its lists.
  *
  * Atlas Raise — investor Watchlist, formerly "Pipeline" (mock-up 14 / Notion "Pipeline"). Full-width
  * Kanban across the 8 stages with drag-and-drop between columns (native HTML5).
@@ -65,10 +65,12 @@ export function InvestorBoard({ listId }: { listId: 'main' | string }) {
 	const params = { list: listId, ...(filter ? { filter } : {}) };
 	const { data, isLoading, mutate } = useSWR<{ data: Pipe[] }>(qk.raise.pipeline(params));
 	const rows = data?.data ?? [];
-	// Unfiltered set of investor_ids already in the pipeline — used by the Add panel
-	// so an active board filter can't hide an existing entry and allow a duplicate.
+	// Investors already in THIS list, for the Add panel (from the unfiltered pipeline, so a board
+	// filter can't hide one). On a named list, an investor tracked elsewhere can still be added.
 	const allPipe = useSWR<{ data: Pipe[] }>(qk.raise.pipeline());
-	const existingIds = useMemo(() => new Set((allPipe.data?.data ?? []).map((r) => r.investor_id).filter(Boolean) as string[]), [allPipe.data]);
+	const existingIds = useMemo(() => new Set((allPipe.data?.data ?? [])
+		.filter((r) => listId === 'main' || (r.watchlist_ids ?? []).includes(listId))
+		.map((r) => r.investor_id).filter(Boolean) as string[]), [allPipe.data, listId]);
 
 	const byStage = useMemo(() => {
 		const m: Record<string, Pipe[]> = {};

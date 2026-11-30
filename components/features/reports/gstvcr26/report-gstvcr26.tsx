@@ -1580,22 +1580,31 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   );
 
   const chartOpen = (key: string) => isPdf || !!openCharts[key];
-  /** Chart heading; with a key it is a button that opens and closes the chart. */
-  const chartTitle = (text: string, size: string, key?: string) => {
-    const h = <h2 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: size, lineHeight: 0.92, color: t.titleColor, margin: 0 }}>{text}</h2>;
-    if (!key || isPdf) return h;
+  const chartTitle = (text: string, size: string) => (
+    <h2 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: size, lineHeight: 0.92, color: t.titleColor, margin: 0 }}>{text}</h2>
+  );
+  /**
+   * Heading row of a collapsible chart: the whole row opens and closes it (except its own
+   * toggles), and the chevron sits at the right edge so every chart's chevron lines up.
+   */
+  const chartRow = (key: string | undefined, label: string, row: React.ReactNode) => {
+    if (!key || isPdf) return row;
     const open = chartOpen(key);
+    const toggle = () => { setOpenCharts(o => ({ ...o, [key]: !open })); trackVCR26("tab_switch", { tab: "chart", value: `${key}:${open ? "close" : "open"}` }); };
     return (
-      <button type="button" aria-expanded={open} onClick={() => { setOpenCharts(o => ({ ...o, [key]: !open })); trackVCR26("tab_switch", { tab: "chart", value: `${key}:${open ? "close" : "open"}` }); }}
-        style={{ display: "inline-flex", alignItems: "center", gap: 10, background: "none", border: "none", padding: 0, margin: 0, cursor: "pointer", textAlign: "left", font: "inherit", color: "inherit" }}>
-        {h}
-        <ChevronDownIcon aria-hidden="true" strokeWidth={1.5} style={{ width: 24, height: 24, flexShrink: 0, color: t.textMuted, transform: open ? "rotate(180deg)" : "none", transition: "transform 0.2s" }} />
-      </button>
+      <div onClick={(e) => { if (!(e.target as HTMLElement).closest("button")) toggle(); }}
+        style={{ display: "flex", alignItems: "center", gap: 16, cursor: "pointer" }}>
+        <div style={{ flex: 1, minWidth: 0 }}>{row}</div>
+        <button type="button" aria-expanded={open} aria-label={`${open ? "Close" : "Open"} ${label}`} onClick={toggle}
+          className="stx-chart-toggle" style={{ flexShrink: 0, width: 40, height: 40, display: "inline-flex", alignItems: "center", justifyContent: "center", background: open ? "transparent" : t.bgCard, border: `1px solid ${t.border}`, borderRadius: "50%", padding: 0, cursor: "pointer", color: t.text }}>
+          <ChevronDownIcon aria-hidden="true" strokeWidth={1.5} style={{ width: 24, height: 24, transform: open ? "rotate(180deg)" : "none", transition: "transform 0.2s" }} />
+        </button>
+      </div>
     );
   };
-  const fundingHeader = (text: string, size = "clamp(26px,3vw,40px)", extra?: React.ReactNode, key?: string) => (
+  const fundingHeader = (text: string, size = "clamp(26px,3vw,40px)", extra?: React.ReactNode, key?: string) => chartRow(key, text,
     <div style={{ display: "flex", alignItems: "flex-end", gap: 16, flexWrap: "wrap", marginBottom: 0 }}>
-      {chartTitle(text, size, key)}
+      {chartTitle(text, size)}
       <YearPill />
       {extra}
     </div>
@@ -1670,9 +1679,9 @@ export default function ReportGSTVCR26({ content, preview = false }: {
     </div>
   );
 
-  const maHeader = (text: string, size = "clamp(26px,3vw,40px)", key?: string) => (
+  const maHeader = (text: string, size = "clamp(26px,3vw,40px)", key?: string) => chartRow(key, text,
     <div style={{ display: "flex", alignItems: "flex-end", gap: 16, flexWrap: "wrap", marginBottom: 0 }}>
-      {chartTitle(text, size, key)}
+      {chartTitle(text, size)}
       <MaYearPill />
     </div>
   );
@@ -2560,10 +2569,12 @@ export default function ReportGSTVCR26({ content, preview = false }: {
 
           {/* ── Lead chart: Total / Funding / M&A by year, 2022 to Oct 2026, global ── */}
           <div style={{ marginTop: 40 }} className="stx-reveal">
-            <div style={{ display: "flex", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
-              {chartTitle(DATA_HEADER.valueByYear ?? DATA_HEADER_DEFAULT.valueByYear, "clamp(26px,3vw,40px)", "valueByYear")}
-              <MeasureToggle value={valueMode} onChange={setValueMode} labels={measureLabels} t={t} />
-            </div>
+            {chartRow("valueByYear", DATA_HEADER.valueByYear ?? DATA_HEADER_DEFAULT.valueByYear,
+              <div style={{ display: "flex", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
+                {chartTitle(DATA_HEADER.valueByYear ?? DATA_HEADER_DEFAULT.valueByYear, "clamp(26px,3vw,40px)")}
+                <MeasureToggle value={valueMode} onChange={setValueMode} labels={measureLabels} t={t} />
+              </div>
+            )}
             {chartOpen("valueByYear") && (<>
             <SourceBadge chartId="CHART-02" source="deals (equity, excl. debt) + M&A · GROUP BY year · 1 Jan 2022 – 31 Oct 2026 · global" />
             {(() => {
@@ -2653,41 +2664,6 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 })()}
                 {maNote("M&A counted by the acquired company's region and country.")}
                 </>)}
-              </div>
-
-              {/* Atlas CTA Banner , same style as ecosystem map */}
-              <div style={{
-                marginTop: 56, marginBottom: 56,
-                padding: isMobile ? "32px 20px" : "40px 48px",
-                background: isDark ? BRAND.night : BRAND.darkTitle,
-                display: "flex", flexDirection: isMobile ? "column" : "row",
-                alignItems: "center", justifyContent: "center", gap: isMobile ? 16 : 32,
-                borderRadius: 12, position: "relative", overflow: "hidden",
-              }}>
-                <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: `linear-gradient(90deg, transparent, ${BRAND.pink}, transparent)` }} />
-                <div style={{ position: "absolute", inset: 0, background: isDark ? "radial-gradient(ellipse at 25% 50%,transparent 0%,rgba(12,15,26,0.6) 100%)" : "radial-gradient(ellipse at 25% 50%,transparent 0%,rgba(45,59,73,0.5) 100%)" }} />
-                <div style={{ position: "absolute", top: "-30%", right: "-5%", width: "clamp(200px,30vw,350px)", height: "clamp(200px,30vw,350px)", borderRadius: "50%", border: "2px solid rgba(237,26,94,0.12)", pointerEvents: "none" }} />
-                <div style={{ position: "absolute", top: "-15%", right: "5%", width: "clamp(120px,20vw,220px)", height: "clamp(120px,20vw,220px)", borderRadius: "50%", border: "2px solid rgba(237,26,94,0.2)", pointerEvents: "none" }} />
-                <div style={{ position: "absolute", top: 0, left: "30%", width: 1, height: "140%", background: "linear-gradient(to bottom, transparent 10%, rgba(237,26,94,0.1) 50%, transparent 90%)", transform: "rotate(15deg)", transformOrigin: "top center", pointerEvents: "none" }} />
-                <div style={{ position: "absolute", inset: 0, opacity: isDark ? 0.06 : 0.08, backgroundImage: "radial-gradient(circle, currentColor 1px, transparent 1px)", backgroundSize: "24px 24px", color: "#fff", pointerEvents: "none" }} />
-                <img src="/landing/atlas-wordmark-white.svg" alt="SportsTechX Atlas" style={{ width: isMobile ? 120 : 160, opacity: 0.9, position: "relative", zIndex: 1, flexShrink: 0, objectFit: "contain" }} />
-                <div style={{ position: "relative", zIndex: 1, textAlign: isMobile ? "center" : "left", flex: isMobile ? "0 1 auto" : "1 1 260px", minWidth: 0, maxWidth: 520 }}>
-                  <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 26, color: "#fff", lineHeight: 1.2, marginBottom: 4 }}>{DATA_HEADER.ctaTitle}</div>
-                  <div style={{ fontSize: isMobile ? 12 : 12, color: "rgba(255,255,255,0.6)" }}>
-                    {DATA_HEADER.ctaText}
-                  </div>
-                </div>
-                <a href={DATA_HEADER.ctaUrl} target="_blank" rel="noopener noreferrer" style={{
-                  position: "relative", zIndex: 1,
-                  display: "inline-block", fontFamily: "'Bebas Neue',sans-serif", fontSize: 14, letterSpacing: 2,
-                  color: "#fff", background: BRAND.pink, textDecoration: "none",
-                  padding: "11px 32px", borderRadius: 50, whiteSpace: "nowrap",
-                  boxShadow: `0 4px 16px ${BRAND.pink}44`,
-                  transition: "transform 0.2s, box-shadow 0.2s",
-                }}
-                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)"; (e.currentTarget as HTMLElement).style.boxShadow = `0 8px 24px ${BRAND.pink}55`; }}
-                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "translateY(0)"; (e.currentTarget as HTMLElement).style.boxShadow = `0 4px 16px ${BRAND.pink}44`; }}
-                >{DATA_HEADER.ctaLabel}</a>
               </div>
 
               {/* CHART-04: Sector Split */}
@@ -2893,6 +2869,41 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             </div>
           </div>
 
+          {/* Atlas CTA Banner , same style as ecosystem map */}
+          <div style={{
+            marginTop: 88,
+            padding: isMobile ? "32px 20px" : "40px 48px",
+            background: isDark ? BRAND.night : BRAND.darkTitle,
+            display: "flex", flexDirection: isMobile ? "column" : "row",
+            alignItems: "center", justifyContent: "center", gap: isMobile ? 16 : 32,
+            borderRadius: 12, position: "relative", overflow: "hidden",
+          }}>
+            <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: `linear-gradient(90deg, transparent, ${BRAND.pink}, transparent)` }} />
+            <div style={{ position: "absolute", inset: 0, background: isDark ? "radial-gradient(ellipse at 25% 50%,transparent 0%,rgba(12,15,26,0.6) 100%)" : "radial-gradient(ellipse at 25% 50%,transparent 0%,rgba(45,59,73,0.5) 100%)" }} />
+            <div style={{ position: "absolute", top: "-30%", right: "-5%", width: "clamp(200px,30vw,350px)", height: "clamp(200px,30vw,350px)", borderRadius: "50%", border: "2px solid rgba(237,26,94,0.12)", pointerEvents: "none" }} />
+            <div style={{ position: "absolute", top: "-15%", right: "5%", width: "clamp(120px,20vw,220px)", height: "clamp(120px,20vw,220px)", borderRadius: "50%", border: "2px solid rgba(237,26,94,0.2)", pointerEvents: "none" }} />
+            <div style={{ position: "absolute", top: 0, left: "30%", width: 1, height: "140%", background: "linear-gradient(to bottom, transparent 10%, rgba(237,26,94,0.1) 50%, transparent 90%)", transform: "rotate(15deg)", transformOrigin: "top center", pointerEvents: "none" }} />
+            <div style={{ position: "absolute", inset: 0, opacity: isDark ? 0.06 : 0.08, backgroundImage: "radial-gradient(circle, currentColor 1px, transparent 1px)", backgroundSize: "24px 24px", color: "#fff", pointerEvents: "none" }} />
+            <img src="/landing/atlas-wordmark-white.svg" alt="SportsTechX Atlas" style={{ width: isMobile ? 120 : 160, opacity: 0.9, position: "relative", zIndex: 1, flexShrink: 0, objectFit: "contain" }} />
+            <div style={{ position: "relative", zIndex: 1, textAlign: isMobile ? "center" : "left", flex: isMobile ? "0 1 auto" : "1 1 260px", minWidth: 0, maxWidth: 520 }}>
+              <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 26, color: "#fff", lineHeight: 1.2, marginBottom: 4 }}>{DATA_HEADER.ctaTitle}</div>
+              <div style={{ fontSize: isMobile ? 12 : 12, color: "rgba(255,255,255,0.6)" }}>
+                {DATA_HEADER.ctaText}
+              </div>
+            </div>
+            <a href={DATA_HEADER.ctaUrl} target="_blank" rel="noopener noreferrer" style={{
+              position: "relative", zIndex: 1,
+              display: "inline-block", fontFamily: "'Bebas Neue',sans-serif", fontSize: 14, letterSpacing: 2,
+              color: "#fff", background: BRAND.pink, textDecoration: "none",
+              padding: "11px 32px", borderRadius: 50, whiteSpace: "nowrap",
+              boxShadow: `0 4px 16px ${BRAND.pink}44`,
+              transition: "transform 0.2s, box-shadow 0.2s",
+            }}
+              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)"; (e.currentTarget as HTMLElement).style.boxShadow = `0 8px 24px ${BRAND.pink}55`; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "translateY(0)"; (e.currentTarget as HTMLElement).style.boxShadow = `0 4px 16px ${BRAND.pink}44`; }}
+            >{DATA_HEADER.ctaLabel}</a>
+          </div>
+
         </div>
       </div>
 
@@ -3067,6 +3078,8 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       </div>
       <style>{`
         html, body { overflow-x: hidden; }
+        .stx-chart-toggle:focus { outline: none; }
+        .stx-chart-toggle:focus-visible { outline: 2px solid ${BRAND.pink}; outline-offset: 2px; }
         @keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
         @keyframes slideInRight { from{transform:translateX(100%)} to{transform:translateX(0)} }
         ::-webkit-scrollbar { width: 5px; height: 5px; }

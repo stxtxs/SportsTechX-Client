@@ -106,7 +106,7 @@ const FULL_STACK: TrendDeepDive = {
     { value: "15", label: "Teamworks acquisitions since 2022, the most of any buyer" },
   ],
   happening: [
-    "Rounds held, cheques shrank. Founders closed 206 rounds outside prediction markets, as many as in 2025, but raised $2.7B against $4.4B. The gap is at the top: $100M+ rounds raised $1.4B, down from $3.1B.",
+    "Rounds held, cheques shrank. Founders closed 207 rounds outside prediction markets, against 209 in 2025, but raised $2.7B against $4.4B. The gap is at the top: $100M+ rounds raised $1.4B, down from $3.1B.",
     "Platforms bought the rest. The serial acquirers we flagged in 2025 (Catapult, Hudl, Teamworks) made M&A the main exit, and the pattern spread to data and betting. Teamworks added Sportlogiq, PFF's enterprise business and Atrium Sports. Genius Sports bought Legend to move from data into media.",
     "Three forces drive it: AI makes proprietary data the moat, clubs want fewer vendors, and the 2023–24 drought left subscale startups open to offers. What's new is the size: nine- and ten-figure deals.",
   ],
@@ -131,8 +131,8 @@ const FULL_STACK: TrendDeepDive = {
       unit: "count",
       series: ["2025", "2026"],
       rows: [
-        { label: "Funding", values: [4366, 2664], displays: ["$4.4B", "$2.7B"] },
-        { label: "Rounds", values: [206, 206] },
+        { label: "Funding", values: [4373, 2664], displays: ["$4.4B", "$2.7B"] },
+        { label: "Rounds", values: [209, 207] },
         { label: "$100M+ rounds", values: [5, 6] },
         { label: "Raised in $100M+ rounds", values: [3062, 1425], displays: ["$3.1B", "$1.4B"] },
       ],
@@ -177,7 +177,7 @@ const FULL_STACK: TrendDeepDive = {
     "Returns now come from capital efficiency and timing. Likely targets: tracking, event-data, scouting and athlete-management tools in Europe and Asia-Pacific.",
   ],
   risks:
-    "Buyers' shares can punish big deals: Genius Sports fell 27% after announcing Legend. 42 of 56 acquisitions and 73 of 210 funding rounds (including prediction markets) in 2026 (Jan–Oct) have no published value, so totals rest on the deals that do.",
+    "Buyers' shares can punish big deals: Genius Sports fell 27% after announcing Legend. 42 of 56 acquisitions and 74 of 211 funding rounds (including prediction markets) in 2026 (Jan–Oct) have no published value, so totals rest on the deals that do.",
   narrative:
     "In 2025 acquirers were assembling platforms. In 2026 they became the exit. For a sport-specific data tool, the buyer list is short, and the price depends on how hard the data is to recreate.",
   sources: [
@@ -384,7 +384,7 @@ const PREDICTION_MARKETS: TrendDeepDive = {
   happening: [
     "Kalshi and Polymarket let users trade contracts on the outcome of events, and sports is now by far their largest market. In June and July 2026, during the FIFA World Cup, sports trading topped $58B on Kalshi and neared $22B on Polymarket, about four-fifths of their combined volume. Their combined monthly volume doubled from $26B in May to $53B in July.",
     "Capital followed. Kalshi raised five times in 16 months, from a $2B to a $40B valuation. Polymarket took about $2B from ICE and others, plus a reported $300M round led by 1789 Capital.",
-    "Counted in, they change the headline: funding from January to October 2026 was $5.96B, 1% below 2025's $6.00B, against a 39% fall without them. They hold 4 of the 5 largest rounds of 2026 and raise North America's share of funding from 57% to 81%.",
+    "Counted in, they change the headline: funding from January to October 2026 was $5.96B, 1% below 2025's $6.01B, against a 39% fall without them. They hold 4 of the 5 largest rounds of 2026 and raise North America's share of funding from 57% to 81%.",
   ],
   charts: [
     {
@@ -394,8 +394,8 @@ const PREDICTION_MARKETS: TrendDeepDive = {
       unit: "usd_m",
       series: ["2025", "2026"],
       rows: [
-        { label: "All sports tech", values: [6001, 5964], displays: ["$6.00B", "$5.96B"] },
-        { label: "Without Kalshi and Polymarket", values: [4366, 2664], displays: ["$4.4B", "$2.7B"] },
+        { label: "All sports tech", values: [6008, 5964], displays: ["$6.01B", "$5.96B"] },
+        { label: "Without Kalshi and Polymarket", values: [4373, 2664], displays: ["$4.4B", "$2.7B"] },
         { label: "Kalshi and Polymarket", values: [1635, 3300], displays: ["$1.6B", "$3.3B"] },
       ],
     },

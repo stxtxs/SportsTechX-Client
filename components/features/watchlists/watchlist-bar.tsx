@@ -3,7 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { ArrowUpLeft, Download, Pin, Trash2 } from 'lucide-react';
+import { ArrowUpLeft, Download, Pin, Trash2, Users } from 'lucide-react';
+import { ShareWatchlistDialog } from './share-watchlist';
 import { Action, Seg, cx } from '@/components/atlas';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { ExportModal } from '@/components/features/exports/export-modal';
@@ -44,13 +45,14 @@ export function WatchlistBar({ list, view, onView }: {
 	const canDelete = isRaise || ownKind.length > 1;
 	const [busy, setBusy] = useState(false);
 	const [exporting, setExporting] = useState(false);
+	const [sharing, setSharing] = useState(false);
 
 	const remove = async () => {
 		if (n > 0) {
 			const ok = await confirm({
 				title: `Delete ${list.name}?`,
 				description: investors
-					? `The ${n} investors in it move back to your Investor Watchlist.`
+					? `The ${n} investors in it stay in your other watchlists and in your main investor watchlist.`
 					: `The ${n} companies in it are removed from this list only.`,
 				confirmLabel: 'Delete',
 				cancelLabel: 'Cancel',
@@ -89,6 +91,11 @@ export function WatchlistBar({ list, view, onView }: {
 					<div className="atlas-view-toggle" role="group" aria-label="List actions">
 						<PinIconButton id={list.id} />
 						{!investors && (
+							<button type="button" className="atlas-view-toggle__btn has-tip atlas-wl-icon" data-tip="Share" aria-label="Share this list" onClick={() => setSharing(true)}>
+								<Users size={15} aria-hidden="true" />
+							</button>
+						)}
+						{!investors && (
 							<button type="button" className="atlas-view-toggle__btn has-tip atlas-wl-icon" data-tip="Export" aria-label="Export this list" onClick={() => setExporting(true)}>
 								<Download size={15} aria-hidden="true" />
 							</button>
@@ -106,6 +113,7 @@ export function WatchlistBar({ list, view, onView }: {
 					</div>
 				</div>
 			</div>
+			{sharing && <ShareWatchlistDialog id={list.id} name={list.name} onClose={() => setSharing(false)} />}
 			{exporting && <ExportModal entity="companies" filters={null} ids={companies.map((c) => c.id)} onClose={() => setExporting(false)} />}
 		</div>
 	);

@@ -35,14 +35,18 @@ export function WatchlistsOverview({ watchlistHref }: { watchlistHref: (id: stri
 	const isRaise = tier === 'raise';
 	// Raise's default list is the Investor Watchlist: the investors not filed in
 	// a named list, tracked on the stage board at /pipeline (handover v1 B9).
-	const pipe = useSWR<{ data: Array<{ watchlist_id: string | null }> }>(isRaise ? qk.raise.pipeline() : null);
-	const mainCount = (pipe.data?.data ?? []).filter((r) => !r.watchlist_id).length;
+	const pipe = useSWR<{ data: unknown[] }>(isRaise ? qk.raise.pipeline() : null);
+	// Every investor tracked is in the main list; named lists are subsets of it.
+	const mainCount = (pipe.data?.data ?? []).length;
 	// Investor lists only mean something on Raise (see use-nav).
 	const lists = isRaise ? all : all.filter((l) => !isInvestorList(l));
 	const pins = useWatchlistPins();
 	const { investorListName } = useWatchlistSettings();
+	// Company watchlists other users shared with this user (read-only).
+	const sharedQ = useSWR<{ data: Array<{ id: string; name: string; owner_name: string | null; company_count: number; raise_count: number }> }>(qk.userWatchlists.sharedWithMe());
+	const shared = sharedQ.data?.data ?? [];
 	if (isLoading) return <Loading />;
-	if (lists.length === 0 && !isRaise) {
+	if (lists.length === 0 && !isRaise && shared.length === 0) {
 		return (
 			<Empty>
 				No watchlists yet. Save a company or an investor and it shows up here.{' '}
@@ -77,7 +81,17 @@ export function WatchlistsOverview({ watchlistHref }: { watchlistHref: (id: stri
 					/>
 				))}
 			</div>
-
+			{shared.length > 0 && (
+				<>
+					<h2 className="atlas-wl-bar__count" style={{ margin: '28px 0 12px', fontSize: 13 }}>Shared with you</h2>
+					<div className="atlas-wl-grid">
+						{shared.map((s) => (
+							<ListCard key={s.id} title={s.name} href={`${hrefOf('watchlists')}/shared/${s.id}`}
+								meta={`${count(s.company_count, 'company')}${s.raise_count ? ` · ${count(s.raise_count, 'raise')}` : ''} · Shared by ${s.owner_name ?? 'an Atlas user'}`} />
+						))}
+					</div>
+				</>
+			)}
 		</>
 	);
 }

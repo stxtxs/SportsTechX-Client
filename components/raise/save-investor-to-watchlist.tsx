@@ -18,7 +18,8 @@ import '@/components/features/watchlists/watchlists.css';
  *  the Raise home cards change together — see lib/invalidate. */
 export { refreshPipeline };
 
-interface PipeRef { id: string; investor_id: string | null; watchlist_id: string | null }
+/** `watchlist_ids`: the named lists it is in (any number); every saved investor is in the main list. */
+interface PipeRef { id: string; investor_id: string | null; watchlist_ids?: string[] }
 
 /**
  * "Add to watchlist" for an investor (Raise): the same black menu as companies,
@@ -88,18 +89,27 @@ export function SaveInvestorToWatchlist({ investorId, investorName, align = 'sta
 	const { lists, isLoading } = useCompanyWatchlists();
 	const investorLists = lists.filter(isInvestorList);
 	const { investorListName: MAIN } = useWatchlistSettings();
-	const current = row ? (row.watchlist_id ?? 'main') : null;
-	const currentName = current === 'main' ? MAIN : investorLists.find((l) => l.id === current)?.name ?? 'a watchlist';
+	const inLists = row?.watchlist_ids ?? [];
+	const currentName = !row ? '' : inLists.length === 0 ? MAIN : `${inLists.length + 1} watchlists`;
 
+	/**
+	 * An investor can be in several watchlists. Every saved investor is in the main one; ticking a
+	 * named list adds it there too, unticking takes it out of that list only. The menu stays open.
+	 */
 	const fileIn = async (listId: string | null, label: string) => {
-		if ((listId ?? 'main') === current) { close(); return; }
-		setBusy(listId ?? 'main');
+		const key = listId ?? 'main';
+		if (row && !listId) { toast(`Every saved investor is in ${MAIN}.`); return; }
+		setBusy(key);
 		try {
-			if (row) await apiRequest('PATCH', `/api/raise/pipeline/${row.id}`, { watchlist_id: listId });
-			else await apiRequest('POST', '/api/raise/pipeline', { investor_id: investorId, stage: 'target', watchlist_id: listId });
+			if (!row) {
+				await apiRequest('POST', '/api/raise/pipeline', { investor_id: investorId, stage: 'target', ...(listId ? { watchlist_id: listId } : {}) });
+				toast.success(`Added to ${label}.`);
+			} else {
+				const on = inLists.includes(listId!);
+				await apiRequest('PATCH', `/api/raise/pipeline/${row.id}`, { watchlist_ids: on ? inLists.filter((x) => x !== listId) : [...inLists, listId] });
+				toast.success(on ? `Removed from ${label}.` : `Added to ${label}.`);
+			}
 			await refreshPipeline();
-			toast.success(`Added to ${label}.`);
-			close();
 		} catch (e) { toast.error((e as Error).message); }
 		finally { setBusy(null); }
 	};
@@ -136,13 +146,13 @@ export function SaveInvestorToWatchlist({ investorId, investorName, align = 'sta
 			)}
 			{open && (() => {
 				const menu = (
-				<div ref={menuRef} className={cx('atlas-menu', align === 'end' && 'atlas-menu--end', 'atlas-wl-menu', 'atlas-menu--sheet')} role="dialog" aria-label={row ? 'Move to watchlist' : 'Add to watchlist'}
+				<div ref={menuRef} className={cx('atlas-menu', align === 'end' && 'atlas-menu--end', 'atlas-wl-menu', 'atlas-menu--sheet')} role="dialog" aria-label="Save to watchlist"
 					style={pos ? { position: 'fixed', top: pos.top, left: pos.left ?? 'auto', right: pos.right ?? 'auto' } : undefined}>
-					<div className="atlas-menu__head"><span>{row ? 'Move to watchlist' : 'Add to watchlist'}</span></div>
+					<div className="atlas-menu__head"><span>Save to watchlist</span></div>
 					<div className="atlas-menu__list atlas-menu__list--scroll">
 						{isLoading && <div className="atlas-menu__empty">Loading…</div>}
 						{options.map(([id, name, count]) => {
-							const on = (id ?? 'main') === current;
+							const on = !!row && (id === null || inLists.includes(id));
 							return (
 								<button key={id ?? 'main'} type="button" className={cx('atlas-menu__item', 'atlas-menu__item--plain', on && 'on')} aria-pressed={on} disabled={busy !== null} onClick={() => void fileIn(id, name)}>
 									<span className="atlas-wl-check" aria-hidden="true">{busy === (id ?? 'main') ? <Loader2 className="animate-spin" size={10} /> : on ? <Check size={10} /> : null}</span>

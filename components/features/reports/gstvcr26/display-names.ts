@@ -26,6 +26,8 @@ const DESCRIPTION_LABELS: Record<string, string> = {
   Matchroom: "Sports promoter and TV producer",
   AutoGraph: "Athlete NFT collectibles platform",
   Technogym: "Fitness and wellness equipment",
+  Kalshi: "Prediction market exchange",
+  Polymarket: "Crypto-based prediction market",
   "Barca Vision": "FC Barcelona fan technology venture",
   Rario: "Licensed cricket NFT collectibles",
   "Sport Alliance": "Software for gyms and fitness providers",

@@ -282,7 +282,7 @@ export function UnicornsSection({ copy, t, isDark, isMobile, isPdf }: { copy: Un
               </button>
             )}
             <div style={{ fontSize: 12, lineHeight: 1.5, color: t.textMuted, marginTop: 10 }}>
-              $B, Sep–Nov 2026: market cap if listed, else the last priced round or deal. Hover a row for its basis; names open the Atlas profile. Kalshi and Polymarket are valued as whole companies; both also list markets outside sport.
+              $B: market cap at 14 Oct 2026 if listed, else the last priced round or deal. Hover a row for its basis; names open the Atlas profile. Kalshi and Polymarket are valued as whole companies; both also list markets outside sport.
             </div>
           </div>
         </div>

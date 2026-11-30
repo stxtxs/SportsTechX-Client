@@ -505,7 +505,7 @@ function StatCard({ num, label, t, subtitle, style, icon }: { num: React.ReactNo
 
 type YearBar = { year: number; total_m: number; deals: number; label?: string; /** Full-year projection, drawn as a dashed bar above the actual one. */ projected_m?: number; /** Full-year projection of the count, same method. */ projected_deals?: number };
 
-function YearBarChart({ data, t, isPdf = false, countLabel }: { data: YearBar[]; t: Theme; isPdf?: boolean; /** Shows a count row under the years when set. */ countLabel?: string }) {
+function YearBarChart({ data, t, isPdf = false, countUnit }: { data: YearBar[]; t: Theme; isPdf?: boolean; /** Unit word for the count shown under each year ("deals" / "rounds"); no count when unset. */ countUnit?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [animated, setAnimated] = useState(isPdf);
   useEffect(() => {
@@ -517,7 +517,7 @@ function YearBarChart({ data, t, isPdf = false, countLabel }: { data: YearBar[];
   const maxVal = Math.max(1, ...data.map(d => Math.max(d.total_m, d.projected_m ?? 0)));
   const latestYear = Math.max(...data.map(d => Number(d.year)));
   return (<>
-    <div ref={ref} style={{ display: "flex", alignItems: "flex-end", gap: 10, height: 260, paddingBottom: countLabel ? 16 : 44, borderBottom: `1px solid ${t.border}`, position: "relative" }}>
+    <div ref={ref} style={{ display: "flex", alignItems: "flex-end", gap: 10, height: 260, paddingBottom: countUnit ? 12 : 44, borderBottom: `1px solid ${t.border}`, position: "relative" }}>
       {data.map((d, i) => {
         const pct = (d.total_m / maxVal) * 100;
         const isLatest = Number(d.year) === latestYear;
@@ -539,29 +539,16 @@ function YearBarChart({ data, t, isPdf = false, countLabel }: { data: YearBar[];
             </div>
             <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: isLatest ? BRAND.tealBright : t.textMuted, textAlign: "center", fontWeight: isLatest ? 700 : 400 }}>
               {d.label ?? yearLabel(d.year)}
+              {countUnit && (
+                <div style={{ fontSize: 12, fontWeight: 400, color: isLatest ? BRAND.tealBright : t.textMuted, opacity: isLatest ? 1 : 0.85, marginTop: 4, lineHeight: 1.4 }}>
+                  {d.deals.toLocaleString("en-US")} {countUnit}{d.projected_deals != null ? <>, <span style={{ whiteSpace: "nowrap" }}>FY est. {d.projected_deals.toLocaleString("en-US")}</span></> : null}
+                </div>
+              )}
             </div>
           </div>
         );
       })}
     </div>
-    {countLabel && (
-      <div role="table" aria-label={countLabel} style={{ marginTop: 12, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6, padding: "12px 0 10px" }}>
-        <div role="row" style={{ display: "flex", gap: 10 }}>
-          {data.map((d) => {
-            const isLatest = Number(d.year) === latestYear;
-            return (
-              <div key={d.year} role="cell" aria-label={`${d.label ?? yearLabel(d.year)}: ${d.deals}${d.projected_deals != null ? `, full-year estimate ${d.projected_deals}` : ""}`} style={{ flex: 1, textAlign: "center", fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 14, fontWeight: 600, color: isLatest ? BRAND.tealBright : t.text }}>
-                {d.deals.toLocaleString("en-US")}
-                {d.projected_deals != null && (
-                  <div style={{ fontSize: 12, fontWeight: 600, color: BRAND.tealBright, marginTop: 2, textTransform: "uppercase", letterSpacing: 0.5 }}>FY est. {d.projected_deals.toLocaleString("en-US")}</div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        <div style={{ marginTop: 6, textAlign: "center", fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", color: t.textMuted }}>{countLabel}</div>
-      </div>
-    )}
   </>);
 }
 
@@ -593,6 +580,40 @@ function valueYearBars(
     bars.push({ year: y, total_m, deals, ...(y === PARTIAL_YEAR ? { projected_m: projectFullYear(total_m), projected_deals: projectFullYearCount(deals) } : {}) });
   }
   return bars;
+}
+
+/** Filter label with a hover / focus note (Overview PERIOD). */
+function HintLabel({ label, hint, t }: { label: string; hint: string; t: Theme }) {
+  const [show, setShow] = useState(false);
+  return (
+    <span style={{ position: "relative", display: "inline-flex", alignItems: "center", gap: 6, cursor: "help" }} tabIndex={0} aria-label={`${label}: ${hint}`}
+      onMouseEnter={() => setShow(true)} onMouseLeave={() => setShow(false)} onFocus={() => setShow(true)} onBlur={() => setShow(false)}>
+      {label}
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" /></svg>
+      {show && (
+        <span role="tooltip" style={{ position: "absolute", left: 0, top: "calc(100% + 8px)", zIndex: 40, width: 260, padding: "10px 12px", background: t.titleColor, color: t.bg, borderRadius: 6, fontFamily: "'new-frank','Open Sans',system-ui,sans-serif", fontSize: 13, lineHeight: 1.5, letterSpacing: 0, textTransform: "none", boxShadow: "0 6px 20px rgba(0,0,0,0.18)" }}>{hint}</span>
+      )}
+    </span>
+  );
+}
+
+/** Mobile: the panel's filters pinned as a one-line summary that opens the full bar on tap. */
+function MobileFilterPin({ top, summary, t, children }: { top: string; summary: string; t: Theme; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{ position: "sticky", top, zIndex: 30, marginTop: 24 }}>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "10px 16px", background: t.bgSec, border: `1px solid ${t.border}`, borderRadius: open ? "8px 8px 0 0" : 8, cursor: "pointer", fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1, textTransform: "uppercase", color: t.text, textAlign: "left", boxShadow: "0 4px 12px rgba(0,0,0,0.06)" }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={t.textMuted} strokeWidth="1.5" aria-hidden="true" style={{ flexShrink: 0 }}><path strokeLinecap="round" strokeLinejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" /></svg>
+          <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><span className="sr-only">Filters: </span>{summary}</span>
+        </span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={t.textMuted} strokeWidth="1.5" aria-hidden="true" style={{ flexShrink: 0, transform: open ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}><path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+      </button>
+      {open && (
+        <div style={{ padding: 16, background: t.bgSec, border: `1px solid ${t.border}`, borderTop: "none", borderRadius: "0 0 8px 8px", maxHeight: "60vh", overflowY: "auto", boxShadow: "0 8px 16px rgba(0,0,0,0.08)" }}>{children}</div>
+      )}
+    </div>
+  );
 }
 
 /** Total / Funding / M&A pill toggle used on every Investment chart. */
@@ -1345,6 +1366,16 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   const progressBarRef  = useRef<HTMLDivElement>(null);
   const heroContentRef  = useRef<HTMLDivElement>(null);
   const navRef          = useRef<HTMLElement>(null);
+  /* Pinned filter bars sit just below the fixed report nav. */
+  const [navH, setNavH] = useState(60);
+  useEffect(() => {
+    const el = navRef.current; if (!el) return;
+    const update = () => setNavH(el.offsetHeight || 60);
+    update();
+    const ro = new ResizeObserver(update); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const filterPinTop = `calc(${navH + 3}px + var(--announce-vis, 0px))`;
   const skewWrapRef     = useRef<HTMLDivElement>(null);
   const [activeDot, setActiveDot] = useState(0);
   /* Stable randomised exit directions for hero + 6 sections (assigned once per page load) */
@@ -1734,19 +1765,29 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       </div>
     );
   };
-  const filterField = (label: string, control: React.ReactNode) => (
+  const filterField = (label: string, control: React.ReactNode, hint?: string) => (
     <div style={{ minWidth: 0 }}>
-      <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase", marginBottom: 8 }}>{label}</div>
+      <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 2, color: t.textMuted, textTransform: "uppercase", marginBottom: 8 }}>{hint && !isPdf ? <HintLabel label={label} hint={hint} t={t} /> : label}</div>
       {control}
     </div>
   );
   /** The group's filter line: every chart below it follows these filters, unless the chart says otherwise. */
-  const filterLine = (fields: React.ReactNode, foot?: string) => (
-    <div style={{ marginTop: 24, padding: isMobile ? 16 : "18px 24px", background: t.bgSec, border: `1px solid ${t.border}`, borderRadius: 8 }}>
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: isMobile ? 16 : 32 }}>{fields}</div>
-      {foot && <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, lineHeight: 1.6, margin: "14px 0 0", maxWidth: "none" }}>{foot}</p>}
-    </div>
-  );
+  /* Pinned below the site header while the reader scrolls the panel; it unpins at the
+     end of the panel because the sticky bar's parent is the panel's own wrapper. */
+  const filterLine = (fields: React.ReactNode, foot?: string, summary?: string) => {
+    const row = <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: isMobile ? 16 : 32 }}>{fields}</div>;
+    const note = foot && <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, lineHeight: 1.6, margin: isMobile ? "10px 0 0" : "10px 0 0", maxWidth: "none" }}>{foot}</p>;
+    if (isMobile && !isPdf && summary) return (<>
+      <MobileFilterPin top={filterPinTop} summary={summary} t={t}>{row}</MobileFilterPin>
+      {note}
+    </>);
+    return (<>
+      <div style={{ marginTop: 24, padding: isMobile ? 16 : "18px 24px", background: t.bgSec, border: `1px solid ${t.border}`, borderRadius: 8, ...(isPdf ? {} : { position: "sticky" as const, top: filterPinTop, zIndex: 30, boxShadow: "0 6px 16px rgba(0,0,0,0.06)" }) }}>{row}</div>
+      {note}
+    </>);
+  };
+  const periodName = (p: Period) => (p === "last5" ? "2022–2026" : "2026");
+  const regionName = (r: RegionCode | null) => (r ? (CONTINENT_REGIONS.find(x => x.code === r)?.label ?? r) : "All regions");
 
   // Page parts the admin can reorder (content.partOrder); each renders exactly as before.
   const PARTS: Record<string, React.ReactNode> = {
@@ -2628,12 +2669,12 @@ export default function ReportGSTVCR26({ content, preview = false }: {
 
           {/* ════ GROUP 1: OVERVIEW (By Year, By Region, Top Countries, By Sector) ════ */}
           {groupHead("overview", "01 / 03", "Overview", "Funding and M&A by year, region, country and sector.")}
-          {groupOpen("overview") && (<>
+          {groupOpen("overview") && (<div>
           {filterLine(<>
             {filterField("Show", <MeasureToggle value={valueMode} onChange={setValueMode} labels={measureLabels} t={t} />)}
-            {filterField("Period", <PeriodToggle value={fundingYear} onChange={setFundingYear} />)}
+            {filterField("Period", <PeriodToggle value={fundingYear} onChange={setFundingYear} />, "Applies to By Region, Top Countries and By Sector. By Year always shows every year.")}
             {filterField("Region", <ContinentFilterBar value={fundingRegion} onChange={setFundingRegion} t={t} flush />)}
-          </>)}
+          </>, undefined, `${measureLabels[valueMode]} · ${periodName(fundingYear)} · ${regionName(fundingRegion)}`)}
 
           {/* ── Lead chart: Total / Funding / M&A by year, 2022 to Oct 2026, global ── */}
           <div style={{ marginTop: 40 }} className="stx-reveal">
@@ -2650,7 +2691,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 <p style={{ fontSize: isMobile ? 14 : 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, marginBottom: 56, minHeight: isMobile ? "3.6em" : "1.8em" }}>
                   {last && prev ? `Jan–Oct 2026: ${fmt(last.total_m)}, ${last.deals} deals. Full-year estimate: ${fmt(last.projected_m ?? 0)}, ${last.projected_deals ?? 0} deals. 2025: ${fmt(prev.total_m)}, ${prev.deals} deals.` : ""}
                 </p>
-                {bars.length ? <YearBarChart data={bars} t={t} isPdf={isPdf} countLabel={valueMode === "funding" ? "Number of funding rounds" : valueMode === "ma" ? "Number of M&A deals" : "Number of funding rounds and M&A deals"} /> : (
+                {bars.length ? <YearBarChart data={bars} t={t} isPdf={isPdf} countUnit={valueMode === "funding" ? "rounds" : "deals"} /> : (
                   <div style={{ height: 260, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 4 }} />
                 )}
                 <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 0.5, color: t.textMuted, lineHeight: 1.6, marginTop: 12 }}>
@@ -2768,15 +2809,15 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 </>)}
               </div>
 
-          </>)}
+          </div>)}
 
           {/* ════ GROUP 2: FUNDING BREAKDOWN (Inside the Sectors, Funding Round Sizes, Top Funded Companies) ════ */}
           {groupHead("funding", "02 / 03", "Funding Breakdown", "Equity funding by sector and sub-sector, round size and company.")}
-          {groupOpen("funding") && (<>
+          {groupOpen("funding") && (<div>
           {filterLine(<>
             {filterField("Period", <PeriodToggle value={fbYear} onChange={setFbYear} />)}
             {filterField("Region", <ContinentFilterBar value={fbRegion} onChange={setFbRegion} t={t} flush />)}
-          </>, "Funding rounds only, so there is no Total / M&A switch here.")}
+          </>, "Funding rounds only, so there is no Total / M&A switch here.", `${periodName(fbYear)} · ${regionName(fbRegion)}`)}
 
               {/* Inside the Sectors — live per sector and sub-sector (all of them in the PDF) */}
               <TierGate block="subSectorSnapshot" bypass={preview} header={fundingHeader(DATA_HEADER.subSectorSnapshot, undefined, undefined, "subSectorSnapshot")} open={chartOpen("subSectorSnapshot")} t={t} isMobile={isMobile}>
@@ -2864,16 +2905,16 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 })()}
                 </>)}
               </div>
-          </>)}
+          </div>)}
 
           {/* ════ GROUP 3: M&A (Top Acquisitions) ════ */}
           {groupHead("ma", "03 / 03", "M&A Breakdown", "The largest acquisitions with a disclosed value.")}
-          {groupOpen("ma") && (<>
+          {groupOpen("ma") && (<div>
           {filterLine(<>
             {filterField("Period", <PeriodToggle value={maYear} onChange={setMaYear} />)}
-            {filterField("Acquiree region", <ContinentFilterBar value={maAcquireeRegion} onChange={setMaAcquireeRegion} t={t} flush />)}
-            {filterField("Acquirer region", <ContinentFilterBar value={maAcquirerRegion} onChange={setMaAcquirerRegion} t={t} flush />)}
-          </>)}
+            {filterField("Company bought", <ContinentFilterBar value={maAcquireeRegion} onChange={setMaAcquireeRegion} t={t} flush />)}
+            {filterField("Buyer", <ContinentFilterBar value={maAcquirerRegion} onChange={setMaAcquirerRegion} t={t} flush />)}
+          </>, undefined, `${periodName(maYear)} · Bought: ${maAcquireeRegion ? regionName(maAcquireeRegion) : "All"} · Buyer: ${maAcquirerRegion ? regionName(maAcquirerRegion) : "All"}`)}
               {/* CHART-09: Top Acquisitions */}
               {(() => {
                 const maDeals = maDealsQuery.data?.topMaDeals || [];
@@ -2932,7 +2973,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                   </div>
                 );
               })()}
-          </>)}
+          </div>)}
 
           {/* Atlas CTA Banner , same style as ecosystem map */}
           <div style={{
@@ -2991,7 +3032,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   partOrder.splice(partOrder.includes("unicorns") ? partOrder.indexOf("unicorns") : partOrder.length, 0, "gpBullhound");
 
   return (
-    <div ref={reportContainerRef} data-report-root style={{ background: t.bg, color: t.text, fontFamily: "'new-frank','Open Sans',system-ui,sans-serif", overflowX: "hidden", minHeight: "100vh", transition: "background 0.35s, color 0.35s" }}>
+    <div ref={reportContainerRef} data-report-root style={{ background: t.bg, color: t.text, fontFamily: "'new-frank','Open Sans',system-ui,sans-serif", overflowX: "clip", minHeight: "100vh", transition: "background 0.35s, color 0.35s" }}>
       {/* ── NAV (shared with every custom report — only the section links differ) ── */}
       <ReportNav ref={navRef}
         items={[{ href: "#dealflow", label: NAV.data }, { href: "#trends", label: NAV.insights }, { href: "#unicorns", label: NAV.unicorns ?? "Unicorns" }, { href: "#ecomap", label: NAV.ecosystem }]}

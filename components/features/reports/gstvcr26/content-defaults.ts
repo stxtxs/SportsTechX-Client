@@ -539,7 +539,7 @@ export const ABOUT_DEFAULT = {
 /** Methodology note at the end of the report (shared ReportMethodologyNote). */
 export const METHODOLOGY_DEFAULT = {
   heading: "Methodology",
-  intro: "This report covers sports tech funding rounds and acquisitions announced between 1 January 2022 and 31 October 2026, so figures for 2026 cover January to October. Comparisons for 2026 are made against January to October 2025, so they compare like for like. The full-year 2026 estimate in the first chart is the January–October total ÷ 10 × 12, plus 15% for reporting lag. Deals recorded with a year but no exact date are counted as 1 January of that year. Amounts are shown in USD or EUR (use the currency toggle). Deals in other currencies are converted to USD at the rate for the deal year; EUR figures use the average USD to EUR rate of each deal's year, the same rates as on Atlas. Unicorn valuations and most figures quoted in the trend articles stay in USD. The headline numbers cover the whole period and do not change with the period or region filters. As far as possible, we source public-domain information for all deals included.",
+  intro: "This report covers sports tech funding rounds and acquisitions announced between 1 January 2022 and 31 October 2026, so figures for 2026 cover January to October. Comparisons for 2026 are made against January to October 2025, so they compare like for like. The full-year 2026 estimate in the first chart is the January–October total ÷ 10 × 12, plus 15% for reporting lag. Deals recorded with a year but no exact date are counted as 1 January of that year. New this year: the prediction markets Kalshi and Polymarket are counted as sports tech (Fan Tech: Fantasy Sports & Betting) for every year from 2022, because sports is now most of their trading. They add $125M in 2024, $2.6B in 2025 and $2.9B in January–October 2026; trend figures that leave them out say so, and the bonus trend covers them. Amounts are shown in USD or EUR (use the currency toggle). Deals in other currencies are converted to USD at the rate for the deal year; EUR figures use the average USD to EUR rate of each deal's year, the same rates as on Atlas. Unicorn valuations and most figures quoted in the trend articles stay in USD. The headline numbers cover the whole period and do not change with the period or region filters. As far as possible, we source public-domain information for all deals included.",
   categories: [
     { name: "Funding", description: "Equity rounds raised by sports tech companies. Debt rounds and deals outside sports tech are excluded from every total. Rounds without a disclosed amount count towards the number of rounds only.", color: "#ED1A5E" },
     { name: "M&A", description: "Acquisitions where the buyer or the company bought is a sports tech company. Values are disclosed deal values. By region, country and sector, M&A is counted for the acquired company.", color: "#3B435E" },
@@ -578,7 +578,7 @@ export const ECOMAP_DEFAULT = {
 export const UNICORNS_HEADER_DEFAULT = {
   eyebrow: "Unicorns",
   title: "THE UNICORN\nCLUB",
-  intro: "42 sports tech companies are valued at $1B or more, worth $190.3B combined. The club shrank from 45 last year: two joined and five left, three of them Indian fantasy platforms hit by the real-money gaming ban. Filter the ranking by continent, or click the map.",
+  intro: "49 sports tech companies are valued at $1B or more, worth $271.4B combined. Against last year's 45, five left, three of them Indian fantasy platforms hit by the real-money gaming ban. Three joined on new rounds, and six were added as we widened coverage to prediction markets, ticketing, online gaming and gym operators. Filter the ranking by continent, or click the map.",
 };
 
 /**
@@ -602,11 +602,27 @@ export const GSTVCR26_HIDDEN_PARTS: readonly string[] = ['innovators', 'startups
 export const GSTVCR26_GATED_BLOCKS = {
   dealSizeBands: {
     tiers: ['raise', 'scout'],
-    message: 'Deal Size Bands split funding by round size, with the amount and number of rounds in each band. They are included in Atlas Raise and Scout.',
+    message: 'Deal Size Bands split funding by round size, with the amount and number of rounds in each band.',
   },
   subSectorSnapshot: {
     tiers: ['raise', 'scout'],
-    message: 'Sub-Sector Snapshots show funding and rounds by year, segments, business models, top countries and top-funded companies for each sub-sector. They are included in Atlas Raise and Scout.',
+    message: 'Sub-Sector Snapshots show funding and rounds by year, segments, business models, top countries and top-funded companies for each sub-sector.',
+  },
+  topFunded11to20: {
+    tiers: ['raise', 'scout'],
+    message: 'See the next ten most-funded sports tech companies for the selected period and continent.',
+  },
+  notableMa11to20: {
+    tiers: ['raise', 'scout'],
+    message: 'See the next ten largest acquisitions for the selected period and filters.',
+  },
+  trendExtras: {
+    tiers: ['raise', 'scout'],
+    message: 'The deals behind this trend, the companies to watch, what it means for investors and founders, and the risks.',
+  },
+  unicornDetail: {
+    tiers: ['raise', 'scout'],
+    message: 'See which companies joined, were added to coverage or left the list, plus the companies on the cusp of $1B and other notable valuations.',
   },
 } as const satisfies Record<string, { tiers: readonly ('explore' | 'raise' | 'scout')[]; message: string }>;
 export type Gstvcr26GatedBlock = keyof typeof GSTVCR26_GATED_BLOCKS;

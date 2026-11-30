@@ -93,18 +93,17 @@ const FULL_STACK: TrendDeepDive = {
     "Outside prediction markets, equity funding fell 39% in the first ten months of 2026 (7% with them) while disclosed M&A value passed all of 2025. Founders kept raising at the same pace, but the largest cheques shrank, and for many companies a sale to a scaled platform became the realistic exit.",
   category: "Funding and M&A across all categories · M&A: Executive Tech (Team & Club Management, Media & Sponsors) · Fan Tech (Fantasy Sports & Betting)",
   stat: "−39%",
-  statLabel: "equity funding outside prediction markets, Jan–Oct 2026 vs the same months of 2025 (−7% with them), while M&A value rose to $4.6B",
+  statLabel: "equity funding outside prediction markets, Jan–Oct 2026 vs the same months of 2025 (−7% with them), while M&A value rose to $4.9B",
   highlights: [
     { num: "−39%", label: "Equity funding outside prediction markets, Jan–Oct 2026 vs 2025 (−7% including them)", icon: "down" },
-    { num: "1.6x", label: "M&A value, Jan–Oct 2026 vs 2025", icon: "ma" },
+    { num: "1.7x", label: "M&A value, Jan–Oct 2026 vs 2025", icon: "ma" },
   ],
   icon: "merge",
   figures: [
     { value: "−39%", label: "equity funding outside prediction markets, Jan–Oct 2026 ($2.7B) vs the same months of 2025 ($4.4B); −7% including Kalshi and Polymarket ($5.6B vs $6.0B)" },
-    { value: "206", label: "funding rounds outside prediction markets, Jan–Oct 2026, against 207 in the same months of 2025" },
-    { value: "$4.6B", label: "disclosed M&A value, Jan–Oct 2026, 1.6x the total for all of 2025 ($2.8B)" },
-    { value: "85%", label: "of acquisitions in 2026 (Jan–Oct) were made by sports tech companies" },
-    { value: "15", label: "acquisitions by Teamworks since 2022, the most of any acquirer in the SportsTechX database (next: NODWIN Gaming, 10)" },
+    { value: "$4.9B", label: "disclosed M&A value, Jan–Oct 2026, 1.7x the total for all of 2025 ($2.9B)" },
+    { value: "82%", label: "of acquisitions in 2026 (Jan–Oct) were made by sports tech companies" },
+    { value: "15", label: "acquisitions by Teamworks since 2022, the most of any acquirer in the SportsTechX database (next: NODWIN Gaming, 9)" },
   ],
   happening: [
     "Rounds held, cheques shrank. Outside prediction markets, founders closed 206 equity rounds from January to October 2026, against 207 in the same months of 2025, but the money raised fell from $4.4B to $2.7B. The change sits at the top of the market: 6 rounds of $100M or more raised $1.4B in 2026, against $3.1B across 5 rounds in 2025. The median disclosed round moved from $3.0M to $3.5M.",
@@ -112,7 +111,7 @@ const FULL_STACK: TrendDeepDive = {
     "### Platforms buy their way to the whole workflow",
     "The serial-acquirer pattern the 2025 report noted (Catapult, Hudl, Teamworks) became the main exit path in 2026 and spread to data and betting infrastructure. Teamworks bought Pro Football Focus's enterprise business after Zelus, Telemetry Sports and Sportlogiq, then Atrium Sports. Genius Sports closed its largest deal, Legend, moving from data into media and audience monetisation.",
     "Three forces drive it. AI needs proprietary data to be defensible, so platforms buy data owners. Clubs want fewer vendors. And the 2023–2024 funding drought left many subscale startups open to sale. What is new in 2026 is the size, with nine- and ten-figure deals, and the move from adjacent features to data and audience assets.",
-    "Other 2026 deals in the data: IG Group buying Underdog for up to $1.3B, Playlist (ClassPass owner) merging with eGym at $785M, Versant buying Full Swing Golf for $530M, VALD buying GymAware and BridgeAthletic, DAZN buying three companies including Everpass, and Fastbreak AI two.",
+    "Other 2026 deals in the data: IG Group buying Underdog for up to $1.3B, Playlist (ClassPass owner) merging with eGym at $785M, Versant buying Full Swing Golf for $530M, Bilt buying Lava for $300M, VALD buying GymAware and BridgeAthletic, DAZN buying three companies including Everpass, and Fastbreak AI two.",
   ],
   charts: [
     {
@@ -121,11 +120,11 @@ const FULL_STACK: TrendDeepDive = {
       note: "SportsTechX database. Acquisitions where the buyer or the company bought is a sports tech company; share where the buyer is. 2026 = January to October.",
       unit: "pct",
       items: [
-        { label: "2022", value: 59 },
-        { label: "2023", value: 80 },
+        { label: "2022", value: 58 },
+        { label: "2023", value: 81 },
         { label: "2024", value: 66 },
-        { label: "2025", value: 84 },
-        { label: "2026", value: 85, highlight: true },
+        { label: "2025", value: 86 },
+        { label: "2026", value: 82, highlight: true },
       ],
     },
     {
@@ -144,13 +143,14 @@ const FULL_STACK: TrendDeepDive = {
     {
       kind: "bars",
       title: "Largest 2026 acquisitions",
-      note: "SportsTechX database, January to October. Underdog and Legend values are maximum prices, including any earn-out.",
+      note: "SportsTechX database, January to October. Bilt / Lava was announced on 2 Nov 2026 and is counted in October. Underdog and Legend values are maximum prices, including any earn-out.",
       unit: "usd_m",
       items: [
         { label: "IG Group / Underdog", value: 1300, display: "$1.3B", highlight: true },
         { label: "Genius Sports / Legend", value: 1200, display: "$1.2B" },
         { label: "Playlist + eGym", value: 785 },
         { label: "Versant / Full Swing Golf", value: 530 },
+        { label: "Bilt / Lava", value: 300 },
         { label: "Starman Optical / GoPro", value: 285 },
         { label: "Tabcorp / Betmakers", value: 178.9 },
         { label: "Teamworks / Atrium Sports", value: 170 },
@@ -180,7 +180,7 @@ const FULL_STACK: TrendDeepDive = {
     "This is a mature category: returns come from capital efficiency and timing. Likely targets are sport-specific tracking and event-data startups, scouting tools, and athlete-management systems in Europe and APAC.",
   ],
   risks:
-    "Acquirers' public-market reaction (Genius shares fell 27% after the Legend announcement). Undisclosed amounts: 40 of 53 acquisitions and 73 of 210 funding rounds in 2026 (Jan–Oct) have no published value, so totals and multiples rest on the deals that do.",
+    "Acquirers' public-market reaction (Genius shares fell 27% after the Legend announcement). Undisclosed amounts: 42 of 56 acquisitions and 73 of 210 funding rounds in 2026 (Jan–Oct) have no published value, so totals and multiples rest on the deals that do.",
   narrative:
     "Outside prediction markets, equity funding fell by 39% in the first ten months of 2026, yet founders closed almost as many rounds as a year earlier; what disappeared was the size of the largest cheques. At the same time M&A value passed all of 2025. In 2025 we noted acquirers assembling full-stack platforms. In 2026 that became the dominant exit route in team and data technology. For founders, the likeliest buyer for a sport-specific data or workflow tool is one of a handful of platforms, and the price depends on how hard that data is to recreate.",
   sources: [
@@ -242,18 +242,6 @@ const WRIST_TO_WALL_STREET: TrendDeepDive = {
         { label: "Before / After Activity", values: [352, 738] },
         { label: "Recovery & Injury Prevention", values: [154, 641] },
         { label: "Activity hardware", values: [74, 349] },
-      ],
-    },
-    {
-      kind: "bars",
-      title: "Health-wearable rounds in 2026",
-      note: "SportsTechX database, equity. Ultrahuman: two Series C rounds, $44M in February and $65M in September (with Qualcomm); two of the four companies are Indian.",
-      unit: "usd_m",
-      items: [
-        { label: "Whoop (US)", value: 575, highlight: true },
-        { label: "Ultrahuman (India), 2 rounds", value: 109 },
-        { label: "Temple (India)", value: 54 },
-        { label: "Eight Sleep (US)", value: 50 },
       ],
     },
     {
@@ -332,17 +320,6 @@ const MAP_REDRAWS: TrendDeepDive = {
     },
     {
       kind: "bars",
-      title: "Europe: three rounds made 2025",
-      note: "SportsTechX database, equity, January to October. Excludes DAZN's two 2025 rounds and Oura's Series E.",
-      unit: "usd_m",
-      items: [
-        { label: "Europe 2025", value: 2991 },
-        { label: "Europe 2025 without DAZN and Oura", value: 264 },
-        { label: "Europe 2026", value: 378, highlight: true },
-      ],
-    },
-    {
-      kind: "bars",
       title: "Top countries, 2026 funding",
       note: "SportsTechX database, equity, excluding Kalshi and Polymarket (United States with them: $4.69B). 2026 = January to October.",
       unit: "usd_m",
@@ -353,18 +330,6 @@ const MAP_REDRAWS: TrendDeepDive = {
         { label: "Sweden", value: 35 },
         { label: "France", value: 33 },
         { label: "Japan", value: 32.5 },
-      ],
-    },
-    {
-      kind: "bars",
-      title: "India's largest 2026 rounds",
-      note: "SportsTechX database, equity. 2026 = January to October. Nazara: two post-IPO raises; Ultrahuman: two Series C rounds.",
-      unit: "usd_m",
-      items: [
-        { label: "Nazara Technologies", value: 137, highlight: true },
-        { label: "Ultrahuman", value: 109 },
-        { label: "Temple", value: 54 },
-        { label: "Cult.fit", value: 47 },
       ],
     },
   ],
@@ -418,7 +383,6 @@ const PREDICTION_MARKETS: TrendDeepDive = {
     { value: "$2.9B", label: "raised by Kalshi and Polymarket, Jan–Oct 2026, across 4 rounds, up from $1.6B in the same months of 2025" },
     { value: "52%", label: "of all sports tech equity funding, Jan–Oct 2026, against 27% in the same months of 2025" },
     { value: "$40B", label: "Kalshi's valuation after its $1B Series G on 29 Oct 2026, up from $2B in June 2025" },
-    { value: "80% / 51%", label: "of Kalshi's / Polymarket's trading volume came from sports, July 2024 to July 2026 (our calculation from Pew Research data*)" },
   ],
   happening: [
     "Kalshi and Polymarket let users trade contracts on the outcome of events, and sports is now by far their largest market. In June and July 2026, during the FIFA World Cup, sports trading topped $58B on Kalshi and neared $22B on Polymarket, about four-fifths of their combined volume. Their combined monthly volume doubled from $26B in May to $53B in July.",
@@ -452,19 +416,6 @@ const PREDICTION_MARKETS: TrendDeepDive = {
         { label: "Whoop, Series G (Mar)", value: 575 },
         { label: "Polymarket, 1789 Capital (Sep)", value: 300, highlight: true },
         { label: "Stats Perform (Apr)", value: 275 },
-      ],
-    },
-    {
-      kind: "bars",
-      title: "Kalshi's valuation at each round",
-      note: "Post-money valuation announced with each round.",
-      unit: "usd_b",
-      items: [
-        { label: "Series C, Jun 2025", value: 2 },
-        { label: "Series D, Oct 2025", value: 5 },
-        { label: "Series E, Dec 2025", value: 11 },
-        { label: "Series F, May 2026", value: 22 },
-        { label: "Series G, Oct 2026", value: 40, highlight: true },
       ],
     },
     {

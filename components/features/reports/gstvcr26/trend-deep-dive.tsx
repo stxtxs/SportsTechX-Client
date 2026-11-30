@@ -10,7 +10,7 @@ import React from "react";
 import { BRAND } from "./brand";
 import { money, reportCurrency } from "./format";
 import { convert } from "@/lib/currency";
-import type { TrendChart, TrendDeepDive } from "./trend-content";
+import type { TrendChart, TrendDeepDive, TrendShareChart } from "./trend-content";
 
 /** "{{EUR 78 2025}}" → the amount in the report's currency at that year's average rate ("€78.0M" / "$88.1M"). */
 const fxText = (s: string): string =>
@@ -94,6 +94,44 @@ function GroupChart({ chart, t }: { chart: Extract<TrendChart, { kind: "group" }
   );
 }
 
+const SHARE_COLORS = [BRAND.pink, BRAND.teal, BRAND.lightBlue, BRAND.slate];
+
+/** 100% stacked bar per row; the first part (e.g. Sports) is pink and labelled. */
+function ShareChart({ chart, t }: { chart: TrendShareChart; t: TrendTheme }) {
+  return (
+    <div style={{ marginTop: 8 }}>
+      {eyebrow(chart.title)}
+      {chart.subtitle && <div style={{ fontSize: 12, color: t.textMuted, marginTop: -8, marginBottom: 14 }}>{chart.subtitle}</div>}
+      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        {chart.rows.map((r) => (
+          <div key={r.label}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, marginBottom: 6 }}>
+              <span style={{ fontSize: 14, fontWeight: 600, color: t.titleColor }}>{r.label}</span>
+              <span style={{ fontFamily: MONO, fontSize: 13, color: BRAND.pink, whiteSpace: "nowrap" }}>{r.displays[0]} {chart.parts[0]}</span>
+            </div>
+            <div role="img" aria-label={`${r.label}: ${chart.parts.map((p, i) => `${p} ${r.displays[i]}`).join(", ")}`} style={{ display: "flex", height: 22, borderRadius: 4, overflow: "hidden" }}>
+              {r.values.map((v, i) => (
+                <div key={chart.parts[i]} title={`${chart.parts[i]} ${r.displays[i]}`} style={{ width: `${v}%`, background: SHARE_COLORS[i % SHARE_COLORS.length], display: "flex", alignItems: "center", justifyContent: "center", fontFamily: MONO, fontSize: 11, color: "#fff", overflow: "hidden", whiteSpace: "nowrap" }}>
+                  {v >= 20 ? r.displays[i] : ""}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 16, marginTop: 14 }}>
+        {chart.parts.map((p, i) => (
+          <div key={p} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <div style={{ width: 10, height: 10, borderRadius: 2, background: SHARE_COLORS[i % SHARE_COLORS.length] }} />
+            <span style={{ fontFamily: MONO, fontSize: 12, color: t.textMuted }}>{p}</span>
+          </div>
+        ))}
+      </div>
+      {chart.note && <div style={{ fontSize: 12, lineHeight: 1.5, color: t.textMuted, marginTop: 10 }}>{chart.note}</div>}
+    </div>
+  );
+}
+
 function ChartCard({ chart, t }: { chart: TrendChart; t: TrendTheme }) {
   return (
     <div style={{ background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 10, padding: "20px 20px 16px", breakInside: "avoid" }}>
@@ -124,7 +162,8 @@ export function TrendDeepDiveBody({ trend, t, isMobile, gate }: { trend: TrendDe
         <div style={{ background: t.bgCard, border: `1px solid ${t.border}`, borderLeft: `4px solid ${BRAND.pink}`, borderRadius: 10, padding: isMobile ? "18px 16px" : "22px 24px", breakInside: "avoid" }}>
           <div style={{ fontFamily: DISPLAY, fontSize: 22, color: t.titleColor, marginBottom: 10 }}>{trend.lead.title}</div>
           {trend.lead.text.map((p, i) => <p key={i} style={{ fontSize: 14, lineHeight: 1.8, color: t.text, marginBottom: 10 }}>{p}</p>)}
-          {trend.lead.footnote && <div style={{ fontSize: 12, lineHeight: 1.5, color: t.textMuted, marginTop: 4 }}>{trend.lead.footnote}</div>}
+          {trend.lead.chart && <ShareChart chart={trend.lead.chart} t={t} />}
+          {trend.lead.footnote && <div style={{ fontSize: 12, lineHeight: 1.5, color: t.textMuted, marginTop: 14 }}>{trend.lead.footnote}</div>}
         </div>
       )}
 

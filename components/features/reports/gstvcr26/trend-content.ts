@@ -43,6 +43,16 @@ export type TrendWatch = { name: string; country: string; note: string };
 export type TrendSource = { label: string; url: string };
 export type TrendHighlight = { num: string; label: string; icon?: "funding" | "unicorn" | "investors" | "globe" | "trending" | "down" | "ma" };
 
+/** 100% stacked horizontal bars: one row per company, parts in % (first part is highlighted). */
+export type TrendShareChart = {
+  title: string;
+  subtitle?: string;
+  parts: string[];
+  /** `values` set the bar widths; `displays` are the rounded labels. */
+  rows: { label: string; values: number[]; displays: string[] }[];
+  note?: string;
+};
+
 export type TrendDeepDive = {
   id: string;
   tag: string;
@@ -60,7 +70,7 @@ export type TrendDeepDive = {
   /** A bonus story: shown after the main trends with a BONUS badge. */
   bonus?: boolean;
   /** Optional box at the top of the deep dive, above the big figures; `footnote` sits under it. */
-  lead?: { title: string; text: string[]; footnote?: string };
+  lead?: { title: string; text: string[]; chart?: TrendShareChart; footnote?: string };
   figures: TrendFigure[];
   /** Paragraphs; an entry starting "### " is a subheading. */
   happening: string[];
@@ -382,7 +392,17 @@ const PREDICTION_MARKETS: TrendDeepDive = {
     text: [
       "Sports is the largest category on both exchanges. From July 2024 to July 2026, sports made up 80% of Kalshi's trading volume and 51% of Polymarket's*. That is why, from this report on, we count both companies as sports tech (Fan Tech: Fantasy Sports & Betting).",
     ],
-    footnote: "* Sports volume as a share of total dollar trading volume, July 2024 to July 2026 (Kalshi $130B of $164B; Polymarket international exchange $58B of $115B). Our calculation from Pew Research Center's monthly category data, sourced from The Block (23 Sep 2026). Pew's category data ends in July 2026.",
+    chart: {
+      title: "Trading volume by market category",
+      subtitle: "July 2024 to July 2026, share of dollar volume",
+      parts: ["Sports", "Politics", "Crypto", "Other"],
+      rows: [
+        { label: "Kalshi", values: [79.7, 2.4, 10.2, 7.7], displays: ["80%", "2%", "10%", "8%"] },
+        { label: "Polymarket", values: [50.6, 24.3, 16.5, 8.6], displays: ["51%", "24%", "16%", "9%"] },
+      ],
+      note: "Source: Pew Research Center / The Block, Jul 2024–Jul 2026.",
+    },
+    footnote: "* Share of total dollar trading volume by category, July 2024 to July 2026 (sports: Kalshi $130B of $164B; Polymarket $58B of $115B). Our calculation from Pew Research Center's monthly category data, sourced from The Block (23 Sep 2026). Pew's category data ends in July 2026.",
   },
   tag: "PREDICTION MARKETS",
   title: "THE PREDICTION-MARKET BOOM",

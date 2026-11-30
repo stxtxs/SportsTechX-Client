@@ -8,7 +8,7 @@
  */
 import React from "react";
 import { BRAND } from "./brand";
-import { money, reportCurrency } from "./format";
+import { money, reportCurrency, trimZero } from "./format";
 import { convert } from "@/lib/currency";
 import type { TrendChart, TrendDeepDive, TrendShareChart } from "./trend-content";
 
@@ -26,7 +26,7 @@ const seriesColor = (i: number, count: number): string => (i === count - 1 ? BRA
 
 function formatValue(value: number, unit: TrendChart["unit"]): string {
   if (unit === "usd_m") return money(value, "USD");
-  if (unit === "usd_b") return `$${value.toFixed(1)}B`;
+  if (unit === "usd_b") return trimZero(`$${value.toFixed(1)}B`);
   if (unit === "pct") return `${value}%`;
   return value.toLocaleString("en-US");
 }
@@ -206,7 +206,6 @@ export function TrendDeepDiveBody({ trend, t, isMobile, gate }: { trend: TrendDe
                   <span style={{ fontFamily: MONO, fontSize: 12, color: t.textMuted, whiteSpace: "nowrap" }}>{e.date}</span>
                 </div>
                 <div style={{ fontSize: 14, lineHeight: 1.5, color: t.text }}>{fxText(e.what)}</div>
-                <div style={{ fontSize: 14, lineHeight: 1.5, color: t.textMuted }}>{e.why}</div>
               </div>
             ))}
           </div>

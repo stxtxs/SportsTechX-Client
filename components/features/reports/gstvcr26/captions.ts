@@ -9,7 +9,7 @@
  */
 
 // `.ts` extension: captions.check.ts runs this file under plain Node.
-import { money, pctOf, round1 } from "./format.ts";
+import { money, pctOf, round1, trimZero } from "./format.ts";
 
 export type Period = "last5" | "2026";
 export type RegionCode = "NA" | "EU" | "APAC" | "ROW";
@@ -58,7 +58,7 @@ const LAST_FULL_YEAR = 2025;
 const FIRST_YEAR = 2022;
 
 export const REGION_NAMES: Record<RegionCode, string> = {
-  NA: "North America", EU: "Europe", APAC: "Asia Pacific", ROW: "Rest of World",
+  NA: "North America", EU: "Europe", APAC: "Asia-Pacific", ROW: "Rest of World",
 };
 const SECTOR_NAMES: Record<string, string> = {
   "Fans & Content": "Fan Tech",
@@ -69,7 +69,7 @@ const SECTOR_NAMES: Record<string, string> = {
 /** Same money format as the charts, one decimal everywhere ($13.0B · $412.0M · $3.4M). */
 export { money };
 /** Share as text with one decimal ("57.6"); callers add the "%". */
-const pct = (part: number, whole: number) => pctOf(part, whole).toFixed(1);
+const pct = (part: number, whole: number) => trimZero(pctOf(part, whole).toFixed(1));
 const plural = (n: number, word: string) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
 const sectorName = (s: string) => SECTOR_NAMES[s] ?? s;
 const sum = (rows: Named[]) => rows.reduce((a, r) => ({ total_m: a.total_m + r.total_m, deals: a.deals + r.deals }), { total_m: 0, deals: 0 });
@@ -81,7 +81,7 @@ function change(now: number, before: number): string {
   if (before <= 0) return now > 0 ? "up from nothing" : "level";
   const d = round1(((now - before) / before) * 100);
   if (d === 0) return "level";
-  return d > 0 ? `up ${d.toFixed(1)}%` : `down ${Math.abs(d).toFixed(1)}%`;
+  return d > 0 ? `up ${trimZero(d.toFixed(1))}%` : `down ${trimZero(Math.abs(d).toFixed(1))}%`;
 }
 
 function periodLabel(p: Period): string {
@@ -179,11 +179,11 @@ export function sectorSplitCaption(i: CaptionInput): string {
   if (ranked.length === 0) return `No sector data recorded${scope} in ${period}.`;
   const total = sum(i.sectorFunding).total_m;
   const top = ranked[0];
-  const parts = [`'${sectorName(top.sector)}' companies attracted the most capital${scope} in ${period}: ${money(top.total_m)}, ${pct(top.total_m, total)}% of the total.`];
+  const parts = [`${sectorName(top.sector)} companies attracted the most capital${scope} in ${period}: ${money(top.total_m)}, ${pct(top.total_m, total)}% of the total.`];
 
   const byDeals = [...i.sectorFunding].sort((a, b) => b.deals - a.deals)[0];
   if (byDeals && byDeals.sector !== top.sector) {
-    parts.push(`'${sectorName(byDeals.sector)}' led on number of rounds (${byDeals.deals.toLocaleString("en-US")}).`);
+    parts.push(`${sectorName(byDeals.sector)} led on number of rounds (${byDeals.deals.toLocaleString("en-US")}).`);
   }
 
   // How the leader's share moved: first vs last full year, or 2026 vs 2025.
@@ -239,7 +239,7 @@ export function maByYearCaption(i: CaptionInput): string {
 export function notableAcquisitionsCaption(i: CaptionInput): string {
   const scope = maScope(i.acquireeRegion, i.acquirerRegion);
   const when = i.maPeriod === "2026" ? "of 2026 so far" : "of 2022–2026";
-  return `The largest disclosed acquisitions ${when}${scope} where the acquirer or the acquiree is a sports tech company, ranked by deal value.`;
+  return `The largest disclosed acquisitions ${when}${scope} where the buyer or the company bought is a sports tech company, ranked by deal value.`;
 }
 
 export function dataInFullCaptions(i: CaptionInput): DataInFullCaptions {

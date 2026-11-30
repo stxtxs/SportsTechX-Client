@@ -120,6 +120,14 @@ export function TrendDeepDiveBody({ trend, t, isMobile, gate }: { trend: TrendDe
         <div style={{ fontSize: 12, color: t.textMuted, marginTop: 6, fontFamily: MONO }}>{trend.category}</div>
       </div>
 
+      {trend.lead && (
+        <div style={{ background: t.bgCard, border: `1px solid ${t.border}`, borderLeft: `4px solid ${BRAND.pink}`, borderRadius: 10, padding: isMobile ? "18px 16px" : "22px 24px", breakInside: "avoid" }}>
+          <div style={{ fontFamily: DISPLAY, fontSize: 22, color: t.titleColor, marginBottom: 10 }}>{trend.lead.title}</div>
+          {trend.lead.text.map((p, i) => <p key={i} style={{ fontSize: 14, lineHeight: 1.8, color: t.text, marginBottom: 10 }}>{p}</p>)}
+          {trend.lead.footnote && <div style={{ fontSize: 12, lineHeight: 1.5, color: t.textMuted, marginTop: 4 }}>{trend.lead.footnote}</div>}
+        </div>
+      )}
+
       {/* Big figures */}
       <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : `repeat(${Math.min(trend.figures.length, 5)}, 1fr)`, gap: 12, breakInside: "avoid" }}>
         {trend.figures.map((f) => (

@@ -59,6 +59,8 @@ export type TrendDeepDive = {
   icon: "merge" | "watch" | "plane" | "globe" | "spark";
   /** A bonus story: shown after the main trends with a BONUS badge. */
   bonus?: boolean;
+  /** Optional box at the top of the deep dive, above the big figures; `footnote` sits under it. */
+  lead?: { title: string; text: string[]; footnote?: string };
   figures: TrendFigure[];
   /** Paragraphs; an entry starting "### " is a subheading. */
   happening: string[];
@@ -375,11 +377,18 @@ const MAP_REDRAWS: TrendDeepDive = {
 const PREDICTION_MARKETS: TrendDeepDive = {
   id: "prediction-markets",
   bonus: true,
+  lead: {
+    title: "Why we count them as sports tech",
+    text: [
+      "Sports is the largest category on both exchanges. From July 2024 to July 2026, sports made up 80% of Kalshi's trading volume and 51% of Polymarket's*. That is why, from this report on, we count both companies as sports tech (Fan Tech: Fantasy Sports & Betting).",
+    ],
+    footnote: "* Sports volume as a share of total dollar trading volume, July 2024 to July 2026 (Kalshi $130B of $164B; Polymarket international exchange $58B of $115B). Our calculation from Pew Research Center's monthly category data, sourced from The Block (23 Sep 2026). Pew's category data ends in July 2026.",
+  },
   tag: "PREDICTION MARKETS",
   title: "THE PREDICTION-MARKET BOOM",
   headline: "Two sports-driven exchanges raised more than the rest of sports tech combined",
   summary:
-    "Kalshi and Polymarket, counted as sports tech for the first time in this report, raised $2.9B from January to October 2026, 52% of all sports tech equity funding. Sports is now about four-fifths of their trading. Counted in, funding fell 7%; left out, it fell 39%.",
+    "Kalshi and Polymarket, counted as sports tech for the first time in this report, raised $2.9B from January to October 2026, 52% of all sports tech equity funding. Sports is the largest market on both: 80% of Kalshi's trading volume and 51% of Polymarket's from July 2024 to July 2026. Counted in, funding fell 7%; left out, it fell 39%.",
   category: "Fan Tech: Fantasy Sports & Betting (prediction markets) · Newly included in the SportsTechX database in 2026",
   stat: "52%",
   statLabel: "of sports tech equity funding, Jan–Oct 2026, went to Kalshi and Polymarket ($2.9B of $5.6B)",
@@ -389,7 +398,7 @@ const PREDICTION_MARKETS: TrendDeepDive = {
     { value: "$2.9B", label: "raised by Kalshi and Polymarket, Jan–Oct 2026, across 4 rounds, up from $1.6B in the same months of 2025" },
     { value: "52%", label: "of all sports tech equity funding, Jan–Oct 2026, against 27% in the same months of 2025" },
     { value: "$40B", label: "Kalshi's valuation after its $1B Series G on 29 Oct 2026, up from $2B in June 2025" },
-    { value: "~80%", label: "of Kalshi and Polymarket trading volume came from sports in June and July 2026 (our calculation from Pew Research data)" },
+    { value: "80% / 51%", label: "of Kalshi's / Polymarket's trading volume came from sports, July 2024 to July 2026 (our calculation from Pew Research data*)" },
   ],
   happening: [
     "Kalshi and Polymarket let users trade contracts on the outcome of events, and sports is now by far their largest market. In June and July 2026, during the FIFA World Cup, sports trading topped $58B on Kalshi and neared $22B on Polymarket, about four-fifths of their combined volume. Their combined monthly volume doubled from $26B in May to $53B in July.",
@@ -461,7 +470,8 @@ const PREDICTION_MARKETS: TrendDeepDive = {
   narrative:
     "Two companies we did not count a year ago raised more in 2026 than the rest of sports tech combined. Sports became the main thing people trade on Kalshi and Polymarket, and investors priced that in: Kalshi went from a $2B to a $40B valuation in 16 months. Whether that makes prediction markets sports tech's new growth engine or a regulatory bet will be decided in courts as much as by users.",
   sources: [
-    { label: "Pew Research Center", url: "https://www.pewresearch.org/short-reads/2026/09/23/prediction-markets-trading-volume-doubled-between-may-and-july-largely-driven-by-sports/" },
+    { label: "Pew Research Center (May 2026)", url: "https://www.pewresearch.org/short-reads/2026/05/27/trading-volume-on-prediction-markets-has-soared-in-recent-months/" },
+    { label: "Pew Research Center (Sep 2026)", url: "https://www.pewresearch.org/short-reads/2026/09/23/prediction-markets-trading-volume-doubled-between-may-and-july-largely-driven-by-sports/" },
     { label: "TechCrunch (Kalshi Series C)", url: "https://techcrunch.com/2025/06/25/kalshi-closes-185m-round-as-rival-polymarket-reportedly-seeks-200m" },
     { label: "Kalshi (Series D)", url: "https://news.kalshi.com/p/kalshi-hits-5-billion-valuation-amid-international-expansion" },
     { label: "Business Wire (Kalshi Series E)", url: "https://www.businesswire.com/news/home/20251202735424/en/" },

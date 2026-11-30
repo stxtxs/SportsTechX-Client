@@ -65,7 +65,7 @@ export function DealSizeBandsSection({ period, region, currency, header, caption
       {open && (<>
       {filter}
       <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.7, margin: "12px 0 24px" }}>{caption}</p>
-      {error && <p role="status" style={{ fontFamily: MONO, fontSize: 12, color: BRAND.pink }}>Could not load the deal size bands. Please refresh the page.</p>}
+      {error && <p role="status" style={{ fontFamily: MONO, fontSize: 12, color: BRAND.pink }}>Could not load the funding round sizes. Please refresh the page.</p>}
       {isLoading && !data && <div style={{ height: 320, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6 }} />}
       {rows.length > 0 && (
         <div role="table" aria-label="Funding by deal size" style={{ border: `1px solid ${t.border}`, borderRadius: 6, overflow: "hidden" }}>

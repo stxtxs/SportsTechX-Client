@@ -4,7 +4,9 @@
     "deploymentEnabled": {
       "feature/*": false,
       "development": false,
-      "staging": false
+      "staging": false,
+      "claude/*": false,
+      "claude/gstvcr26": true
     }
   }
 }

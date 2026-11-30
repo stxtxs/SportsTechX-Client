@@ -36,6 +36,8 @@ export interface PartnerFeatureContent {
   person: { name: string; role: string; photo: string; alt: string };
   images: PartnerImage[];
   mosaicAria: string;
+  /** Optional: names inside `next` that link to a website (first match of each). */
+  nextLinks?: { text: string; href: string }[];
   /** Optional byline under the images; `linkText` inside `text` links to `href`. */
   mosaicCaption?: { text: string; linkText?: string; href?: string };
 }

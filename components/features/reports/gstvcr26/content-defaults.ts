@@ -531,7 +531,7 @@ export const ABOUT_DEFAULT = {
   label: "About This Report",
   paragraphs: [
     "This report covers five years of sports tech investment, from January 2022 to October 2026: every equity round, and every acquisition where the buyer or the company bought is a sports tech company. Figures for 2026 run to 31 October and are compared with the same months of 2025.",
-    "2026 was a year of smaller cheques and more exits. Funding fell, the number of rounds held, and acquisitions passed the whole of 2025 by October. The money that was raised went mostly to Athlete Tech, and outside North America increasingly to India.",
+    "2026 was a year of smaller cheques and more exits. Funding fell, the number of rounds held, and acquisitions passed the whole of 2025 by October. Two prediction markets, Kalshi and Polymarket, took more than half of the money raised. Outside them, it went mostly to Athlete Tech, and beyond North America increasingly to India.",
     "As in every edition, we count equity only, so debt rounds stay out of the totals. Every number behind these charts lives on Atlas, where you can filter it yourself.",
     "If you invest in sports tech, build in it, or want to know where the capital is actually going, this is for you.",
   ],

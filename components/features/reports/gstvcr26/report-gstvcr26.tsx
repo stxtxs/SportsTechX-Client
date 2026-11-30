@@ -2914,7 +2914,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             {filterField("Period", <PeriodToggle value={maYear} onChange={setMaYear} />)}
             {filterField("Company bought", <ContinentFilterBar value={maAcquireeRegion} onChange={setMaAcquireeRegion} t={t} flush />)}
             {filterField("Buyer", <ContinentFilterBar value={maAcquirerRegion} onChange={setMaAcquirerRegion} t={t} flush />)}
-          </>, undefined, `${periodName(maYear)} · Bought: ${maAcquireeRegion ? regionName(maAcquireeRegion) : "All"} · Buyer: ${maAcquirerRegion ? regionName(maAcquirerRegion) : "All"}`)}
+          </>, undefined, (maAcquireeRegion || maAcquirerRegion ? `${periodName(maYear)} · Bought: ${maAcquireeRegion ? regionName(maAcquireeRegion) : "All"} · Buyer: ${maAcquirerRegion ? regionName(maAcquirerRegion) : "All"}` : `${periodName(maYear)} · All regions`))}
               {/* CHART-09: Top Acquisitions */}
               {(() => {
                 const maDeals = maDealsQuery.data?.topMaDeals || [];

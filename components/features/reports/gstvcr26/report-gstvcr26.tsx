@@ -2638,10 +2638,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
           {/* ── Lead chart: Total / Funding / M&A by year, 2022 to Oct 2026, global ── */}
           <div style={{ marginTop: 40 }} className="stx-reveal">
             {chartRow("valueByYear", DATA_HEADER.valueByYear ?? DATA_HEADER_DEFAULT.valueByYear,
-              <div style={{ display: "flex", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
-                {chartTitle(DATA_HEADER.valueByYear ?? DATA_HEADER_DEFAULT.valueByYear, "clamp(26px,3vw,40px)")}
-                <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 1, color: t.textMuted, border: `1px dashed ${t.border}`, borderRadius: 14, padding: "4px 12px", alignSelf: "center" }}>All years · {fundingRegion ? (regionLabels[fundingRegion] ?? fundingRegion) : "worldwide"}</span>
-              </div>
+              chartTitle(DATA_HEADER.valueByYear ?? DATA_HEADER_DEFAULT.valueByYear, "clamp(26px,3vw,40px)")
             )}
             {chartOpen("valueByYear") && (<>
             <SourceBadge chartId="CHART-02" source="deals (equity, excl. debt) + M&A · GROUP BY year · 1 Jan 2022 – 31 Oct 2026 · global" />
@@ -2649,10 +2646,9 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               const bars = valueYearBars(fundingRegion ? yearRegionFull?.captionContext : summaryFull?.captionContext, valueMode);
               const last = bars.find(b => b.year === PARTIAL_YEAR);
               const prev = bars.find(b => b.year === PARTIAL_YEAR - 1);
-              const what = valueMode === "funding" ? "funding" : valueMode === "ma" ? "disclosed M&A value" : "funding and disclosed M&A value";
               return (<>
-                <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, marginBottom: 56 }}>
-                  {last && prev ? `Jan–Oct 2026 ${what}: ${fmt(last.total_m)} across ${last.deals} deals. Projected full year: ${fmt(last.projected_m ?? 0)} across ${last.projected_deals ?? 0} deals, against ${fmt(prev.total_m)} across ${prev.deals} deals in 2025.` : ""}
+                <p style={{ fontSize: isMobile ? 14 : 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.8, marginBottom: 56, minHeight: isMobile ? "3.6em" : "1.8em" }}>
+                  {last && prev ? `Jan–Oct 2026: ${fmt(last.total_m)}, ${last.deals} deals. Full-year estimate: ${fmt(last.projected_m ?? 0)}, ${last.projected_deals ?? 0} deals. 2025: ${fmt(prev.total_m)}, ${prev.deals} deals.` : ""}
                 </p>
                 {bars.length ? <YearBarChart data={bars} t={t} isPdf={isPdf} countLabel={valueMode === "funding" ? "Number of funding rounds" : valueMode === "ma" ? "Number of M&A deals" : "Number of funding rounds and M&A deals"} /> : (
                   <div style={{ height: 260, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 4 }} />

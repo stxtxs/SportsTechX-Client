@@ -180,7 +180,7 @@ const FULL_STACK: TrendDeepDive = {
     "This is a mature category: returns come from capital efficiency and timing. Likely targets are sport-specific tracking and event-data startups, scouting tools, and athlete-management systems in Europe and APAC.",
   ],
   risks:
-    "Acquirers' public-market reaction (Genius shares fell 27% after the Legend announcement). Undisclosed amounts: 42 of 56 acquisitions and 74 of 212 funding rounds (including prediction markets) in 2026 (Jan–Oct) have no published value, so totals and multiples rest on the deals that do.",
+    "Acquirers' public-market reaction (Genius shares fell 27% after the Legend announcement). Undisclosed amounts: 42 of 56 acquisitions and 74 of 211 funding rounds (including prediction markets) in 2026 (Jan–Oct) have no published value, so totals and multiples rest on the deals that do.",
   narrative:
     "Outside prediction markets, equity funding fell by 39% in the first ten months of 2026, yet founders closed almost as many rounds as a year earlier; what disappeared was the size of the largest cheques. At the same time M&A value passed all of 2025. In 2025 we noted acquirers assembling full-stack platforms. In 2026 that became the dominant exit route in team and data technology. For founders, the likeliest buyer for a sport-specific data or workflow tool is one of a handful of platforms, and the price depends on how hard that data is to recreate.",
   sources: [
@@ -380,13 +380,13 @@ const PREDICTION_MARKETS: TrendDeepDive = {
   highlights: [{ num: "$3.3B", label: "Raised by prediction markets Kalshi and Polymarket, Jan–Oct 2026: 55% of all sports tech funding", icon: "trending" }],
   icon: "spark",
   figures: [
-    { value: "$3.3B", label: "raised by Kalshi and Polymarket, Jan–Oct 2026, across 5 rounds, up from $1.6B in the same months of 2025" },
+    { value: "$3.3B", label: "raised by Kalshi and Polymarket, Jan–Oct 2026, across 4 rounds, up from $1.6B in the same months of 2025" },
     { value: "55%", label: "of all sports tech equity funding, Jan–Oct 2026, against 27% in the same months of 2025" },
     { value: "$40B", label: "Kalshi's valuation after its $1B Series G on 29 Oct 2026, up from $2B in June 2025" },
   ],
   happening: [
     "Kalshi and Polymarket let users trade contracts on the outcome of events, and sports is now by far their largest market. In June and July 2026, during the FIFA World Cup, sports trading topped $58B on Kalshi and neared $22B on Polymarket, about four-fifths of their combined volume. Their combined monthly volume doubled from $26B in May to $53B in July.",
-    "Capital followed the volume. Kalshi announced five rounds in 16 months: $185M at a $2B valuation (June 2025), $300M at $5B (October 2025), $1B at $11B (December 2025), $1B at $22B (May 2026) and $1B at $40B (October 2026). Polymarket took $1B from NYSE owner Intercontinental Exchange in October 2025 and $600M more in March 2026. In April 2026 it raised about $400M more on top of ICE's money, from investors including D.E. Shaw and G Squared (reported by The Information and Bloomberg; Polymarket did not comment). In August 2026 a round led by 1789 Capital was reported at a $21B valuation; Polymarket has not announced it, so we count only 1789's reported $300M.",
+    "Capital followed the volume. Kalshi announced five rounds in 16 months: $185M at a $2B valuation (June 2025), $300M at $5B (October 2025), $1B at $11B (December 2025), $1B at $22B (May 2026) and $1B at $40B (October 2026). Polymarket took $1B from NYSE owner Intercontinental Exchange in October 2025 and $600M more in March 2026, part of a round that closed in April at about $1B with investors including D.E. Shaw and G Squared (reported by The Information and Bloomberg; Polymarket did not comment). In August 2026 a round led by 1789 Capital was reported at a $21B valuation; Polymarket has not announced it, so we count only 1789's reported $300M.",
     "### New to the data this year",
     "Until this report we treated prediction markets as financial exchanges. With sports now most of their volume, we count both companies as sports tech (Fan Tech: Fantasy Sports & Betting) for every year from 2022. Neither raised in 2022 or 2023; Polymarket raised $125M in 2024. Where a figure elsewhere in this report leaves them out, it says so.",
     "Counted in, they change the headline. Funding from January to October 2026 was $5.96B, 1% below 2025's $6.01B; without them it was $2.7B, 39% below $4.4B. They hold 4 of the 5 largest rounds of 2026, raise North America's share of funding from 57% to 81%, and Fan Tech's from 30% to 69%.",
@@ -395,7 +395,7 @@ const PREDICTION_MARKETS: TrendDeepDive = {
     {
       kind: "group",
       title: "Funding with and without prediction markets: January to October",
-      note: "SportsTechX database, equity. Kalshi and Polymarket: 4 rounds in 2025, 5 in 2026.",
+      note: "SportsTechX database, equity. Kalshi and Polymarket: 4 rounds in each period.",
       unit: "usd_m",
       series: ["2025", "2026"],
       rows: [
@@ -407,14 +407,13 @@ const PREDICTION_MARKETS: TrendDeepDive = {
     {
       kind: "bars",
       title: "Largest sports tech rounds, 2026",
-      note: "SportsTechX database, equity, January to October. Polymarket's April round (about $400M) and 1789 Capital's $300M were reported by the press; Polymarket has not announced either.",
+      note: "SportsTechX database, equity, January to October. Polymarket's Mar–Apr round: ICE's announced $600M plus about $400M from other investors reported by Bloomberg. 1789 Capital's $300M was reported by the press; Polymarket has not announced it.",
       unit: "usd_m",
       items: [
         { label: "Kalshi, Series G (Oct)", value: 1000, display: "$1.0B", highlight: true },
         { label: "Kalshi, Series F (May)", value: 1000, display: "$1.0B", highlight: true },
-        { label: "Polymarket, ICE (Mar)", value: 600, highlight: true },
+        { label: "Polymarket, ICE and others (Mar–Apr)", value: 1000, display: "$1.0B", highlight: true },
         { label: "Whoop, Series G (Mar)", value: 575 },
-        { label: "Polymarket, April round (Apr)", value: 400, highlight: true },
         { label: "Polymarket, 1789 Capital (Aug)", value: 300, highlight: true },
         { label: "Stats Perform (Apr)", value: 275 },
       ],

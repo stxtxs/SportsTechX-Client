@@ -129,6 +129,15 @@ export function getAccountType(profile: Profile | null | undefined): AccountType
   return (profile?.account_type as AccountType) ?? 'user';
 }
 
+/**
+ * CSV export (and its lock icon): Raise and Scout only, admins always, like the server's tier
+ * gate. Not locked while the profile is still loading, so paying users never see the lock flash;
+ * the server refuses an Explore export either way.
+ */
+export function isExportLocked(profile: Profile | null | undefined): boolean {
+  return !!profile && getUserType(profile) === 'explore' && profile.user_role !== 'admin';
+}
+
 export function useIsAdmin() {
   const { data: profile, isLoading } = useUserProfile();
   return {

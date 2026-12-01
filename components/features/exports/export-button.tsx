@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Download, Lock } from 'lucide-react';
 import { Button } from '@/components/atlas';
 import { ExportModal } from './export-modal';
-import { getUserType, useUserProfile } from '@/hooks/use-user-profile';
+import { isExportLocked, useUserProfile } from '@/hooks/use-user-profile';
 import { PLANS_PATH } from '@/lib/routes';
 import { LOCK_HOVER } from '@/components/atlas/patterns/lock-mark';
 
@@ -39,9 +39,9 @@ export function ExportButton({ entity, search, params, ids, size = 'sm' }: {
 		[params],
 	);
 	// CSV export is part of Raise and Scout, not Explore: Explore sees the
-	// locked Export, which opens the Solutions page. The server should refuse
-	// Explore exports too (backend note).
-	if (getUserType(profile) === 'explore') {
+	// locked Export, which opens the Solutions page. The server refuses Explore
+	// exports too (402).
+	if (isExportLocked(profile)) {
 		return (
 			<span title={LOCK_HOVER}>
 				<Button size={size === 'sm' ? 'sm' : undefined} variant="outline" href={PLANS_PATH}><Lock size={13} /><span className="atlas-btn__label">Export</span></Button>

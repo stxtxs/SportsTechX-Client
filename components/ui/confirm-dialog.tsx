@@ -21,6 +21,8 @@ export interface ConfirmOptions {
 	cancelLabel?: string;
 	/** Renders the confirm button in the destructive (red) style. */
 	destructive?: boolean;
+	/** Fills the confirm button in a given colour (e.g. a solution's own colour). */
+	confirmColour?: { bg: string; fg: string };
 }
 
 type ConfirmFn = (opts: ConfirmOptions) => Promise<boolean>;
@@ -104,7 +106,9 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
 								className="btn"
 								style={state.destructive
 									? { background: 'var(--neg)', borderColor: 'var(--neg)', color: '#fff' }
-									: undefined}
+									: state.confirmColour
+										? { background: state.confirmColour.bg, borderColor: state.confirmColour.bg, color: state.confirmColour.fg }
+										: undefined}
 								onClick={() => settle(true)}
 							>
 								{state.confirmLabel ?? 'Confirm'}

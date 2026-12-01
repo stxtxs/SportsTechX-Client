@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { getSupabaseBrowser } from '@/lib/supabase/client';
 import { safeRedirect } from '@/lib/safe-redirect';
+import { isPaidSolution, savePlanIntent } from '@/lib/plan-intent';
 import { callPostLogin } from '@/lib/post-login';
 import { refreshAccount } from '@/lib/invalidate';
 import { Button } from '@/components/atlas';
@@ -28,6 +29,11 @@ export default function SignupPage() {
 	const router = useRouter();
 	const params = useSearchParams();
 	const redirectTo = safeRedirect(params.get('redirectTo'));
+	// `?plan=raise|scout`: chosen on the Solutions page (6.5). Remembered so the
+	// plan step goes straight to that solution's payment once the account exists.
+	const planParam = params.get('plan');
+	const intendedPlan = isPaidSolution(planParam) ? planParam : null;
+	useEffect(() => { if (intendedPlan) savePlanIntent(intendedPlan); }, [intendedPlan]);
 
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
@@ -91,10 +97,16 @@ export default function SignupPage() {
 			<AuthFormColumn>
 				<div>
 					<h1 className="auth-form__title">Create your Atlas account</h1>
-					<p className="auth-form__sub">
-						Explore is free forever. Add Raise or Scout when you need them.{' '}
-						<Link href="/solutions">Find your fit →</Link>
-					</p>
+					{intendedPlan ? (
+						<p className="auth-form__sub">
+							You’re signing up for Atlas {intendedPlan === 'raise' ? 'Raise' : 'Scout'}. Once your account is set up, you’ll go straight to payment.
+						</p>
+					) : (
+						<p className="auth-form__sub">
+							Explore is free forever. Add Raise or Scout when you need them.{' '}
+							<Link href="/solutions">Find your fit →</Link>
+						</p>
+					)}
 				</div>
 
 				{error && <AuthNotice tone="error">{error}</AuthNotice>}

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Loading, Screen } from '@/components/atlas';
 import { AuthBrand } from '@/components/auth/auth-shell';
 import { Plans } from '@/components/features/plans/plans';
+import { lpMono } from '@/app/fonts';
 import { useAuthSession } from '@/hooks/use-auth-session';
 import { useUserProfile } from '@/hooks/use-user-profile';
 
@@ -28,6 +29,8 @@ export function PlansView({ welcome }: { welcome: boolean }) {
 
 	return (
 		<Screen>
+			{/* The landing page's mono face, for the pricing cards and table (6.1). */}
+			<div className={lpMono.variable}>
 			<Link href={sessionValid ? '/home' : '/'} className="plans-brand" aria-label="Atlas home">
 				<AuthBrand />
 			</Link>
@@ -36,6 +39,7 @@ export function PlansView({ welcome }: { welcome: boolean }) {
 				<span aria-hidden="true">←</span> Back
 			</button>
 			{deciding ? <Loading /> : <Plans onboarding={onboarding ? { onDone: () => router.replace('/home') } : undefined} />}
+			</div>
 		</Screen>
 	);
 }

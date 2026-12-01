@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import useSWR from 'swr';
@@ -12,8 +12,11 @@ import { qk } from '@/lib/query-keys';
 import { track, Events } from '@/lib/analytics';
 import { getUserType, TIER_LABEL, useUserProfile } from '@/hooks/use-user-profile';
 import { useAuthSession } from '@/hooks/use-auth-session';
+import { useLogout } from '@/hooks/use-logout';
+import { useConfirm } from '@/components/ui/confirm-dialog';
+import { clearPlanIntent, readPlanIntent, savePlanIntent, type PaidSolution } from '@/lib/plan-intent';
 import { PRODUCT } from '@/components/features/tier-gate/tier-gate';
-import { CARDS_NOTE, SOLUTIONS_INTRO, SOLUTION_COPY } from '@/lib/solutions';
+import { CARDS_NOTE, SOLUTIONS_INTRO, SOLUTION_COPY, SOLUTION_CTA, ctaVars } from '@/lib/solutions';
 import { SolutionsTable } from './solutions-table';
 import type { Tier } from '@/lib/access';
 import './plans.css';
@@ -95,6 +98,30 @@ export function Plans({ onboarding }: { onboarding?: { onDone: () => void } } = 
 		}
 	};
 
+	/**
+	 * A Raise user choosing Scout (or the other way round): one account holds
+	 * one solution, so the other needs its own account (6.5). Continuing signs
+	 * out, opens sign-up with that solution chosen, and goes on to its payment.
+	 */
+	const confirm = useConfirm();
+	const { logout } = useLogout();
+	const switchSolution = async (tier: PaidSolution) => {
+		const want = tier === 'raise' ? 'Raise' : 'Scout';
+		const have = tier === 'raise' ? 'Scout' : 'Raise';
+		const forWho = tier === 'raise' ? 'founders' : 'investors and accelerators';
+		const ok = await confirm({
+			title: `Atlas ${want} needs its own account`,
+			description: `Your account is on Atlas ${have}. ${want} is a separate solution for ${forWho}, so it needs its own account with a different email. Continuing signs you out of ${have}. Your ${have} account and subscription stay as they are, and you can sign back in anytime with your existing login.`,
+			confirmLabel: `Continue to ${want} sign-up`,
+			cancelLabel: `Stay on ${have}`,
+			// The solution being chosen, in its own colour (7.2).
+			confirmColour: { bg: SOLUTION_CTA[tier].bg, fg: SOLUTION_CTA[tier].fg },
+		});
+		if (!ok) return;
+		savePlanIntent(tier);
+		await logout(`/signup?plan=${tier}`);
+	};
+
 	// Onboarding only: pick Explore (or "maybe later") with no payment — sets the
 	// tier and stamps the one-time paywall, exactly as the old PaywallGate did.
 	const chooseExplore = async (dismiss: boolean) => {
@@ -115,6 +142,21 @@ export function Plans({ onboarding }: { onboarding?: { onDone: () => void } } = 
 	// showing them earlier gave every paying user the Explore buttons for a beat.
 	const tierKnown = !authLoading && !(sessionValid && profileLoading);
 
+	// A new account that chose Raise or Scout before signing up (6.5) goes
+	// straight to that payment at the plan step, once, instead of choosing again.
+	const autoCheckout = useRef(false);
+	useEffect(() => {
+		if (!onboarding || !tierKnown || !plans.data || autoCheckout.current) return;
+		const intent = readPlanIntent();
+		if (!intent) return;
+		autoCheckout.current = true;
+		clearPlanIntent();
+		// Deferred a tick: checkout sets the busy state, which an effect shouldn't do synchronously.
+		queueMicrotask(() => void checkout(intent));
+		// checkout is recreated each render; this runs once per page load.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [onboarding, tierKnown, plans.data]);
+
 	/**
 	 * Card buttons (4.5): one outlined style. No button on the viewer's own
 	 * solution (its badge says it). Explore shows "Included with every
@@ -123,14 +165,19 @@ export function Plans({ onboarding }: { onboarding?: { onDone: () => void } } = 
 	const ctaFor = (tier: Tier, isCurrent: boolean) => {
 		const name = tier === 'explore' ? 'Explore' : PRODUCT[tier].name;
 		const spin = <Loader2 className="animate-spin" size={13} />;
-		if (isCurrent) return null;
+		// The viewer's own paid solution: no button, a link to manage it (6.3).
+		if (isCurrent) return tier === 'explore' ? null : <Link href="/billing" className="plans-manage">Manage subscription</Link>;
 		if (tier === 'explore') {
 			if (loggedOut) return <Button size="sm" variant="outline" onClick={goSignup}>Start free</Button>;
 			if (onboarding) return <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void chooseExplore(false)}>{busy === 'explore' ? spin : 'Start free'}</Button>;
 			return onPaidSolution ? <span className="plans-muted">Included with every solution</span> : null;
 		}
-		if (loggedOut) return <Button size="sm" variant="outline" onClick={goSignup}>Get {name}</Button>;
-		return <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void checkout(tier)}>{busy === tier ? spin : `Get ${name}`}</Button>;
+		// Filled in the solution's colour (7.1).
+		const fill = { className: 'plans-cta-fill', style: ctaVars(tier) };
+		if (loggedOut) return <Button size="sm" variant="outline" {...fill} onClick={goSignup}>Get {name}</Button>;
+		// On the other paid solution: a separate account (6.5). From Explore: an upgrade, straight to payment (6.6).
+		if (onPaidSolution && !onboarding) return <Button size="sm" variant="outline" {...fill} onClick={() => void switchSolution(tier)}>Get {name}</Button>;
+		return <Button size="sm" variant="outline" {...fill} disabled={busy !== null} onClick={() => void checkout(tier)}>{busy === tier ? spin : `Get ${name}`}</Button>;
 	};
 
 	return (
@@ -151,7 +198,7 @@ export function Plans({ onboarding }: { onboarding?: { onDone: () => void } } = 
 						<Card key={tier} className={`plans-card plans-card--${tier}`}>
 							<p className="plans-card__aud">{copy.audience}</p>
 							<div className="plans-card__head">
-								<AtlasLogo height={24} product={TIER_LABEL[tier]} />
+								<AtlasLogo height={31} product={TIER_LABEL[tier]} />
 								{isCurrent && <span className="atlas-badge plans-current">Current solution</span>}
 							</div>
 							{/* Description above the price, as on the landing page. */}

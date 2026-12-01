@@ -31,10 +31,11 @@ const SIGN_OUT_WAIT_MS = 3000;
  * `signingOut` stays true on the success path: the page load ends this
  * component's life. It is only reset on failure.
  */
-export function useLogout(): { logout: () => Promise<void>; signingOut: boolean } {
+export function useLogout(): { logout: (next?: string) => Promise<void>; signingOut: boolean } {
 	const [signingOut, setSigningOut] = useState(false);
 
-	const logout = async () => {
+	/** `next`: where to land after signing out (default the login page). */
+	const logout = async (next = '/login') => {
 		if (signingOut) return;
 		setSigningOut(true);
 		try {
@@ -47,7 +48,7 @@ export function useLogout(): { logout: () => Promise<void>; signingOut: boolean 
 				new Promise((resolve) => setTimeout(resolve, SIGN_OUT_WAIT_MS)),
 			]);
 			clearAuthCookies();
-			window.location.replace('/login');
+			window.location.replace(next);
 		} catch {
 			setSigningOut(false);
 		}

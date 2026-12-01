@@ -87,14 +87,15 @@ export default function BillingPage() {
 			const res = await apiRequest('POST', '/api/billing/cancel?preview=1');
 			const { access_until } = (await res.json()) as { access_until: string | null };
 			const until = access_until ? fmtFullDate(new Date(access_until)) : null;
-			const refund = plan === 'raise'
-				? 'Within 30 days of your first Atlas Raise payment? Email hello@sportstechx.com for a full refund under our 30-day money-back guarantee.'
-				: 'No refund is issued.';
+			// Say what happens before they confirm (Solutions doc 6.4). Raise keeps
+			// its 30-day money-back note from the Terms (Rohn, 1 Dec).
+			const name = plan === 'raise' ? 'Atlas Raise' : 'Atlas Scout';
+			const moneyBack = plan === 'raise'
+				? ' Within 30 days of your first Atlas Raise payment? Email hello@sportstechx.com for a full refund under our 30-day money-back guarantee.'
+				: '';
 			const ok = await confirm({
 				title: 'Cancel your solution?',
-				description: until
-					? `Your solution stays active with full access until ${until}. It won't renew: you'll move to Atlas Explore then, and you can't start a different solution until it ends. ${refund} To cancel sooner, contact the SportsTechX team.`
-					: `Your solution won't renew and you'll move to Atlas Explore at the end of the current billing period. ${refund} To cancel sooner, contact the SportsTechX team.`,
+				description: `You’ll keep ${name} until ${until ?? 'the end of your billing period'}. After that your account moves to Atlas Explore. There’s no refund for the time left.${moneyBack}`,
 				confirmLabel: 'Cancel at period end',
 				cancelLabel: 'Keep my solution',
 				destructive: true,
@@ -142,7 +143,7 @@ export default function BillingPage() {
 							<div style={{ marginTop: 14 }}><Badge tone={cancelling ? 'neutral' : sub.data.subscription_status === 'active' ? 'ok' : 'neutral'}>{cancelling ? 'Cancels' : sub.data.is_trial ? 'Trial' : sub.data.subscription_status}</Badge></div>
 						)}
 						{cancelling && (
-							<p style={{ ...BODY, marginTop: 10 }}>Your access ends on {fmtISO(sub.data?.subscription_cancel_at ?? sub.data?.subscription_current_period_end ?? null)}. You keep full access until then.</p>
+							<p style={{ ...BODY, marginTop: 10 }}>Ends on {fmtISO(sub.data?.subscription_cancel_at ?? sub.data?.subscription_current_period_end ?? null)}. Your account moves to Atlas Explore after that.</p>
 						)}
 						{hasActiveSub && !cancelling && sub.data?.subscription_current_period_end && (
 							<p style={{ ...BODY, marginTop: 10 }}>{sub.data.is_trial ? 'Trial ends' : 'Renews'} on {fmtISO(sub.data.subscription_current_period_end)}.</p>

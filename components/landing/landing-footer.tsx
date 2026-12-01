@@ -61,7 +61,7 @@ export function LandingFooter() {
 										Atlas {s.name.charAt(0)}{s.name.slice(1).toLowerCase()}
 									</Link>
 								))}
-								<Link href="/#pricing">Plans &amp; Pricing</Link>
+								<Link href="/#pricing">Pricing</Link>
 							</nav>
 						</div>
 						<div>

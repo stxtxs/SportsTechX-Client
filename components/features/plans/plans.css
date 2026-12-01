@@ -8,13 +8,22 @@
 	margin-bottom: 28px;
 }
 
-.atlas .plans-card { display: flex; flex-direction: column; gap: 6px; }
+/* Each card spans the grid's eight rows (label, logo, one-liner, price,
+   interval, credits, lines, button) through subgrid, so the feature lines
+   start at the same height and the buttons share one baseline (3.7). */
+.atlas .plans-card { display: grid; grid-template-rows: subgrid; grid-row: span 8; row-gap: 6px; align-content: start; }
+/* The viewer's own solution: the badge alone, in the solution's colour (3.8). */
+.atlas .plans-card--explore { --sol: #FF3373; }
+.atlas .plans-card--raise { --sol: #4580EC; }
+.atlas .plans-card--scout { --sol: #1CC3A4; }
+.atlas .plans-current { background: color-mix(in srgb, var(--sol) 14%, transparent); color: var(--sol); border-color: color-mix(in srgb, var(--sol) 30%, transparent); }
 .atlas .plans-card__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 10px; padding-top: 12px; /* room for the product tag above the wordmark */ }
 .atlas .plans-card__price { font-family: var(--a-font); font-size: 34px; font-weight: 500; line-height: 1.05; color: var(--a-ink); }
 .atlas .plans-card__interval { font-family: var(--a-mono); font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--a-faint); }
-.atlas .plans-card__blurb { font-size: 13px; line-height: 1.55; color: var(--a-muted); margin: 10px 0 0; }
+.atlas .plans-card__blurb { font-size: 13px; line-height: 1.55; color: var(--a-muted); margin: 0 0 10px; }
 /* Pins every CTA to the same baseline however long the blurb runs. */
-.atlas .plans-card__cta { margin-top: auto; padding-top: 16px; }
+.atlas .plans-card > * { align-self: start; }
+.atlas .plans-card > .plans-card__cta { align-self: end; padding-top: 16px; }
 .atlas .plans-muted { font-size: 12px; color: var(--a-faint); }
 
 .atlas .plans-table-card { padding: 0; }
@@ -60,7 +69,7 @@
 /* Public, chrome-less pricing page surface (app/plans). */
 .atlas .plans-brand { display: inline-flex; margin-bottom: 14px; color: var(--a-ink); text-decoration: none; }
 /* Back, under the logo (handover v1 B10). */
-.atlas .plans-back { display: flex; align-items: center; gap: 6px; margin: 0 0 26px; padding: 0; border: 0; background: none; cursor: pointer; font-family: var(--a-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--a-muted); }
+.atlas .plans-back { display: flex; align-items: center; gap: 6px; margin: 0 0 26px; padding: 0; border: 0; background: none; cursor: pointer; font-family: var(--a-body); font-size: 13px; color: var(--a-muted); }
 .atlas .plans-back:hover { color: var(--a-ink); }
 .atlas.plans-public { min-height: calc(100dvh - var(--announce-h, 0px)); background: var(--a-page); padding: 48px 20px 64px; }
 .atlas.plans-public .atlas-screen { margin: 0 auto; }
@@ -83,3 +92,17 @@
 	margin: 18px 0 28px; font-size: 12.5px; line-height: 1.5; color: var(--a-muted); text-align: center;
 }
 .atlas .plans-credits-hint a { color: var(--a-navy); text-decoration: underline; text-underline-offset: 2px; }
+
+/* The shared "What each solution includes" table (Solutions page and table, 30 Nov). */
+.atlas .plans-card__aud { margin: 0 0 10px; font-family: var(--a-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--a-muted); }
+.atlas .plans-table .sol-group th {
+	padding: 18px 14px 6px; text-align: left; border-bottom: 1px solid var(--a-border);
+	/* The left panel's group label style (3.2). */
+	font-family: var(--a-font); font-size: 11px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase;
+	color: color-mix(in srgb, var(--a-ink) 45%, transparent);
+}
+.atlas .plans-table .sol-yes, .atlas .plans-table .sol-no { display: inline-block; }
+.atlas .plans-table .sol-yes { color: var(--a-navy); vertical-align: middle; }
+.atlas .plans-table .sol-no { color: var(--a-faint); vertical-align: middle; }
+.atlas .plans-table .sol-word { font-size: 12px; color: var(--a-muted); }
+.atlas .plans-table .sol-text { font-size: 13px; color: var(--a-ink); }

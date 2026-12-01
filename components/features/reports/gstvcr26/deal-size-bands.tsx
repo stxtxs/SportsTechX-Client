@@ -36,7 +36,7 @@ const share = (part: number, whole: number): string | null => {
 };
 const pct = (n: string | null) => n == null ? null : <span style={{ color: BRAND.pink, fontWeight: 700 }}> · {n}%</span>;
 
-export function DealSizeBandsSection({ period, region, currency, header, caption, t, isMobile }: {
+export function DealSizeBandsSection({ period, region, currency, header, caption, t, isMobile, open = true, filter }: {
   period: Period;
   currency: ReportCurrency;
   region: RegionCode | null;
@@ -44,6 +44,10 @@ export function DealSizeBandsSection({ period, region, currency, header, caption
   caption: string;
   t: Theme;
   isMobile: boolean;
+  /** false shows only the header (collapsed chart). */
+  open?: boolean;
+  /** Rendered under the header, e.g. the continent filter. */
+  filter?: ReactNode;
 }) {
   const key = useMemo(() => ["/api/reports/gstvcr26/deal-size-bands", { fundingPeriod: period, fundingRegion: region ?? undefined, currency }] as const, [period, region, currency]);
   const { data, error, isLoading } = useCurrencySWR<{ bands: Row[] }>(key, currency);
@@ -58,6 +62,8 @@ export function DealSizeBandsSection({ period, region, currency, header, caption
   return (
     <div style={{ marginTop: 72 }}>
       {header}
+      {open && (<>
+      {filter}
       <p style={{ fontSize: 16, color: t.textMuted, maxWidth: "none", lineHeight: 1.7, margin: "12px 0 24px" }}>{caption}</p>
       {error && <p role="status" style={{ fontFamily: MONO, fontSize: 12, color: BRAND.pink }}>Could not load the deal size bands. Please refresh the page.</p>}
       {isLoading && !data && <div style={{ height: 320, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6 }} />}
@@ -100,6 +106,7 @@ export function DealSizeBandsSection({ period, region, currency, header, caption
           })}
         </div>
       )}
+      </>)}
     </div>
   );
 }

@@ -89,7 +89,7 @@ export const SOLUTIONS: Solution[] = [
 		menuPromise: 'Map the sports tech market',
 		heroLine: 'Map the market',
 		closingCta: 'Explore for free',
-		intro: 'Map the sports tech market, research companies and investors, and access industry reports, programs and events.',
+		intro: 'Free access to SportsTechX research and a first look at the sports tech market.',
 		ctas: [{ label: 'Sign up for free', href: ATLAS_LINKS.signup }],
 		steps: [
 			{
@@ -106,9 +106,9 @@ export const SOLUTIONS: Solution[] = [
 				label: 'TRACK',
 				headline: 'Follow funding and deals',
 				bullets: [
-					'Follow funding rounds across sports tech',
-					'See which investors are active, and where',
-					'Save areas of interest to stay up to date',
+					'Follow the month’s deals in the Monthly Investment Roundup',
+					'See the market at a glance on the Analytics overview',
+					'Set your preferences and save companies to watchlists',
 				],
 			},
 			{
@@ -138,11 +138,9 @@ export const SOLUTIONS: Solution[] = [
 		menuPromise: 'Raise your next round',
 		heroLine: 'Raise your round',
 		closingCta: "I'm raising",
-		intro: 'Find the right investors, benchmark your company and sharpen your pitch with the SportsTechX intelligence layer.',
-		ctas: [
-			{ label: 'Try Atlas Raise', href: ATLAS_LINKS.founderSandbox, external: true },
-			{ label: 'Sign up', href: ATLAS_LINKS.signup },
-		],
+		intro: 'Find the investors who back companies like yours, and run your raise from first target to close.',
+		// The same button as the Pricing card; the guarantee stays underneath.
+		ctas: [{ label: 'Get Atlas Raise', href: ATLAS_LINKS.raiseCheckout }],
 		note: '30-day money-back guarantee',
 		experts: true,
 		steps: [
@@ -160,17 +158,19 @@ export const SOLUTIONS: Solution[] = [
 				headline: 'Identify the right investors',
 				bullets: [
 					'Access detailed profiles of verified sports tech investors',
-					'Get matched with investors with the closest thesis overlap',
-					'Build your investor pipeline and manage outreach',
+					'Get matched with investors who back companies like yours',
+					'Track every investor in your Investor Watchlist, from target to close',
 				],
 			},
 			{
 				label: 'CLOSE',
 				headline: 'Close the deal',
 				bullets: [
-					'Build and maintain a due diligence-ready data room',
-					'Access essential model documents for early-stage investments',
+					// Atlas has no data room or model documents; the Fundraising Guide has checklists (Rohn, 30 Nov).
+					'Organise your data room with the Fundraising Guide’s checklist',
+					'Prepare for due diligence, term sheets and closing with the Guide’s checklists',
 					'Monitor fundraising progress and keep your raise on track',
+					'List your round as a Verified Raise, in front of investors on Scout',
 				],
 			},
 		],
@@ -183,14 +183,14 @@ export const SOLUTIONS: Solution[] = [
 		tint: '#1d6b55',
 		fill: '#1f7a5b',
 		accent: '#6fd6ad',
-		audience: 'FOR INVESTORS & ACCELERATORS',
-		pill: 'FIND COMPANIES & DEALS',
-		hint: 'Atlas Scout · For investors & accelerators',
-		menuAudience: 'For investors & accelerators',
+		audience: 'FOR INVESTORS, ACCELERATORS AND CORPORATES',
+		pill: 'FIND COMPANIES AND DEALS',
+		hint: 'Atlas Scout · For investors, accelerators and corporates',
+		menuAudience: 'For investors, accelerators and corporates',
 		menuPromise: 'Find your next deal',
 		heroLine: 'Find your next deal',
 		closingCta: "I'm investing",
-		intro: 'Source deals matched to your thesis and strengthen due diligence with sports tech market data and analysis.',
+		intro: 'Live raises verified by SportsTechX, matched to what you invest in.',
 		ctas: [
 			{ label: 'Book a demo', href: ATLAS_LINKS.bookDemo, external: true },
 			{ label: 'Take a look', href: ATLAS_LINKS.investorSandbox, external: true },
@@ -201,7 +201,7 @@ export const SOLUTIONS: Solution[] = [
 				headline: 'Source the right deals',
 				bullets: [
 					'Search sports tech companies by sector, stage and geography',
-					'Get recommendations matched to your investment thesis',
+					'Get startups matched to your preferences',
 					'Discover verified raises from the SportsTechX network',
 				],
 			},
@@ -219,7 +219,7 @@ export const SOLUTIONS: Solution[] = [
 				headline: 'Build founder relationships',
 				bullets: [
 					'Create watchlists of shortlisted companies',
-					'Organise prospects through each pipeline phase',
+					'Move companies through your watchlist stages, from identified to invested',
 					'Request introductions to founders through SportsTechX',
 				],
 			},

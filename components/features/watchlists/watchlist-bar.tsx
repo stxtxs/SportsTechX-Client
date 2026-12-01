@@ -3,13 +3,14 @@
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { ArrowUpLeft, Download, Pin, Trash2, Users } from 'lucide-react';
+import { ArrowUpLeft, Download, Lock, Pin, Trash2, Users } from 'lucide-react';
 import { ShareWatchlistDialog } from './share-watchlist';
 import { Action, Seg, cx } from '@/components/atlas';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { ExportModal } from '@/components/features/exports/export-modal';
 import { getUserType, useUserProfile } from '@/hooks/use-user-profile';
-import { hrefOf } from '@/lib/routes';
+import { PLANS_PATH, hrefOf } from '@/lib/routes';
+import { LOCK_HOVER } from '@/components/atlas/patterns/lock-mark';
 import {
 	deleteWatchlist, isInvestorList, renameWatchlist, useCompanyWatchlists, useWatchlistCompanies,
 	type CompanyWatchlist,
@@ -36,6 +37,8 @@ export function WatchlistBar({ list, view, onView }: {
 	const confirm = useConfirm();
 	const { data: profile } = useUserProfile();
 	const isRaise = getUserType(profile) === 'raise';
+	// CSV export is locked on Explore: the icon shows a lock and opens Solutions.
+	const exportLocked = getUserType(profile) === 'explore';
 	const { lists } = useCompanyWatchlists();
 	const { companies } = useWatchlistCompanies(list.id);
 	const n = list.company_count ?? companies.length;
@@ -96,8 +99,14 @@ export function WatchlistBar({ list, view, onView }: {
 							</button>
 						)}
 						{!investors && (
-							<button type="button" className="atlas-view-toggle__btn has-tip atlas-wl-icon" data-tip="Export" aria-label="Export this list" onClick={() => setExporting(true)}>
-								<Download size={15} aria-hidden="true" />
+							<button
+								type="button"
+								className="atlas-view-toggle__btn has-tip atlas-wl-icon"
+								data-tip={exportLocked ? LOCK_HOVER : 'Export'}
+								aria-label={exportLocked ? `Export: ${LOCK_HOVER}` : 'Export this list'}
+								onClick={() => (exportLocked ? router.push(PLANS_PATH) : setExporting(true))}
+							>
+								{exportLocked ? <Lock size={15} aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
 							</button>
 						)}
 						<button

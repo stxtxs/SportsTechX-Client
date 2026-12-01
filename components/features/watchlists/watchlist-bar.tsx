@@ -8,7 +8,7 @@ import { ShareWatchlistDialog } from './share-watchlist';
 import { Action, Seg, cx } from '@/components/atlas';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { ExportModal } from '@/components/features/exports/export-modal';
-import { getUserType, useUserProfile } from '@/hooks/use-user-profile';
+import { getUserType, isExportLocked, useUserProfile } from '@/hooks/use-user-profile';
 import { PLANS_PATH, hrefOf } from '@/lib/routes';
 import { LOCK_HOVER } from '@/components/atlas/patterns/lock-mark';
 import {
@@ -38,7 +38,7 @@ export function WatchlistBar({ list, view, onView }: {
 	const { data: profile } = useUserProfile();
 	const isRaise = getUserType(profile) === 'raise';
 	// CSV export is locked on Explore: the icon shows a lock and opens Solutions.
-	const exportLocked = getUserType(profile) === 'explore';
+	const exportLocked = isExportLocked(profile);
 	const { lists } = useCompanyWatchlists();
 	const { companies } = useWatchlistCompanies(list.id);
 	const n = list.company_count ?? companies.length;

@@ -268,7 +268,7 @@ function StepDeck({ solution: s, shots }: { solution: Solution; shots?: SiteItem
 	);
 }
 
-/** Raise only: quarterly check-ins with SportsTechX leadership. */
+/** Raise only: a quarterly strategy session with SportsTechX leadership. */
 function Experts({ people }: { people: SiteItem[] }) {
 	return (
 		<div className="lp-experts">
@@ -276,7 +276,7 @@ function Experts({ people }: { people: SiteItem[] }) {
 				<p className="lp-sol-aud">Included with Raise</p>
 				<p className="lp-display lp-experts-title">Experts in your corner</p>
 				<p className="lp-experts-text">
-					Two check-ins with SportsTechX leadership to pressure-test your story and sharpen your investor approach.
+					A strategy session with SportsTechX leadership every quarter to pressure-test your story and sharpen your investor approach.
 				</p>
 			</div>
 			<div className="lp-experts-people">

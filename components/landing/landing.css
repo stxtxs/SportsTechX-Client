@@ -553,8 +553,13 @@ body:has(.lp) {
 
 /* ── Pricing ───────────────────────────────────────────────────────────── */
 .lp-pricing { background: #fff; color: var(--lp-navy); padding: 88px 0; border-top: 1px solid #ece8df; }
+.lp-pricing-sub { margin: 14px 0 0; font-family: var(--lp-sans); font-size: 18px; line-height: 1.5; color: #4a4d5a; }
 .lp-plans { margin-top: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .lp-plan { border-radius: 18px; border: 1px solid #e2ded6; background: #fafaf8; padding: 32px; display: flex; flex-direction: column; gap: 20px; transition: translate 0.2s ease, box-shadow 0.2s ease; }
+/* Rows line up across the three cards (label and one-liner, price, credits, lines, buttons), whatever wraps. */
+.lp-plan { display: grid; grid-template-rows: subgrid; grid-row: span 5; row-gap: 20px; }
+.lp-plan > * { align-self: start; }
+.lp-plan > .lp-plan-foot { align-self: end; }
 .lp-plan:hover { translate: 0 -3px; box-shadow: 0 14px 30px rgba(9, 21, 57, 0.08); }
 .lp-plan--featured { border: 1.5px solid #3b435e; }
 .lp-plan-aud { margin: 0; font-family: var(--lp-mono), monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #5d6070; }
@@ -601,6 +606,15 @@ a.lp-plan-extra:hover { text-decoration: underline; }
 .lp-compare-table tbody th { padding: 16px 24px; font-family: var(--lp-sans); font-size: 17px; font-weight: 400; text-align: left; }
 .lp-compare-table td { text-align: center; }
 .lp-compare-table .is-off { color: #a3a6b4; }
+/* Shared table (Solutions page and table, 30 Nov): headings, ticks, grey words, dashes. */
+.lp-compare-table .sol-group th { padding: 22px 24px 8px; text-align: left; font-family: var(--lp-mono), monospace; font-size: 12px; font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase; color: #5d6070; }
+.lp-compare-table .sol-yes, .lp-compare-table .sol-no { display: inline-block; }
+.lp-compare-table .sol-yes { color: var(--lp-navy); vertical-align: middle; }
+.lp-compare-table .sol-no { color: #a3a6b4; vertical-align: middle; }
+.lp-compare-table .sol-word { font-family: var(--lp-sans); font-size: 15px; color: #7a7d8a; }
+.lp-compare-table .sol-text { font-family: var(--lp-sans); font-size: 15px; color: var(--lp-navy); }
+.lp-compare-table td { padding: 14px 12px; }
+.lp-compare-table .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ── Closing CTA ───────────────────────────────────────────────────────── */
 .lp-closing { background: #181c28; padding: 88px 0; text-align: center; }

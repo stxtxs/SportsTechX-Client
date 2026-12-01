@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { Loader2, ExternalLink } from 'lucide-react';
 import { apiRequest } from '@/lib/query-client';
 import { noteCancellation } from '@/lib/invalidate';
+import { useConfirm } from '@/components/ui/confirm-dialog';
 import { hrefOf, PLANS_PATH } from '@/lib/routes';
 import { useUserProfile, getUserType } from '@/hooks/use-user-profile';
 import { useCreditBalance } from '@/hooks/use-credit-balance';
@@ -74,13 +75,37 @@ export default function BillingPage() {
 	const hasActiveSub = !!sub.data?.subscription_status;
 	const cancelling = !!sub.data?.subscription_cancel_at;
 
+	const confirm = useConfirm();
+	/**
+	 * Cancel at the end of the billing period (the only place to cancel since the Solutions page
+	 * lost its button, 1 Dec 2026). Access stays until then and there is no automatic refund;
+	 * Atlas Raise has a 30-day money-back guarantee on the first payment, claimed by email.
+	 */
 	const cancelPlan = async () => {
-		if (!confirm('Cancel your subscription? You will keep access until the current period ends.')) return;
 		setBusy('cancel');
 		try {
-			const res = await apiRequest('POST', '/api/billing/cancel');
-			const body = (await res.json().catch(() => ({}))) as { access_until?: string | null };
-			toast.success('Subscription will cancel at the end of the billing period.');
+			const res = await apiRequest('POST', '/api/billing/cancel?preview=1');
+			const { access_until } = (await res.json()) as { access_until: string | null };
+			const until = access_until ? fmtFullDate(new Date(access_until)) : null;
+			const refund = plan === 'raise'
+				? 'Within 30 days of your first Atlas Raise payment? Email hello@sportstechx.com for a full refund under our 30-day money-back guarantee.'
+				: 'No refund is issued.';
+			const ok = await confirm({
+				title: 'Cancel your solution?',
+				description: until
+					? `Your solution stays active with full access until ${until}. It won't renew: you'll move to Atlas Explore then, and you can't start a different solution until it ends. ${refund} To cancel sooner, contact the SportsTechX team.`
+					: `Your solution won't renew and you'll move to Atlas Explore at the end of the current billing period. ${refund} To cancel sooner, contact the SportsTechX team.`,
+				confirmLabel: 'Cancel at period end',
+				cancelLabel: 'Keep my solution',
+				destructive: true,
+			});
+			if (!ok) { setBusy(null); return; }
+			const done = await apiRequest('POST', '/api/billing/cancel');
+			const body = (await done.json().catch(() => ({}))) as { access_until?: string | null };
+			const end = body.access_until ? fmtFullDate(new Date(body.access_until)) : until;
+			toast.success(end
+				? `Solution set to cancel on ${end}. You keep full access until then.`
+				: 'Solution set to cancel at the end of your billing period. You keep full access until then.');
 			void noteCancellation(body.access_until ?? null);
 		} catch {
 			toast.error("Couldn't cancel. Please try again or use the billing portal.");

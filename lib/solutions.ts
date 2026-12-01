@@ -58,7 +58,8 @@ export const SOLUTIONS_TABLE: SolutionGroup[] = [
 		row('CSV export (uses credits)', false, true, true),
 		row('Watchlists', true, true, true),
 		row('Preferences', true, true, true),
-		row('Recommended companies', false, true, true),
+		// Raise is recommended investors, Scout recommended companies (one switch on Investors / Companies).
+		row('Recommendations', false, true, true),
 	] },
 	{ heading: 'Fundraising', rows: [
 		row('Deck analysis', false, true, 'N/A'),

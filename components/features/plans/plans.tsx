@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import useSWR from 'swr';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
-import { AtlasLogo, Button, Card, Loading, PageHead } from '@/components/atlas';
+import { AtlasLogo, Button, Card, PageHead } from '@/components/atlas';
 import { apiRequest } from '@/lib/query-client';
 import { qk } from '@/lib/query-keys';
 import { track, Events } from '@/lib/analytics';
@@ -110,9 +110,10 @@ export function Plans({ onboarding }: { onboarding?: { onDone: () => void } } = 
 		}
 	};
 
-	// A signed-in viewer waits for their tier too: rendering before it showed
-	// every paying user the Explore defaults for a beat.
-	if (plans.isLoading || authLoading || (sessionValid && profileLoading)) return <Loading />;
+	// The page itself renders straight away (and on the server, so search engines and link
+	// previews see the heading, cards and table). Only the buttons wait for the viewer's tier:
+	// showing them earlier gave every paying user the Explore buttons for a beat.
+	const tierKnown = !authLoading && !(sessionValid && profileLoading);
 
 	/**
 	 * Card buttons (4.5): one outlined style. No button on the viewer's own
@@ -176,7 +177,7 @@ export function Plans({ onboarding }: { onboarding?: { onDone: () => void } } = 
 							<ul className="plans-card__points">
 								{copy.points.map((t) => <li key={t}>{t}</li>)}
 							</ul>
-							<div className="plans-card__cta">{ctaFor(tier, isCurrent)}</div>
+							<div className="plans-card__cta">{tierKnown ? ctaFor(tier, isCurrent) : null}</div>
 						</Card>
 					);
 				})}

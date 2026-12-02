@@ -28,11 +28,13 @@ import { AuthNotice, AuthOr, AuthFormColumn, AuthSpinner, AuthThemeToggle, Passw
 export default function SignupPage() {
 	const router = useRouter();
 	const params = useSearchParams();
-	const redirectTo = safeRedirect(params.get('redirectTo'));
 	// `?plan=raise|scout`: chosen on the Solutions page (6.5). Remembered so the
 	// plan step goes straight to that solution's payment once the account exists.
 	const planParam = params.get('plan');
 	const intendedPlan = isPaidSolution(planParam) ? planParam : null;
+	// Someone who already has an account (Log in, or Google with an existing login) goes on to that
+	// payment too, instead of Home. New accounts still land on the plan step (/solutions?welcome).
+	const redirectTo = safeRedirect(params.get('redirectTo'), intendedPlan ? `/solutions?checkout=${intendedPlan}` : '/home');
 	useEffect(() => { if (intendedPlan) savePlanIntent(intendedPlan); }, [intendedPlan]);
 
 	const [email, setEmail] = useState('');
@@ -178,7 +180,7 @@ export default function SignupPage() {
 				</p>
 
 				<p className="auth-form__alt">
-					Already have an account? <Link href="/login">Log in</Link>
+					Already have an account? <Link href={redirectTo !== '/home' ? `/login?redirectTo=${encodeURIComponent(redirectTo)}` : '/login'}>Log in</Link>
 				</p>
 			</AuthFormColumn>
 		</>

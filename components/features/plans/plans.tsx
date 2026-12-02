@@ -16,7 +16,7 @@ import { useLogout } from '@/hooks/use-logout';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { clearPlanIntent, readPlanIntent, type PaidSolution } from '@/lib/plan-intent';
 import { PRODUCT } from '@/components/features/tier-gate/tier-gate';
-import { CARDS_NOTE, SOLUTIONS_INTRO, SOLUTION_COPY, SOLUTION_CTA, ctaVars, SOLUTION_ORDER } from '@/lib/solutions';
+import { CARDS_NOTE, EXPLORE_SIGNUP_CTA, SOLUTIONS_INTRO, SOLUTION_COPY, SOLUTION_CTA, ctaVars, SOLUTION_ORDER } from '@/lib/solutions';
 import { SolutionsTable } from './solutions-table';
 import { creditsText, periodText, priceText, toPlanPrices, type PlanRow } from '@/lib/plan-prices';
 import type { Tier } from '@/lib/access';
@@ -175,7 +175,7 @@ export function Plans({ onboarding, buy, initialPlans }: {
 		// The viewer's own paid solution: no button, a link to manage it (6.3).
 		if (isCurrent) return tier === 'explore' ? null : <Link href="/billing" className="plans-manage">Manage subscription</Link>;
 		if (tier === 'explore') {
-			if (loggedOut) return <Button size="sm" variant="outline" onClick={() => goSignup()}>Start free</Button>;
+			if (loggedOut) return <Button size="sm" variant="outline" onClick={() => goSignup()}>{EXPLORE_SIGNUP_CTA}</Button>;
 			if (onboarding) return <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void chooseExplore(false)}>{busy === 'explore' ? spin : 'Start free'}</Button>;
 			return onPaidSolution ? <span className="plans-muted">Included with every solution</span> : null;
 		}
@@ -225,7 +225,13 @@ export function Plans({ onboarding, buy, initialPlans }: {
 							<ul className="plans-card__points">
 								{copy.points.map((t) => <li key={t}>{t}</li>)}
 							</ul>
-							<div className="plans-card__cta">{tierKnown ? ctaFor(tier, isCurrent) : null}</div>
+							<div className="plans-card__cta">
+								{tierKnown ? ctaFor(tier, isCurrent) : null}
+								{/* The line under the button, shared with the landing page; not on the viewer's own solution. */}
+								{copy.extra && !isCurrent && (copy.extra.href
+									? <a className="plans-extra" href={copy.extra.href} target="_blank" rel="noreferrer">{copy.extra.label}</a>
+									: <p className="plans-extra">{copy.extra.label}</p>)}
+							</div>
 						</Card>
 					);
 				})}

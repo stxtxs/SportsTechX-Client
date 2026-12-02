@@ -15,11 +15,10 @@ export interface PlanRow {
 	currency_code: string;
 	stripe_price_id: string | null;
 	stx_credits_monthly: number;
+	/** Explore's one-time welcome grant (the server's SIGNUP_GRANT); 0 on paid plans. */
+	signup_credits?: number;
 }
 export type PlanPrices = Partial<Record<SolutionKey, PlanRow>>;
-
-/** Explore's one-time welcome grant; mirrors SIGNUP_GRANT on the server (not in the plan rows). */
-export const WELCOME_CREDITS = 300;
 
 const TIERS: readonly string[] = ['explore', 'raise', 'scout'];
 /** The API lists only plans on sale, one per solution. */
@@ -37,15 +36,22 @@ const INTERVAL: Record<string, string> = { yearly: 'Per year', semiannual: 'Per 
 /** "Free forever" / "Per 6 months". */
 export const periodText = (p: PlanRow) => (p.price_amount === 0 ? 'Free forever' : INTERVAL[p.billing_interval ?? ''] ?? '');
 
-/** The card's credits block: "2,000" · "credits / month" · note. Explore shows its welcome grant. */
+/**
+ * The card's credits block: "2,000" · "credits / month" · note. Explore shows its welcome grant;
+ * null when a plan has neither (nothing to show rather than a made-up number).
+ */
 export const creditsText = (p: PlanRow) =>
 	p.stx_credits_monthly > 0
 		? { n: p.stx_credits_monthly.toLocaleString('en-IE'), unit: 'credits / month', note: 'Reloaded to your account each month' }
-		: { n: WELCOME_CREDITS.toLocaleString('en-IE'), unit: 'welcome credits', note: 'One-time on sign-up · Top up anytime' };
+		: p.signup_credits
+			? { n: p.signup_credits.toLocaleString('en-IE'), unit: 'welcome credits', note: 'One-time on sign-up · Top up anytime' }
+			: null;
 
 /** Table cells: "€720 per 6 months", "€0, free forever"; "2,000 a month", "300 on sign-up". */
 export const tablePrice = (p: PlanRow) => (p.price_amount === 0 ? `${priceText(p)}, free forever` : `${priceText(p)} ${periodText(p).toLowerCase()}`);
-export const tableCredits = (p: PlanRow) => (p.stx_credits_monthly > 0 ? `${p.stx_credits_monthly.toLocaleString('en-IE')} a month` : `${WELCOME_CREDITS.toLocaleString('en-IE')} on sign-up`);
+export const tableCredits = (p: PlanRow) =>
+	p.stx_credits_monthly > 0 ? `${p.stx_credits_monthly.toLocaleString('en-IE')} a month`
+		: p.signup_credits ? `${p.signup_credits.toLocaleString('en-IE')} on sign-up` : '—';
 
 /**
  * Server-side read for server-rendered pages (landing, /solutions), cached for 5 minutes like the

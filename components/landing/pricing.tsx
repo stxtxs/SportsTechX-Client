@@ -5,7 +5,7 @@ import { useState, type CSSProperties } from 'react';
 import { Check } from 'lucide-react';
 import { ATLAS_LINKS, SOLUTIONS, type SolutionId } from '@/components/landing/atlas-solutions';
 import { SolutionsTable } from '@/components/features/plans/solutions-table';
-import { CARDS_NOTE, PRICING_SUBLINE, SOLUTION_COPY, ctaVars } from '@/lib/solutions';
+import { CARDS_NOTE, EXPLORE_SIGNUP_CTA, PRICING_SUBLINE, SOLUTION_COPY, ctaVars } from '@/lib/solutions';
 import { creditsText, periodText, priceText, type PlanPrices } from '@/lib/plan-prices';
 
 type Plan = {
@@ -13,8 +13,6 @@ type Plan = {
 	cta: { label: string; href: string };
 	/** Raise's card keeps its darker border; every card button looks the same (3.9). */
 	featured?: boolean;
-	/** Raise: guarantee line. Scout: secondary demo link. */
-	extra?: { label: string; href?: string };
 };
 
 /**
@@ -24,18 +22,16 @@ type Plan = {
 const PLANS: Plan[] = [
 	{
 		id: 'explore',
-		cta: { label: 'Sign up for free', href: ATLAS_LINKS.signup },
+		cta: { label: EXPLORE_SIGNUP_CTA, href: ATLAS_LINKS.signup },
 	},
 	{
 		id: 'raise',
 		cta: { label: 'Get Atlas Raise', href: ATLAS_LINKS.raiseCheckout },
 		featured: true,
-		extra: { label: '30-day money-back guarantee' },
 	},
 	{
 		id: 'scout',
 		cta: { label: 'Get Atlas Scout', href: ATLAS_LINKS.scoutCheckout },
-		extra: { label: 'or book a demo →', href: ATLAS_LINKS.bookDemo },
 	},
 ];
 
@@ -98,13 +94,13 @@ export function Pricing({ prices }: { prices: PlanPrices }) {
 									>
 										{p.cta.label}
 									</a>
-									{p.extra &&
-										(p.extra.href ? (
-											<a className="lp-plan-extra" href={p.extra.href} target="_blank" rel="noreferrer">
-												{p.extra.label}
+									{copy.extra &&
+										(copy.extra.href ? (
+											<a className="lp-plan-extra" href={copy.extra.href} target="_blank" rel="noreferrer">
+												{copy.extra.label}
 											</a>
 										) : (
-											<p className="lp-plan-extra">{p.extra.label}</p>
+											<p className="lp-plan-extra">{copy.extra.label}</p>
 										))}
 								</div>
 							</div>

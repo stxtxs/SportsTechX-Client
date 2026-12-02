@@ -18,6 +18,8 @@ import { PartnerFeature } from "../benchmark26/partner-feature";
 import { GP_BULLHOUND_DEFAULT } from "../benchmark26/gp-bullhound-content";
 import { ReportAbout, ReportMethodologyNote, ReportCredits } from "../report-kit/report-endmatter";
 import "./gstvcr26-partner.css";
+import { PeakFeature } from "./peak-feature";
+import { PEAK_FEATURE_DEFAULT } from "./peak-feature-content";
 import { GSTVCR26_ALLSTARS_FINALIST_LINKS, INNOVATOR_RESPONSES_DEFAULT, watchInnovators_DEFAULT, watchPeak_DEFAULT, PEAK_SWC_FINALISTS_DEFAULT, GROUNDBREAKERS_ORGS_DEFAULT, PEAK_PARTNERS_TIER1_DEFAULT, PEAK_PARTNERS_TIER2_DEFAULT, PEAK_PARTNERS_TIER3_DEFAULT, watchStxRecommends_DEFAULT, FEATURED_ARTICLES_DEFAULT, NAV_DEFAULT, HERO_DEFAULT, TRENDS_HEADER_DEFAULT, PEAK_COPY_DEFAULT, INNOVATORS_HEADER_DEFAULT, STARTUPS_HEADER_DEFAULT, NGSC_DEFAULT, DATA_HEADER_DEFAULT, CLOSING_DEFAULT, ABOUT_DEFAULT, METHODOLOGY_DEFAULT, CREDITS_DEFAULT, ECOMAP_DEFAULT, UNICORNS_HEADER_DEFAULT, GSTVCR26_PART_ORDER, GSTVCR26_HIDDEN_PARTS } from './content-defaults';
 import { TREND_DEEP_DIVES_DEFAULT, type TrendDeepDive } from './trend-content';
 import { TrendDeepDiveBody } from './trend-deep-dive';
@@ -2648,6 +2650,14 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       </div>
       </div>
 
+    </>),
+    peakConf: (<>
+      {/* ── PEAKCONF PARTNER FEATURE (their one-pager, in the GP Bullhound panel) ── */}
+      <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px" }}>
+        <div className="stx-report gstvcr26-partner">
+          <PeakFeature id="partner-peakconf" light={!isDark || isPdf} content={ov?.peakConf ?? PEAK_FEATURE_DEFAULT} />
+        </div>
+      </div>
     </>),
     gpBullhound: (<>
       {/* ── GP BULLHOUND PARTNER FEATURE (same component and copy as the VC Benchmark report) ── */}

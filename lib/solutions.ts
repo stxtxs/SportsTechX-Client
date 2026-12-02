@@ -1,11 +1,14 @@
+import type React from 'react';
+
 /**
  * What each solution includes: the one source for the in-app Solutions page
  * (/solutions) and the landing page's Pricing section (Solutions page and
  * table, 30 Nov 2026, sections 2 and 3). Edit here and both update.
  *
  * Cells: `true` is full access (a tick), `false` not included (a dash), and a
- * string is a short grey word for partial access ("Limited", "Free sections")
- * or "N/A" where a row doesn't apply to that solution. Rows marked `plain`
+ * string is a short grey word for partial access ("Limited", "Free sections").
+ * A row that isn't part of a solution is a dash too (5.7: no N/A); the group
+ * headings say whose tools they are. Rows marked `plain`
  * (price, credits) show their words in the normal text colour.
  *
  * This is copy, not access control: what a tier can open is still decided by
@@ -62,17 +65,17 @@ export const SOLUTIONS_TABLE: SolutionGroup[] = [
 		row('Recommendations', false, true, true),
 	] },
 	{ heading: 'Fundraising', rows: [
-		row('Deck analysis', false, true, 'N/A'),
-		row('Investor Watchlist', false, true, 'N/A'),
-		row('List your raise as a Verified Raise', false, true, 'N/A'),
-		row('Fundraising Guide', false, true, 'N/A'),
-		row('Strategy Session', false, true, 'N/A'),
+		row('Deck analysis', false, true, false),
+		row('Investor Watchlist', false, true, false),
+		row('List your raise as a Verified Raise', false, true, false),
+		row('Fundraising Guide', false, true, false),
+		row('Quarterly strategy session', false, true, false),
 	] },
 	{ heading: 'Deal Flow', rows: [
-		row('Verified and Featured Raises', false, 'N/A', true),
-		row('Request introduction', false, 'N/A', true),
-		row('Deck Screener', false, 'N/A', 'Coming soon'),
-		row('From Boardroom', false, 'N/A', 'Boardroom members'),
+		row('Verified and Featured Raises', false, false, true),
+		row('Request introduction', false, false, true),
+		row('Deck Screener', false, false, 'Coming soon'),
+		row('From Boardroom', false, false, 'Boardroom members'),
 	] },
 ];
 
@@ -90,31 +93,51 @@ export const SOLUTION_COPY: Record<SolutionKey, { audience: string; description:
 	},
 	raise: {
 		audience: 'For founders',
-		description: 'Find the investors who back companies like yours, and run your raise from first target to close.',
+		description: 'Find investors who back companies like yours, and run your raise to close.',
 		points: [
-			'Full access to 13k+ companies, investors, funding rounds and M&A deals',
-			'Pitch deck analysis',
+			'Quarterly strategy session with the SportsTechX team',
+			'Pitch deck analysis, Fundraising Guide and checklists',
 			'Investor Watchlist to track every investor from target to close',
 			'List your round as a Verified Raise, in front of investors on Scout',
-			'Fundraising Guide and a quarterly strategy session with SportsTechX',
+			'Full access to 13k+ companies, investors, funding rounds and M&A deals',
 		],
 	},
 	scout: {
-		audience: 'For investors, accelerators and corporates',
+		// One line, so the Scout logo and description line up with the others (5.1).
+		audience: 'For investors and accelerators',
 		description: 'Live raises verified by SportsTechX, matched to what you invest in.',
+		// Nothing "coming soon" on a card; Deck Screener stays in the table (5.4).
 		points: [
 			'Verified and Featured Raises, checked by SportsTechX before they go live',
 			'Startups matched to your preferences: sector, sport, geography, stage and cheque size',
 			'Introductions to founders, made by SportsTechX',
+			'Startup Watchlist to track companies from identified to invested',
 			'Full access to 13k+ companies, investors, funding rounds and M&A deals',
-			'Deck screening (coming soon)',
 		],
 	},
 };
 
 /** In-app page intro (4.1). */
-export const SOLUTIONS_INTRO = 'Explore is free for everyone. Raise is for founders raising a round. Scout is for investors, accelerators and corporates looking for deals.';
+export const SOLUTIONS_INTRO = 'Explore is free for everyone. Raise is for founders raising a round. Scout is for investors and accelerators looking for deals.';
 /** Landing page Pricing subline (4.7). */
 export const PRICING_SUBLINE = 'Explore is free. Raise and Scout are paid solutions with full data and their own tools.';
 /** The line under the cards, in both places (4.6, covers 3.11 EUR only). */
 export const CARDS_NOTE = 'Credits pay for Ask Atlas, CSV exports (Raise and Scout) and deck analysis (Raise). Monthly credits don’t roll over; top up anytime. Prices in EUR.';
+
+/**
+ * "Get Atlas Raise" / "Get Atlas Scout" are filled in their solution colour, in
+ * the app, on the landing page and in the switch-solution dialog (7.1, 7.2).
+ * Scout's teal takes near-black text: white on it is about 2:1. Hover is one
+ * step darker. Explore's button stays outlined.
+ */
+export const SOLUTION_CTA: Record<'raise' | 'scout', { bg: string; fg: string; hover: string }> = {
+	raise: { bg: '#4580EC', fg: '#ffffff', hover: '#2C5FC9' },
+	scout: { bg: '#1CC3A4', fg: '#0B0D12', hover: '#17A68B' },
+};
+
+/** The CTA colours as CSS custom properties, for a `style` prop. */
+export const ctaVars = (tier: 'raise' | 'scout') => ({
+	'--cta-bg': SOLUTION_CTA[tier].bg,
+	'--cta-fg': SOLUTION_CTA[tier].fg,
+	'--cta-hover': SOLUTION_CTA[tier].hover,
+}) as React.CSSProperties;

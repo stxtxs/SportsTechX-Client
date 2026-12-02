@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { SOLUTIONS_INTRO } from '@/lib/solutions';
+import { isPaidSolution } from '@/lib/plan-intent';
 import { PlansView } from './plans-view';
 
 export const metadata: Metadata = { description: SOLUTIONS_INTRO };
@@ -10,5 +11,7 @@ export const metadata: Metadata = { description: SOLUTIONS_INTRO };
  * here from the request instead of useSearchParams, which forced the whole page client-side.
  */
 export default async function PlansPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-	return <PlansView welcome={'welcome' in (await searchParams)} />;
+	const q = await searchParams;
+	// `?checkout=raise|scout`: a signed-in visitor's "Get Atlas …" from the landing page (6.7).
+	return <PlansView welcome={'welcome' in q} buy={isPaidSolution(q.checkout) ? q.checkout : null} />;
 }

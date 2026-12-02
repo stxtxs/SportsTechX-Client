@@ -189,9 +189,10 @@ function SolutionCard({
 				</div>
 			</div>
 
-			<StepDeck solution={s} shots={shots} />
-
+			{/* Raise's quarterly strategy session, shown before the steps so it's seen first. */}
 			{s.experts && <Experts people={experts} />}
+
+			<StepDeck solution={s} shots={shots} />
 
 			{quotes.length > 0 && <CardTestimonials items={quotes} />}
 		</article>
@@ -202,6 +203,15 @@ function SolutionCard({
  * The three steps as a deck: one open (headline, bullets, screenshot), the
  * others collapsed into numbered vertical tabs. Clicking a tab opens it.
  */
+/**
+ * Step images that ship with the site instead of coming from the CMS. Raise
+ * step 03 (Close) shows a live funding round; the CMS image was an empty board
+ * with old copy. Remove an entry once the same image is uploaded in the CMS.
+ */
+const STEP_SHOT_OVERRIDES: Partial<Record<Solution['id'], Record<number, SiteItem>>> = {
+	raise: { 2: { url: '/landing/raise-close-live-round.png', alt: 'Atlas Raise: a live seed round with committed investors and the Investor Watchlist board' } as SiteItem },
+};
+
 function StepDeck({ solution: s, shots }: { solution: Solution; shots?: SiteItem[] }) {
 	const [open, setOpen] = useState(0);
 	/* The clicked tab unmounts, which would drop focus to <body>; hand it to the
@@ -217,7 +227,8 @@ function StepDeck({ solution: s, shots }: { solution: Solution; shots?: SiteItem
 				const isOpen = i === open;
 				const num = String(i + 1).padStart(2, '0');
 				// Clamp: with fewer screenshots uploaded, later steps reuse the last.
-				const shot = shots?.length ? shots[Math.min(i, shots.length - 1)] : undefined;
+				// A local image overrides the CMS one for a step (see STEP_SHOT_OVERRIDES).
+				const shot = STEP_SHOT_OVERRIDES[s.id]?.[i] ?? (shots?.length ? shots[Math.min(i, shots.length - 1)] : undefined);
 				if (!isOpen) {
 					return (
 						<button

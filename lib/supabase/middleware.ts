@@ -100,8 +100,17 @@ export async function updateSession(request: NextRequest) {
   // live. A present-but-expired cookie must NOT trigger this redirect, or the
   // user gets thrown /signup → /dashboard → /login and loses their form input.
   if (authed && isAuthPage && authCookieLive(request) === true) {
-    const redirectTo = request.nextUrl.searchParams.get('redirectTo') || '/home';
     const url = request.nextUrl.clone();
+    // A signed-in user following a "Get Atlas Raise / Scout" link (landing page → /signup?plan=)
+    // goes on to that payment on /solutions, which decides as its own buttons do: Explore →
+    // checkout, the other paid solution → the switch dialog (Solutions doc 6.7).
+    const plan = request.nextUrl.searchParams.get('plan');
+    if (pathname === '/signup' && (plan === 'raise' || plan === 'scout')) {
+      url.pathname = '/solutions';
+      url.search = `?checkout=${plan}`;
+      return NextResponse.redirect(url);
+    }
+    const redirectTo = request.nextUrl.searchParams.get('redirectTo') || '/home';
     url.pathname = redirectTo;
     url.searchParams.delete('redirectTo');
     return NextResponse.redirect(url);

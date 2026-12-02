@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { getSupabaseBrowser } from '@/lib/supabase/client';
 import { safeRedirect } from '@/lib/safe-redirect';
-import { isPaidSolution, savePlanIntent } from '@/lib/plan-intent';
+import { clearPlanIntent, isPaidSolution, savePlanIntent } from '@/lib/plan-intent';
 import { callPostLogin } from '@/lib/post-login';
 import { refreshAccount } from '@/lib/invalidate';
 import { Button } from '@/components/atlas';
@@ -35,7 +35,9 @@ export default function SignupPage() {
 	// Someone who already has an account (Log in, or Google with an existing login) goes on to that
 	// payment too, instead of Home. New accounts still land on the plan step (/solutions?welcome).
 	const redirectTo = safeRedirect(params.get('redirectTo'), intendedPlan ? `/solutions?checkout=${intendedPlan}` : '/home');
-	useEffect(() => { if (intendedPlan) savePlanIntent(intendedPlan); }, [intendedPlan]);
+	// A plain sign-up forgets any older choice, so it can't start a payment nobody asked for.
+	useEffect(() => { if (intendedPlan) savePlanIntent(intendedPlan); else clearPlanIntent(); }, [intendedPlan]);
+	const loginHref = redirectTo !== '/home' ? `/login?redirectTo=${encodeURIComponent(redirectTo)}` : '/login';
 
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
@@ -115,7 +117,7 @@ export default function SignupPage() {
 				{exists && (
 					<AuthNotice tone="error">
 						An account with this email already exists.{' '}
-						<Link href={redirectTo ? `/login?redirectTo=${encodeURIComponent(redirectTo)}` : '/login'}>Log in</Link> instead, or{' '}
+						<Link href={loginHref}>Log in</Link> instead, or{' '}
 						<Link href="/forgot-password">reset your password</Link> if you’ve forgotten it. If you signed up with Google or LinkedIn, use that button.
 					</AuthNotice>
 				)}
@@ -180,7 +182,7 @@ export default function SignupPage() {
 				</p>
 
 				<p className="auth-form__alt">
-					Already have an account? <Link href={redirectTo !== '/home' ? `/login?redirectTo=${encodeURIComponent(redirectTo)}` : '/login'}>Log in</Link>
+					Already have an account? <Link href={loginHref}>Log in</Link>
 				</p>
 			</AuthFormColumn>
 		</>

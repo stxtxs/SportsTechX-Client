@@ -76,8 +76,16 @@ export const SOLUTIONS_TABLE: SolutionGroup[] = [
 	] },
 ];
 
-/** Card text per solution, the same in the app and on the landing page (section 4). */
-export const SOLUTION_COPY: Record<SolutionKey, { audience: string; description: string; points: string[] }> = {
+/** Book a demo with the SportsTechX team (Scout card, landing page). */
+export const BOOK_DEMO_URL = 'https://cal.com/khyati/sportstechx';
+/** Explore's button for a signed-out visitor, in the app and on the landing page. */
+export const EXPLORE_SIGNUP_CTA = 'Sign up for free';
+
+/**
+ * Card text per solution, the same in the app and on the landing page (section 4). `extra` is the
+ * line under the button: Raise's guarantee, Scout's demo link.
+ */
+export const SOLUTION_COPY: Record<SolutionKey, { audience: string; description: string; points: string[]; extra?: { label: string; href?: string } }> = {
 	explore: {
 		audience: 'For everyone',
 		description: 'Free access to SportsTechX research and a first look at the sports tech market.',
@@ -98,6 +106,7 @@ export const SOLUTION_COPY: Record<SolutionKey, { audience: string; description:
 			'List your round as a Verified Raise, in front of investors on Scout',
 			'Full access to 13k+ companies, investors, funding rounds and M&A deals',
 		],
+		extra: { label: '30-day money-back guarantee' },
 	},
 	scout: {
 		// One line, so the Scout logo and description line up with the others (5.1).
@@ -111,6 +120,7 @@ export const SOLUTION_COPY: Record<SolutionKey, { audience: string; description:
 			'Startup Watchlist to track companies from identified to invested',
 			'Full access to 13k+ companies, investors, funding rounds and M&A deals',
 		],
+		extra: { label: 'or book a demo →', href: BOOK_DEMO_URL },
 	},
 };
 

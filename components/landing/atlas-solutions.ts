@@ -7,6 +7,8 @@
  * `selectSolution`); the Solutions section listens and opens that card, and the
  * link's own `#solutions` href does the scrolling.
  */
+import { BOOK_DEMO_URL } from '@/lib/solutions';
+
 export type SolutionId = 'explore' | 'raise' | 'scout';
 
 /**
@@ -14,7 +16,7 @@ export type SolutionId = 'explore' | 'raise' | 'scout';
  * until the real URLs exist (dev brief, "Buttons and destinations").
  */
 export const ATLAS_LINKS = {
-	bookDemo: 'https://cal.com/khyati/sportstechx',
+	bookDemo: BOOK_DEMO_URL,
 	signup: '/signup', // Explore sign-up
 	login: '/login',
 	founderSandbox: 'https://www.sandbox.sportstechx.com/preview/raise',

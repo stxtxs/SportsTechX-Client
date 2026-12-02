@@ -45,14 +45,15 @@ export const refreshCredits = () => mutate(qk.credits.balance());
 export async function noteCancellation(accessUntil: string | null): Promise<void> {
 	await mutate(qk.billing.subscription(), (d?: { subscription_cancel_at?: string | null; subscription_current_period_end?: string | null } | null) =>
 		d && { ...d, subscription_cancel_at: accessUntil ?? d.subscription_current_period_end ?? new Date().toISOString() }, { revalidate: false });
-	setTimeout(() => { void refreshPaths('/api/billing', '/api/profiles/me'); }, 6_000);
+	// The server saves Stripe's answer before replying, so the real state can be read straight away.
+	void refreshPaths('/api/billing', '/api/profiles/me');
 }
 
 /** After "Keep my subscription": show it renewing straight away; the Stripe webhook catches up. */
 export async function noteResumed(): Promise<void> {
 	await mutate(qk.billing.subscription(), (d?: { subscription_cancel_at?: string | null } | null) =>
 		d && { ...d, subscription_cancel_at: null }, { revalidate: false });
-	setTimeout(() => { void refreshPaths('/api/billing', '/api/profiles/me'); }, 6_000);
+	void refreshPaths('/api/billing', '/api/profiles/me');
 }
 
 /** Who the user is and what they may do: profile/tier, feature gates, grants,

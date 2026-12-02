@@ -11,7 +11,7 @@ import { qk } from '@/lib/query-keys';
 
 /**
  * Share a company watchlist, read-only, with other Atlas users by email. They are told in Atlas
- * and by email, and see it under Watchlists › Shared with you. The owner can remove anyone.
+ * (a notification) and see it under Watchlists › Shared with you. The owner can remove anyone.
  */
 interface Person { profile_id: string; email: string; name: string | null }
 

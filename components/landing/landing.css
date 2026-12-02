@@ -599,7 +599,6 @@ a.lp-plan-extra:hover { text-decoration: underline; }
 .lp-compare { margin-top: 32px; border-radius: 18px; border: 1px solid #e2ded6; background: #fafaf8; overflow: hidden; }
 .lp-compare-toggle { width: 100%; min-height: 72px; padding: 20px 24px; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: left; color: var(--lp-navy); }
 .lp-compare-title { display: block; font-size: 30px; line-height: 1; letter-spacing: 0.06em; }
-.lp-compare-sub { display: block; margin-top: 6px; font-family: var(--lp-sans); font-size: 16px; color: #5d6070; }
 .lp-compare-icon { font-family: var(--lp-mono), monospace; font-size: 24px; }
 .lp-compare-scroll { overflow-x: auto; }
 .lp-compare-table { width: 100%; min-width: 640px; border-collapse: collapse; color: var(--lp-navy); }

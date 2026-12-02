@@ -18,6 +18,7 @@ import { clearPlanIntent, readPlanIntent, type PaidSolution } from '@/lib/plan-i
 import { PRODUCT } from '@/components/features/tier-gate/tier-gate';
 import { CARDS_NOTE, SOLUTIONS_INTRO, SOLUTION_COPY, SOLUTION_CTA, ctaVars, SOLUTION_ORDER } from '@/lib/solutions';
 import { SolutionsTable } from './solutions-table';
+import { creditsText, periodText, priceText, toPlanPrices, type PlanRow } from '@/lib/plan-prices';
 import type { Tier } from '@/lib/access';
 import './plans.css';
 
@@ -33,45 +34,29 @@ import './plans.css';
  *   - **public** (logged-out on /solutions): the same page — prices and the full
  *     comparison, both public endpoints. Every CTA goes to signup.
  *
- * Prices come from `GET /api/billing/plans` (public, cached), always shown in
- * EUR. The descriptions, card lines and the comparison table come from
+ * Prices come from `GET /api/billing/plans` (public, cached), formatted by
+ * `lib/plan-prices.ts` like the landing page. The descriptions, card lines and the comparison table come from
  * `lib/solutions.ts`, the one source shared with the landing page (Solutions
  * page and table, 30 Nov 2026).
  */
-interface PlanRow {
-	slug: string;
-	name: string;
-	tier: string;
-	billing_interval: string | null;
-	price_amount: number;
-	currency_code: string;
-	stripe_price_id: string | null;
-	stx_credits_monthly: number;
-}
-
-/** Free (Explore) one-time welcome grant — mirrors SIGNUP_GRANT server-side. */
-const WELCOME_CREDITS = 300;
-
 /** Display order, cheapest first. Explore is never a checkout target. */
 const ORDER: readonly Tier[] = SOLUTION_ORDER;
 
 
-/** Prices are EUR only, whatever the user's currency setting (3.11). */
-const money = (cents: number) =>
-	new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
-		.format((cents ?? 0) / 100);
-
-export function Plans({ onboarding, buy }: {
+export function Plans({ onboarding, buy, initialPlans }: {
 	onboarding?: { onDone: () => void };
 	/** `?checkout=raise|scout`, from a "Get Atlas …" link (landing page): act as that card's button. */
 	buy?: PaidSolution | null;
+	/** The plan rows read on the server, so the first HTML already has the prices. */
+	initialPlans?: PlanRow[] | null;
 } = {}) {
 	const router = useRouter();
 	const { data: profile, isLoading: profileLoading, mutate: refreshProfile } = useUserProfile();
 	const { sessionValid, loading: authLoading } = useAuthSession();
 	const loggedOut = !authLoading && !sessionValid;
 	const current = getUserType(profile);
-	const plans = useSWR<{ data: PlanRow[] }>(qk.billing.plans());
+	const plans = useSWR<{ data: PlanRow[] }>(qk.billing.plans(), { fallbackData: initialPlans ? { data: initialPlans } : undefined });
+	const prices = toPlanPrices(plans.data?.data);
 	const [busy, setBusy] = useState<string | null>(null);
 	const [err, setErr] = useState('');
 	// A paying viewer sees "Included with every solution" on Explore; cancelling
@@ -80,12 +65,11 @@ export function Plans({ onboarding, buy }: {
 	// Only the signed-in in-app view marks one card as "yours".
 	const showCurrent = !onboarding && sessionValid && !!profile;
 
-	const byTier = new Map((plans.data?.data ?? []).map((p) => [p.tier, p]));
 	// A paid card's sign-up carries the choice, so the plan step goes straight to that payment (6.7).
 	const goSignup = (tier?: PaidSolution) => router.push(tier ? `/signup?plan=${tier}` : '/signup');
 
 	const checkout = async (tier: Tier) => {
-		const plan = byTier.get(tier);
+		const plan = prices[tier];
 		// The slug, not the tier: `subscription_plans.slug` is what the server
 		// resolves to a Stripe price, and Explore's slug is still 'free'.
 		if (!plan?.stripe_price_id) { toast.error('That solution is not available to buy right now.'); return; }
@@ -214,7 +198,8 @@ export function Plans({ onboarding, buy }: {
 
 			<div className="plans-grid">
 				{ORDER.map((tier) => {
-					const plan = byTier.get(tier);
+					const plan = prices[tier];
+					const credits = plan && creditsText(plan);
 					const copy = SOLUTION_COPY[tier];
 					const isCurrent = showCurrent && tier === current;
 					return (
@@ -227,20 +212,13 @@ export function Plans({ onboarding, buy }: {
 							{/* Description above the price, as on the landing page. */}
 							<p className="plans-card__blurb">{copy.description}</p>
 							<div className="plans-card__price">
-								{plan ? money(plan.price_amount) : '—'}
+								{plan ? priceText(plan) : '—'}
 							</div>
-							<div className="plans-card__interval">
-								{plan && plan.price_amount === 0 ? 'Free forever' : plan?.billing_interval === 'yearly' ? 'per year' : plan?.billing_interval === 'semiannual' ? 'per 6 months' : plan?.billing_interval === 'monthly' ? 'per month' : (plan?.billing_interval ?? '')}
-							</div>
-							{plan ? (
+							<div className="plans-card__interval">{plan ? periodText(plan) : ''}</div>
+							{credits ? (
 								<div className="plans-card__credits">
-									{plan.stx_credits_monthly > 0 ? (
-										<><strong>{plan.stx_credits_monthly.toLocaleString()}</strong> credits / month
-											<span className="plans-card__credits-note">reloaded to your account each month</span></>
-									) : (
-										<><strong>{WELCOME_CREDITS}</strong> welcome credits
-											<span className="plans-card__credits-note">one-time on sign-up · top up anytime</span></>
-									)}
+									<strong>{credits.n}</strong> {credits.unit}
+									<span className="plans-card__credits-note">{credits.note}</span>
 								</div>
 							) : <div />}
 							{/* The card lines, shared with the landing page (3.6, 3.7). */}
@@ -272,7 +250,7 @@ export function Plans({ onboarding, buy }: {
 					<div className="atlas-section-title">What each solution includes</div>
 				</div>
 				<div className="plans-table-scroll">
-					<SolutionsTable className="plans-table" current={showCurrent ? current : null} />
+					<SolutionsTable className="plans-table" current={showCurrent ? current : null} prices={prices} />
 				</div>
 			</Card>
 		</>

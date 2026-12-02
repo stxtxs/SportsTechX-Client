@@ -9,7 +9,8 @@ import type React from 'react';
  * string is a short grey word for partial access ("Limited", "Free sections").
  * A row that isn't part of a solution is a dash too (5.7: no N/A); the group
  * headings say whose tools they are. Rows marked `plain`
- * (price, credits) show their words in the normal text colour.
+ * (price, credits) show their words in the normal text colour. Prices and
+ * credits are not here: they come from the plan rows (lib/plan-prices.ts).
  *
  * This is copy, not access control: what a tier can open is still decided by
  * the API's entitlement matrix (`GET /api/features`) and the tier gates.
@@ -32,14 +33,10 @@ export interface SolutionGroup {
 	rows: SolutionRow[];
 }
 
-const row = (label: string, explore: SolutionCell, raise: SolutionCell, scout: SolutionCell, plain = false): SolutionRow =>
-	({ label, cells: { explore, raise, scout }, plain });
+const row = (label: string, explore: SolutionCell, raise: SolutionCell, scout: SolutionCell): SolutionRow =>
+	({ label, cells: { explore, raise, scout } });
 
 export const SOLUTIONS_TABLE: SolutionGroup[] = [
-	{ rows: [
-		row('Price', '€0, free forever', '€720 per 6 months', '€2,500 per year', true),
-		row('Credits', '300 on sign-up', '2,000 a month', '5,000 a month', true),
-	] },
 	{ heading: 'Data', rows: [
 		row('Companies', 'Limited', true, true),
 		row('Investors', 'Limited', true, true),

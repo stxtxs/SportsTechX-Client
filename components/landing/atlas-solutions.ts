@@ -19,8 +19,10 @@ export const ATLAS_LINKS = {
 	login: '/login',
 	founderSandbox: 'https://www.sandbox.sportstechx.com/preview/raise',
 	investorSandbox: 'https://www.sandbox.sportstechx.com/preview/scout',
-	raiseCheckout: '/solutions', // TBC: Raise checkout
-	scoutCheckout: '/solutions', // TBC: Scout checkout
+	// Straight to payment (Solutions doc 6.7): sign-up remembers the choice and the plan step opens
+	// that checkout; a signed-in visitor is sent on to /solutions?checkout= (lib/supabase/middleware).
+	raiseCheckout: '/signup?plan=raise',
+	scoutCheckout: '/signup?plan=scout',
 	stxHome: 'https://www.sportstechx.com',
 } as const;
 

@@ -8,6 +8,7 @@ import { Plans } from '@/components/features/plans/plans';
 import { lpMono } from '@/app/fonts';
 import { useAuthSession } from '@/hooks/use-auth-session';
 import { useUserProfile } from '@/hooks/use-user-profile';
+import type { PaidSolution } from '@/lib/plan-intent';
 
 /**
  * Every tier side by side, for everyone — signed out it is the pricing page,
@@ -19,7 +20,7 @@ import { useUserProfile } from '@/hooks/use-user-profile';
  * (`paywall_shown_at`); after that the same URL is just this page. Nothing here
  * ever redirects on its own — only the user's choice moves them on.
  */
-export function PlansView({ welcome }: { welcome: boolean }) {
+export function PlansView({ welcome, buy }: { welcome: boolean; buy?: PaidSolution | null }) {
 	const router = useRouter();
 	const { sessionValid, loading: authLoading } = useAuthSession();
 	const { data: profile, isLoading: profileLoading } = useUserProfile();
@@ -38,7 +39,7 @@ export function PlansView({ welcome }: { welcome: boolean }) {
 			<button type="button" className="plans-back" onClick={() => (window.history.length > 1 ? router.back() : router.push(sessionValid ? '/home' : '/'))}>
 				<span aria-hidden="true">←</span> Back
 			</button>
-			{deciding ? <Loading /> : <Plans onboarding={onboarding ? { onDone: () => router.replace('/home') } : undefined} />}
+			{deciding ? <Loading /> : <Plans buy={buy} onboarding={onboarding ? { onDone: () => router.replace('/home') } : undefined} />}
 			</div>
 		</Screen>
 	);

@@ -61,7 +61,11 @@ const money = (cents: number) =>
 	new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
 		.format((cents ?? 0) / 100);
 
-export function Plans({ onboarding }: { onboarding?: { onDone: () => void } } = {}) {
+export function Plans({ onboarding, buy }: {
+	onboarding?: { onDone: () => void };
+	/** `?checkout=raise|scout`, from a "Get Atlas …" link (landing page): act as that card's button. */
+	buy?: PaidSolution | null;
+} = {}) {
 	const router = useRouter();
 	const { data: profile, isLoading: profileLoading, mutate: refreshProfile } = useUserProfile();
 	const { sessionValid, loading: authLoading } = useAuthSession();
@@ -77,7 +81,8 @@ export function Plans({ onboarding }: { onboarding?: { onDone: () => void } } = 
 	const showCurrent = !onboarding && sessionValid && !!profile;
 
 	const byTier = new Map((plans.data?.data ?? []).map((p) => [p.tier, p]));
-	const goSignup = () => router.push('/signup');
+	// A paid card's sign-up carries the choice, so the plan step goes straight to that payment (6.7).
+	const goSignup = (tier?: PaidSolution) => router.push(tier ? `/signup?plan=${tier}` : '/signup');
 
 	const checkout = async (tier: Tier) => {
 		const plan = byTier.get(tier);
@@ -157,6 +162,19 @@ export function Plans({ onboarding }: { onboarding?: { onDone: () => void } } = 
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [onboarding, tierKnown, plans.data]);
 
+	// Arrived from a "Get Atlas Raise / Scout" link (landing page, via /signup?plan= when signed in):
+	// do exactly what that card's button does, once, and drop the parameter so a refresh doesn't repeat it.
+	const buyHandled = useRef(false);
+	useEffect(() => {
+		if (!buy || onboarding || !tierKnown || !plans.data || buyHandled.current) return;
+		buyHandled.current = true;
+		if (loggedOut) { router.replace(`/signup?plan=${buy}`); return; }
+		router.replace('/solutions');
+		if (current === buy) return;   // already on it: the card shows "Manage subscription"
+		queueMicrotask(() => void (onPaidSolution ? switchSolution(buy) : checkout(buy)));
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [buy, onboarding, tierKnown, plans.data]);
+
 	/**
 	 * Card buttons (4.5): one outlined style. No button on the viewer's own
 	 * solution (its badge says it). Explore shows "Included with every
@@ -168,13 +186,13 @@ export function Plans({ onboarding }: { onboarding?: { onDone: () => void } } = 
 		// The viewer's own paid solution: no button, a link to manage it (6.3).
 		if (isCurrent) return tier === 'explore' ? null : <Link href="/billing" className="plans-manage">Manage subscription</Link>;
 		if (tier === 'explore') {
-			if (loggedOut) return <Button size="sm" variant="outline" onClick={goSignup}>Start free</Button>;
+			if (loggedOut) return <Button size="sm" variant="outline" onClick={() => goSignup()}>Start free</Button>;
 			if (onboarding) return <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void chooseExplore(false)}>{busy === 'explore' ? spin : 'Start free'}</Button>;
 			return onPaidSolution ? <span className="plans-muted">Included with every solution</span> : null;
 		}
 		// Filled in the solution's colour (7.1).
 		const fill = { className: 'plans-cta-fill', style: ctaVars(tier) };
-		if (loggedOut) return <Button size="sm" variant="outline" {...fill} onClick={goSignup}>Get {name}</Button>;
+		if (loggedOut) return <Button size="sm" variant="outline" {...fill} onClick={() => goSignup(tier as PaidSolution)}>Get {name}</Button>;
 		// On the other paid solution: a separate account (6.5). From Explore: an upgrade, straight to payment (6.6).
 		if (onPaidSolution && !onboarding) return <Button size="sm" variant="outline" {...fill} onClick={() => void switchSolution(tier)}>Get {name}</Button>;
 		return <Button size="sm" variant="outline" {...fill} disabled={busy !== null} onClick={() => void checkout(tier)}>{busy === tier ? spin : `Get ${name}`}</Button>;

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Loader2, ExternalLink } from 'lucide-react';
 import { apiRequest } from '@/lib/query-client';
-import { noteCancellation } from '@/lib/invalidate';
+import { noteCancellation, noteResumed } from '@/lib/invalidate';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { hrefOf, PLANS_PATH } from '@/lib/routes';
 import { useUserProfile, getUserType } from '@/hooks/use-user-profile';
@@ -114,6 +114,20 @@ export default function BillingPage() {
 		setBusy(null);
 	};
 
+	/** Undo a cancel before the end date: the solution renews as before (C7 backend item 1). */
+	const keepPlan = async () => {
+		setBusy('resume');
+		try {
+			const res = await apiRequest('POST', '/api/billing/resume');
+			const body = (await res.json().catch(() => ({}))) as { renews_on?: string | null };
+			toast.success(body.renews_on ? `You're keeping your solution. It renews on ${fmtISO(body.renews_on)}.` : "You're keeping your solution. It renews as usual.");
+			void noteResumed();
+		} catch {
+			toast.error("Couldn't keep your subscription. Please try again, or use Manage billing.");
+		}
+		setBusy(null);
+	};
+
 	const manage = async () => {
 		setBusy('portal');
 		try {
@@ -165,6 +179,9 @@ export default function BillingPage() {
 					{hasActiveSub && (
 						<div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>
 							<Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void manage()}>{busy === 'portal' ? <Loader2 className="animate-spin" size={13} /> : 'Manage billing'}</Button>
+							{cancelling && (
+								<Button size="sm" disabled={busy !== null} onClick={() => void keepPlan()}>{busy === 'resume' ? <Loader2 className="animate-spin" size={13} /> : 'Keep my subscription'}</Button>
+							)}
 							{!cancelling && (
 								<button type="button" disabled={busy !== null} onClick={() => void cancelPlan()}
 									style={{ fontSize: 11, color: 'var(--a-faint)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>

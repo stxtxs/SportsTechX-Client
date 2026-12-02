@@ -97,7 +97,7 @@ export default function BillingPage() {
 				title: 'Cancel your solution?',
 				description: `You’ll keep ${name} until ${until ?? 'the end of your billing period'}. After that your account moves to Atlas Explore. There’s no refund for the time left.${moneyBack}`,
 				confirmLabel: 'Cancel at period end',
-				cancelLabel: 'Keep my solution',
+				cancelLabel: 'Keep my subscription',
 				destructive: true,
 			});
 			if (!ok) { setBusy(null); return; }

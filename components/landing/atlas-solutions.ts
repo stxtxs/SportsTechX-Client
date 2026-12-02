@@ -15,7 +15,7 @@ export type SolutionId = 'explore' | 'raise' | 'scout';
  */
 export const ATLAS_LINKS = {
 	bookDemo: 'https://cal.com/khyati/sportstechx',
-	signup: '/signup', // TBC: Explore sign-up
+	signup: '/signup', // Explore sign-up
 	login: '/login',
 	founderSandbox: 'https://www.sandbox.sportstechx.com/preview/raise',
 	investorSandbox: 'https://www.sandbox.sportstechx.com/preview/scout',

@@ -59,6 +59,16 @@ export function lockedLine(tier: Exclude<Tier, 'explore'>, shared: boolean): str
 	return shared ? 'Available with Raise or Scout.' : `Available with ${PRODUCT[tier].name}.`;
 }
 
+/** In place of a section an Explore viewer can't see (funding rounds, M&A): one line and a way on. */
+export function InlineLocked({ what }: { what: string }) {
+	return (
+		<p className="atlas-co__empty">
+			{what} are available with Raise or Scout.{' '}
+			<Link href={PLANS_PATH} style={{ textDecoration: 'underline' }}>See solutions</Link>
+		</p>
+	);
+}
+
 export function TierGate({ tier, shared = false }: {
 	/** The product that owns the page being gated (the first, if both do). */
 	tier: Exclude<Tier, 'explore'>;

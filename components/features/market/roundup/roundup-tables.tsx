@@ -6,6 +6,8 @@ import useSWR from 'swr';
 import { Card, Loading, Logo, Flag } from '@/components/atlas';
 import { fetcher } from '@/lib/query-client';
 import { qk } from '@/lib/query-keys';
+import { useCanSeeDeals } from '@/hooks/use-user-profile';
+import { InlineLocked } from '@/components/features/tier-gate/tier-gate';
 import { companyHref } from '@/lib/routes';
 import type { Deal } from '@/types/api';
 import { fmtM } from './roundup-format';
@@ -41,10 +43,12 @@ function monthRange(year: number, month: number) {
 /** IH "Funding Rounds": every round of the month, largest first. */
 export function FundingRoundsTable({ year, month }: { year: number; month: number }) {
 	const { from, to } = monthRange(year, month);
-	const { data, isLoading } = useSWR<Deal[]>(['roundup:all-rounds', from, to], () => fetchAllDeals(from, to));
+	// The month's totals and charts are free; the rounds themselves are Raise / Scout data.
+	const canSeeDeals = useCanSeeDeals();
+	const { data, isLoading } = useSWR<Deal[]>(canSeeDeals ? ['roundup:all-rounds', from, to] : null, () => fetchAllDeals(from, to));
 	return (
 		<Shell title="Funding Rounds" subtitle="All funding rounds for the selected month, sorted by amount">
-			{isLoading ? <Loading /> : !data?.length ? <Empty /> : (
+			{canSeeDeals === false ? <InlineLocked what="The month's funding rounds" /> : isLoading || canSeeDeals === undefined ? <Loading /> : !data?.length ? <Empty /> : (
 				<div className="atlas-table">
 					<Head cols={['Location', 'Round']} />
 					{data.map((d, i) => (
@@ -64,11 +68,12 @@ export function FundingRoundsTable({ year, month }: { year: number; month: numbe
 /** IH "M&A - Disclosed & Undisclosed": the month's 50 largest acquisitions. */
 export function MaDealsTable({ year, month }: { year: number; month: number }) {
 	const { from, to } = monthRange(year, month);
-	const { data, isLoading } = useSWR<{ data: AcqRow[] }>(qk.acquisitions.list({ from, to, sort: '-amount_usd', limit: 50 }));
+	const canSeeDeals = useCanSeeDeals();
+	const { data, isLoading } = useSWR<{ data: AcqRow[] }>(canSeeDeals ? qk.acquisitions.list({ from, to, sort: '-amount_usd', limit: 50 }) : null);
 	const rows = data?.data ?? [];
 	return (
 		<Shell title="M&A - Disclosed & Undisclosed">
-			{isLoading ? <Loading /> : !rows.length ? <Empty /> : (
+			{canSeeDeals === false ? <InlineLocked what="The month's M&A deals" /> : isLoading || canSeeDeals === undefined ? <Loading /> : !rows.length ? <Empty /> : (
 				<div className="atlas-table">
 					<Head cols={['Location', 'Acquirer', 'Location']} nameLabel="Acquiree" />
 					{rows.map((a, i) => (

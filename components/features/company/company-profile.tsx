@@ -16,7 +16,8 @@ import { SuggestCorrection } from '@/components/features/verify/suggest-correcti
 import { CompanyMa } from '@/components/features/company/company-ma';
 import { CompanyPrograms } from '@/components/features/company/company-programs';
 import { usePrimaryContact } from '@/hooks/use-primary-contact';
-import { useCanSeeFundraising } from '@/hooks/use-user-profile';
+import { useCanSeeDeals, useCanSeeFundraising } from '@/hooks/use-user-profile';
+import { InlineLocked } from '@/components/features/tier-gate/tier-gate';
 import { PLANS_PATH } from '@/lib/routes';
 import { PILLARS } from '@/components/features/framework/framework-content';
 import { SectorMark } from '@/components/features/market/company-marks';
@@ -160,7 +161,8 @@ export function CompanyProfile({ idOrSlug, backHref, companyHref, listHref, rail
 	const similar = useSWR<unknown>(qk.companies.similar(idOrSlug));
 	// `deals` genuinely has to wait: it keys off the resolved `c.id`, and
 	// `idOrSlug` may be a slug.
-	const deals = useSWR<{ data: Deal[] }>(c ? qk.deals.list({ company_id: c.id, limit: 30, sort: '-announced_date' }) : null);
+	const canSeeDeals = useCanSeeDeals();
+	const deals = useSWR<{ data: Deal[] }>(c && canSeeDeals ? qk.deals.list({ company_id: c.id, limit: 30, sort: '-announced_date' }) : null);
 	const sectors = useSWR<SectorRef[] | { data: SectorRef[] }>(qk.reference.sectors(), { dedupingInterval: 60 * 60_000 });
 
 	// Sector path (Sector › Sub-Sector › Sub-sub sector) for the facts card + related link.
@@ -274,7 +276,7 @@ export function CompanyProfile({ idOrSlug, backHref, companyHref, listHref, rail
 							<h2 className="atlas-co__h2">Funding history</h2>
 							<span className="atlas-co__aside">Disclosed rounds</span>
 						</div>
-						{deals.isLoading ? <Loading /> : dealRows.length === 0 ? (
+						{canSeeDeals === false ? <InlineLocked what="Funding rounds" /> : deals.isLoading || canSeeDeals === undefined ? <Loading /> : dealRows.length === 0 ? (
 							<p className="atlas-co__empty">No disclosed rounds on record.</p>
 						) : (
 							<div className="atlas-co__deals" role="table" aria-label="Funding rounds">

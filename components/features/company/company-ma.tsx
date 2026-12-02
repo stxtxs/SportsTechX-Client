@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import useSWR from 'swr';
 import { ArrowRight } from 'lucide-react';
 import { qk } from '@/lib/query-keys';
+import { useCanSeeDeals } from '@/hooks/use-user-profile';
 import { companyHref } from '@/lib/routes';
 import { Logo } from '@/components/atlas';
 import { fmtUsd } from '@/components/features/market/format';
@@ -29,8 +30,11 @@ const fmtValue = (n: MaDeal['amount_usd'], date?: string | null) => (n == null |
 const LIMIT = 25;
 
 export function CompanyMa({ companyId }: { companyId: string }) {
-	const asAcquiree = useSWR<{ data: MaDeal[] }>(qk.acquisitions.list({ acquiree_company_id: companyId, limit: LIMIT, sort: '-acquisition_date' }));
-	const asAcquirer = useSWR<{ data: MaDeal[] }>(qk.acquisitions.list({ acquirer_company_id: companyId, limit: LIMIT, sort: '-acquisition_date' }));
+	// M&A is Raise / Scout data: Explore never fetches it (the API refuses it) and sees no card,
+	// as on the many companies with no M&A.
+	const canSeeDeals = useCanSeeDeals();
+	const asAcquiree = useSWR<{ data: MaDeal[] }>(canSeeDeals ? qk.acquisitions.list({ acquiree_company_id: companyId, limit: LIMIT, sort: '-acquisition_date' }) : null);
+	const asAcquirer = useSWR<{ data: MaDeal[] }>(canSeeDeals ? qk.acquisitions.list({ acquirer_company_id: companyId, limit: LIMIT, sort: '-acquisition_date' }) : null);
 	const [selected, setSelected] = useState<MaDeal | null>(null);
 
 	// Each side's rows are tagged with this company's role so the row can name the

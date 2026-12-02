@@ -138,6 +138,17 @@ export function isExportLocked(profile: Profile | null | undefined): boolean {
   return !!profile && getUserType(profile) === 'explore' && profile.user_role !== 'admin';
 }
 
+/**
+ * Whether the viewer can see funding rounds and M&A deals: Raise, Scout or admin (Solutions
+ * table: Explore has neither). The API refuses the deal and M&A endpoints to everyone else, so
+ * every surface checks this before fetching. `undefined` while the profile loads.
+ */
+export function useCanSeeDeals(): boolean | undefined {
+  const { data: profile, isLoading } = useUserProfile();
+  if (isLoading) return undefined;
+  return profile?.user_role === 'admin' || getUserType(profile) !== 'explore';
+}
+
 export function useIsAdmin() {
   const { data: profile, isLoading } = useUserProfile();
   return {

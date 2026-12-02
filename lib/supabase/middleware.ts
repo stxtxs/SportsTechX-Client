@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { isLinkPreview, isPrivatePath } from '@/lib/public-paths';
+import { safeRedirect } from '@/lib/safe-redirect';
 
 /**
  * Auth pages a *signed-in* user shouldn't see — visiting these redirects them
@@ -110,10 +111,9 @@ export async function updateSession(request: NextRequest) {
       url.search = `?checkout=${plan}`;
       return NextResponse.redirect(url);
     }
-    const redirectTo = request.nextUrl.searchParams.get('redirectTo') || '/home';
-    url.pathname = redirectTo;
-    url.searchParams.delete('redirectTo');
-    return NextResponse.redirect(url);
+    // A full path, possibly with a query (/solutions?checkout=raise): setting url.pathname would
+    // encode its "?" into a 404, so the URL is built from the path. safeRedirect keeps it on-site.
+    return NextResponse.redirect(new URL(safeRedirect(request.nextUrl.searchParams.get('redirectTo')), request.url));
   }
 
   // Gate on "is this private", not "is this not public". The difference is

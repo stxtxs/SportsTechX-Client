@@ -14,9 +14,9 @@ import { getUserType, TIER_LABEL, useUserProfile } from '@/hooks/use-user-profil
 import { useAuthSession } from '@/hooks/use-auth-session';
 import { useLogout } from '@/hooks/use-logout';
 import { useConfirm } from '@/components/ui/confirm-dialog';
-import { clearPlanIntent, readPlanIntent, savePlanIntent, type PaidSolution } from '@/lib/plan-intent';
+import { clearPlanIntent, readPlanIntent, type PaidSolution } from '@/lib/plan-intent';
 import { PRODUCT } from '@/components/features/tier-gate/tier-gate';
-import { CARDS_NOTE, SOLUTIONS_INTRO, SOLUTION_COPY, SOLUTION_CTA, ctaVars } from '@/lib/solutions';
+import { CARDS_NOTE, SOLUTIONS_INTRO, SOLUTION_COPY, SOLUTION_CTA, ctaVars, SOLUTION_ORDER } from '@/lib/solutions';
 import { SolutionsTable } from './solutions-table';
 import type { Tier } from '@/lib/access';
 import './plans.css';
@@ -24,8 +24,8 @@ import './plans.css';
 /**
  * Every tier, side by side — the single plan surface, in three contexts:
  *
- *   - **app** (default): a signed-in user on /solutions. Tags their current plan,
- *     checks out a paid one, or cancels at period end.
+ *   - **app** (default): a signed-in user on /solutions. Tags their current plan
+ *     and checks out a paid one (cancelling lives on /billing).
  *   - **onboarding** (`onboarding` prop): /solutions?welcome after signup. Explore is
  *     chosen directly (no payment, stamps the paywall); a paid plan hands off to
  *     Stripe; "maybe later" keeps the current plan. Same API calls the old
@@ -53,7 +53,7 @@ interface PlanRow {
 const WELCOME_CREDITS = 300;
 
 /** Display order, cheapest first. Explore is never a checkout target. */
-const ORDER: Tier[] = ['explore', 'raise', 'scout'];
+const ORDER: readonly Tier[] = SOLUTION_ORDER;
 
 
 /** Prices are EUR only, whatever the user's currency setting (3.11). */
@@ -97,8 +97,10 @@ export function Plans({ onboarding, buy }: {
 			const body = (await res.json()) as { url?: string };
 			if (body.url) { window.location.assign(body.url); return; }
 			throw new Error('no url');
-		} catch {
-			setErr('We couldn’t start checkout. Please try again, or continue on Explore.');
+		} catch (e) {
+			// The server's reason when it has one (e.g. already subscribed while the webhook catches up).
+			const msg = (e as Error).message;
+			setErr(msg && !msg.startsWith('Request failed') ? msg : 'We couldn’t start checkout. Please try again, or continue on Explore.');
 			setBusy(null);
 		}
 	};
@@ -123,7 +125,7 @@ export function Plans({ onboarding, buy }: {
 			confirmColour: { bg: SOLUTION_CTA[tier].bg, fg: SOLUTION_CTA[tier].fg },
 		});
 		if (!ok) return;
-		savePlanIntent(tier);
+		// Sign-up remembers the plan from ?plan= (logout clears any older choice first).
 		await logout(`/signup?plan=${tier}`);
 	};
 
@@ -156,6 +158,7 @@ export function Plans({ onboarding, buy }: {
 		if (!intent) return;
 		autoCheckout.current = true;
 		clearPlanIntent();
+		if (intent === current) return;   // the account already has it (e.g. a set-up trial)
 		// Deferred a tick: checkout sets the busy state, which an effect shouldn't do synchronously.
 		queueMicrotask(() => void checkout(intent));
 		// checkout is recreated each render; this runs once per page load.
@@ -168,8 +171,10 @@ export function Plans({ onboarding, buy }: {
 	useEffect(() => {
 		if (!buy || onboarding || !tierKnown || !plans.data || buyHandled.current) return;
 		buyHandled.current = true;
+		clearPlanIntent();   // acted on here; must not fire again later for another account
 		if (loggedOut) { router.replace(`/signup?plan=${buy}`); return; }
-		router.replace('/solutions');
+		// Synchronously, before Stripe: Back from Stripe must not land on ?checkout= and start again.
+		window.history.replaceState(null, '', '/solutions');
 		if (current === buy) return;   // already on it: the card shows "Manage subscription"
 		queueMicrotask(() => void (onPaidSolution ? switchSolution(buy) : checkout(buy)));
 		// eslint-disable-next-line react-hooks/exhaustive-deps

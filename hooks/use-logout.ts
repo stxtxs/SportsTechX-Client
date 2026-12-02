@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { getSupabaseBrowser } from '@/lib/supabase/client';
 import { clearAuthCookies } from '@/lib/supabase/clear-auth-cookies';
 import { logoutState } from '@/lib/logout-state';
+import { clearPlanIntent } from '@/lib/plan-intent';
 import { disableQueryPolling } from '@/lib/query-client';
 import { track, reset as resetAnalytics, Events } from '@/lib/analytics';
 
@@ -38,6 +39,8 @@ export function useLogout(): { logout: (next?: string) => Promise<void>; signing
 	const logout = async (next = '/login') => {
 		if (signingOut) return;
 		setSigningOut(true);
+		// A plan chosen before (lib/plan-intent) must not follow the next person into checkout.
+		clearPlanIntent();
 		try {
 			logoutState.startLogout();
 			disableQueryPolling();

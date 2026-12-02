@@ -1,8 +1,9 @@
 /**
- * The paid solution someone set out to buy before signing up (Solutions doc
- * 6.5): a Scout user who chooses Raise (or the other way round) is signed out
- * and sent to sign-up, and once the new account reaches the plan step it goes
- * straight to that solution's payment.
+ * The paid solution someone set out to buy before signing up: a landing page
+ * "Get Atlas Raise / Scout" (6.7), or a Scout user choosing Raise (or the other
+ * way round, 6.5). Saved by /signup?plan=; once the new account reaches the plan
+ * step it goes straight to that solution's payment. Cleared when used, on
+ * logout, and by a plain sign-up, so it never follows someone else.
  *
  * Kept in this browser only, for a day, so it survives the sign-up form, the
  * email confirmation link and Google sign-in without touching the auth

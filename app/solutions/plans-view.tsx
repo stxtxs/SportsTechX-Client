@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Loading, Screen } from '@/components/atlas';
@@ -27,6 +28,8 @@ export function PlansView({ welcome, buy }: { welcome: boolean; buy?: PaidSoluti
 	const onboarding = welcome && sessionValid && !!profile && !profile.paywall_shown_at;
 	// Don't flash the normal page before we know it's the paywall.
 	const deciding = welcome && (authLoading || (sessionValid && profileLoading));
+	// Stable across renders, so Plans' effects keyed on it don't re-run every render.
+	const onboardingCfg = useMemo(() => (onboarding ? { onDone: () => router.replace('/home') } : undefined), [onboarding, router]);
 
 	return (
 		<Screen>
@@ -39,7 +42,7 @@ export function PlansView({ welcome, buy }: { welcome: boolean; buy?: PaidSoluti
 			<button type="button" className="plans-back" onClick={() => (window.history.length > 1 ? router.back() : router.push(sessionValid ? '/home' : '/'))}>
 				<span aria-hidden="true">←</span> Back
 			</button>
-			{deciding ? <Loading /> : <Plans buy={buy} onboarding={onboarding ? { onDone: () => router.replace('/home') } : undefined} />}
+			{deciding ? <Loading /> : <Plans buy={buy} onboarding={onboardingCfg} />}
 			</div>
 		</Screen>
 	);

@@ -48,6 +48,13 @@ export async function noteCancellation(accessUntil: string | null): Promise<void
 	setTimeout(() => { void refreshPaths('/api/billing', '/api/profiles/me'); }, 6_000);
 }
 
+/** After "Keep my subscription": show it renewing straight away; the Stripe webhook catches up. */
+export async function noteResumed(): Promise<void> {
+	await mutate(qk.billing.subscription(), (d?: { subscription_cancel_at?: string | null } | null) =>
+		d && { ...d, subscription_cancel_at: null }, { revalidate: false });
+	setTimeout(() => { void refreshPaths('/api/billing', '/api/profiles/me'); }, 6_000);
+}
+
 /** Who the user is and what they may do: profile/tier, feature gates, grants,
  *  claims (verify badge), notifications. After verification, billing changes, sign-in. */
 export const refreshAccount = () => refreshPaths('/api/profiles/me', '/api/features', '/api/me/', '/api/claims', '/api/billing', '/api/credits', '/api/verified-reports');

@@ -530,7 +530,7 @@ body:has(.lp) {
 .lp-step-tab-label { writing-mode: vertical-rl; font-family: var(--lp-mono), monospace; font-size: 13px; letter-spacing: 0.18em; }
 
 /* Raise only. */
-.lp-experts { border-top: 1px solid rgba(255, 255, 255, 0.15); padding: 32px 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px 40px; }
+.lp-experts { border-top: 1px solid rgba(255, 255, 255, 0.15); border-bottom: 1px solid rgba(255, 255, 255, 0.15); padding: 32px 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px 40px; }
 .lp-experts-intro { flex: 1 1 320px; min-width: 0; }
 .lp-experts-title { margin-top: 8px; font-size: 34px; line-height: 1; letter-spacing: 0.06em; }
 .lp-experts-text { margin: 8px 0 0; font-family: var(--lp-sans); font-size: 18px; line-height: 1.5; color: rgba(255, 255, 255, 0.82); }
@@ -588,6 +588,9 @@ body:has(.lp) {
 }
 .lp-plan-cta:hover { border-color: #0a0a0a; scale: 1.03; }
 .lp-plan-cta.is-primary { background: #0a0a0a; border-color: #0a0a0a; color: #fff; }
+/* Raise and Scout filled in their colour (7.1), from lib/solutions.ts. */
+.lp-plan-cta--fill { background: var(--cta-bg); border-color: var(--cta-bg); color: var(--cta-fg); }
+.lp-plan-cta--fill:hover { background: var(--cta-hover); border-color: var(--cta-hover); color: var(--cta-fg); }
 .lp-plan-cta.is-primary:hover { background: var(--sol-fill); border-color: var(--sol-fill); }
 .lp-plan-extra { margin: 0; padding: 8px 0; font-family: var(--lp-mono), monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sol-fill); text-decoration: none; }
 a.lp-plan-extra:hover { text-decoration: underline; }

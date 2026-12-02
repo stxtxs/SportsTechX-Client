@@ -19,8 +19,10 @@ export const ATLAS_LINKS = {
 	login: '/login',
 	founderSandbox: 'https://www.sandbox.sportstechx.com/preview/raise',
 	investorSandbox: 'https://www.sandbox.sportstechx.com/preview/scout',
-	raiseCheckout: '/solutions', // TBC: Raise checkout
-	scoutCheckout: '/solutions', // TBC: Scout checkout
+	// Straight to payment (Solutions doc 6.7): sign-up remembers the choice and the plan step opens
+	// that checkout; a signed-in visitor is sent on to /solutions?checkout= (lib/supabase/middleware).
+	raiseCheckout: '/signup?plan=raise',
+	scoutCheckout: '/signup?plan=scout',
 	stxHome: 'https://www.sportstechx.com',
 } as const;
 
@@ -138,7 +140,7 @@ export const SOLUTIONS: Solution[] = [
 		menuPromise: 'Raise your next round',
 		heroLine: 'Raise your round',
 		closingCta: "I'm raising",
-		intro: 'Find the investors who back companies like yours, and run your raise from first target to close.',
+		intro: 'Find investors who back companies like yours, and run your raise to close.',
 		// The same button as the Pricing card; the guarantee stays underneath.
 		ctas: [{ label: 'Get Atlas Raise', href: ATLAS_LINKS.raiseCheckout }],
 		note: '30-day money-back guarantee',
@@ -183,10 +185,10 @@ export const SOLUTIONS: Solution[] = [
 		tint: '#1d6b55',
 		fill: '#1f7a5b',
 		accent: '#6fd6ad',
-		audience: 'FOR INVESTORS, ACCELERATORS AND CORPORATES',
+		audience: 'FOR INVESTORS AND ACCELERATORS',
 		pill: 'FIND COMPANIES AND DEALS',
-		hint: 'Atlas Scout · For investors, accelerators and corporates',
-		menuAudience: 'For investors, accelerators and corporates',
+		hint: 'Atlas Scout · For investors and accelerators',
+		menuAudience: 'For investors and accelerators',
 		menuPromise: 'Find your next deal',
 		heroLine: 'Find your next deal',
 		closingCta: "I'm investing",

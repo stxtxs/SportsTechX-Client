@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Loader2, ExternalLink } from 'lucide-react';
 import { apiRequest } from '@/lib/query-client';
-import { noteCancellation } from '@/lib/invalidate';
+import { noteCancellation, noteResumed } from '@/lib/invalidate';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { hrefOf, PLANS_PATH } from '@/lib/routes';
 import { useUserProfile, getUserType } from '@/hooks/use-user-profile';
@@ -87,14 +87,15 @@ export default function BillingPage() {
 			const res = await apiRequest('POST', '/api/billing/cancel?preview=1');
 			const { access_until } = (await res.json()) as { access_until: string | null };
 			const until = access_until ? fmtFullDate(new Date(access_until)) : null;
-			const refund = plan === 'raise'
-				? 'Within 30 days of your first Atlas Raise payment? Email hello@sportstechx.com for a full refund under our 30-day money-back guarantee.'
-				: 'No refund is issued.';
+			// Say what happens before they confirm (Solutions doc 6.4). Raise keeps
+			// its 30-day money-back note from the Terms (Rohn, 1 Dec).
+			const name = plan === 'raise' ? 'Atlas Raise' : 'Atlas Scout';
+			const moneyBack = plan === 'raise'
+				? ' Within 30 days of your first Atlas Raise payment? Email hello@sportstechx.com for a full refund under our 30-day money-back guarantee.'
+				: '';
 			const ok = await confirm({
 				title: 'Cancel your solution?',
-				description: until
-					? `Your solution stays active with full access until ${until}. It won't renew: you'll move to Atlas Explore then, and you can't start a different solution until it ends. ${refund} To cancel sooner, contact the SportsTechX team.`
-					: `Your solution won't renew and you'll move to Atlas Explore at the end of the current billing period. ${refund} To cancel sooner, contact the SportsTechX team.`,
+				description: `You’ll keep ${name} until ${until ?? 'the end of your billing period'}. After that your account moves to Atlas Explore. There’s no refund for the time left.${moneyBack}`,
 				confirmLabel: 'Cancel at period end',
 				cancelLabel: 'Keep my solution',
 				destructive: true,
@@ -109,6 +110,20 @@ export default function BillingPage() {
 			void noteCancellation(body.access_until ?? null);
 		} catch {
 			toast.error("Couldn't cancel. Please try again or use the billing portal.");
+		}
+		setBusy(null);
+	};
+
+	/** Undo a cancel before the end date: the solution renews as before (C7 backend item 1). */
+	const keepPlan = async () => {
+		setBusy('resume');
+		try {
+			const res = await apiRequest('POST', '/api/billing/resume');
+			const body = (await res.json().catch(() => ({}))) as { renews_on?: string | null };
+			toast.success(body.renews_on ? `You're keeping your solution. It renews on ${fmtISO(body.renews_on)}.` : "You're keeping your solution. It renews as usual.");
+			void noteResumed();
+		} catch {
+			toast.error("Couldn't keep your subscription. Please try again, or use Manage billing.");
 		}
 		setBusy(null);
 	};
@@ -142,7 +157,7 @@ export default function BillingPage() {
 							<div style={{ marginTop: 14 }}><Badge tone={cancelling ? 'neutral' : sub.data.subscription_status === 'active' ? 'ok' : 'neutral'}>{cancelling ? 'Cancels' : sub.data.is_trial ? 'Trial' : sub.data.subscription_status}</Badge></div>
 						)}
 						{cancelling && (
-							<p style={{ ...BODY, marginTop: 10 }}>Your access ends on {fmtISO(sub.data?.subscription_cancel_at ?? sub.data?.subscription_current_period_end ?? null)}. You keep full access until then.</p>
+							<p style={{ ...BODY, marginTop: 10 }}>Ends on {fmtISO(sub.data?.subscription_cancel_at ?? sub.data?.subscription_current_period_end ?? null)}. Your account moves to Atlas Explore after that.</p>
 						)}
 						{hasActiveSub && !cancelling && sub.data?.subscription_current_period_end && (
 							<p style={{ ...BODY, marginTop: 10 }}>{sub.data.is_trial ? 'Trial ends' : 'Renews'} on {fmtISO(sub.data.subscription_current_period_end)}.</p>
@@ -164,6 +179,9 @@ export default function BillingPage() {
 					{hasActiveSub && (
 						<div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>
 							<Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void manage()}>{busy === 'portal' ? <Loader2 className="animate-spin" size={13} /> : 'Manage billing'}</Button>
+							{cancelling && (
+								<Button size="sm" disabled={busy !== null} onClick={() => void keepPlan()}>{busy === 'resume' ? <Loader2 className="animate-spin" size={13} /> : 'Keep my subscription'}</Button>
+							)}
 							{!cancelling && (
 								<button type="button" disabled={busy !== null} onClick={() => void cancelPlan()}
 									style={{ fontSize: 11, color: 'var(--a-faint)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>

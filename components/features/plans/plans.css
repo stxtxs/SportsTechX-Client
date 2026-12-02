@@ -106,3 +106,41 @@
 .atlas .plans-table .sol-no { color: var(--a-faint); vertical-align: middle; }
 .atlas .plans-table .sol-word { font-size: 12px; color: var(--a-muted); }
 .atlas .plans-table .sol-text { font-size: 13px; color: var(--a-ink); }
+
+/* ── Type matches the landing Pricing cards (Solutions doc 6.1) ─────────
+   Same fonts and sizes as components/landing/landing.css (.lp-plan-*,
+   .lp-plans-note, .lp-compare-table); colours stay the app's own so dark mode
+   keeps working. Change a size there, change it here. */
+.atlas .plans-card { --plans-sans: "new-frank", var(--font-inter), system-ui, sans-serif; --plans-mono: var(--lp-mono), var(--a-mono), monospace; }
+.atlas .plans-card__aud { margin: 0 0 12px; font-family: var(--plans-mono); font-size: 12px; letter-spacing: 0.14em; }
+.atlas .plans-card__head .atlas-logo__product { font-size: 22px; line-height: 22px; letter-spacing: 0.1em; }
+.atlas .plans-card__blurb { margin: 12px 0 16px; font-family: var(--plans-sans); font-size: 18px; line-height: 1.45; color: var(--a-ink-2, var(--a-ink)); }
+.atlas .plans-card__price { font-family: var(--lp-display), "Bebas Neue", sans-serif; font-size: 60px; font-weight: 400; line-height: 1; letter-spacing: 0.02em; }
+.atlas .plans-card__interval { margin-top: 6px; font-family: var(--plans-mono); font-size: 13px; letter-spacing: 0.1em; }
+.atlas .plans-card__credits { margin: 20px 0 8px; padding: 16px 18px; border-radius: 12px; font-family: var(--plans-sans); font-size: 18px; }
+.atlas .plans-card__credits strong { display: block; font-family: var(--plans-sans); font-size: 20px; font-weight: 500; }
+.atlas .plans-card__credits-note { margin-top: 6px; font-family: var(--plans-mono); font-size: 11px; letter-spacing: 0.08em; }
+.atlas .plans-card__points { margin: 12px 0 0; gap: 12px; }
+.atlas .plans-card__points li { padding-left: 28px; font-family: var(--plans-sans); font-size: 17px; line-height: 1.4; color: var(--a-ink-2, var(--a-ink)); }
+.atlas .plans-card__points li::before { color: var(--sol, var(--a-navy)); }
+.atlas .plans-card__cta .atlas-btn { height: auto; padding: 12px 22px; font-family: var(--plans-mono); font-size: 14px; letter-spacing: 0.1em; }
+.atlas .plans-card__cta .plans-muted { font-family: var(--plans-sans); font-size: 15px; }
+/* The viewer's own paid solution: a quiet text link to the Subscription page (6.3). */
+.atlas .plans-manage { font-family: var(--plans-sans, "new-frank", sans-serif); font-size: 15px; color: var(--a-muted); text-decoration: underline; text-underline-offset: 3px; }
+.atlas .plans-manage:hover { color: var(--a-ink); }
+.atlas .plans-credits-hint { font-family: "new-frank", var(--font-inter), sans-serif; font-size: 17px; }
+.atlas .plans-table { font-family: "new-frank", var(--font-inter), sans-serif; }
+.atlas .plans-table thead th { padding: 16px; font-family: var(--lp-mono), var(--a-mono), monospace; font-size: 12px; letter-spacing: 0.12em; }
+.atlas .plans-table th[scope='row'] { padding: 16px 24px; font-size: 17px; font-weight: 400; }
+.atlas .plans-table td { padding: 14px 12px; }
+.atlas .plans-table .sol-group th { padding: 22px 24px 8px; font-family: var(--lp-mono), var(--a-mono), monospace; font-size: 12px; font-weight: 400; letter-spacing: 0.14em; }
+.atlas .plans-table .sol-word, .atlas .plans-table .sol-text { font-size: 15px; }
+
+/* "Get Atlas Raise" / "Get Atlas Scout": filled in the solution colour (7.1),
+   colours from lib/solutions.ts (SOLUTION_CTA); same size and type as before. */
+.atlas .plans-card__cta .atlas-btn.plans-cta-fill { background: var(--cta-bg); border-color: var(--cta-bg); color: var(--cta-fg); }
+.atlas .plans-card__cta .atlas-btn.plans-cta-fill:hover:not(:disabled) { background: var(--cta-hover); border-color: var(--cta-hover); color: var(--cta-fg); }
+/* The table header in sentence case, as on the landing page (7.3); "Feature"
+   is for screen readers only, in both places. */
+.atlas .plans-table thead th { text-transform: none; }
+.atlas .plans-table .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -16,7 +16,8 @@ import { ArrowRight, ArrowUpRight, Send, Heart, Link2, Lock, Plus, Zap } from 'l
 import { qk } from '@/lib/query-keys';
 import { useFavorite } from '@/hooks/use-favorite';
 import { usePrimaryContact } from '@/hooks/use-primary-contact';
-import { useCanSeeFundraising } from '@/hooks/use-user-profile';
+import { useCanSeeDeals, useCanSeeFundraising } from '@/hooks/use-user-profile';
+import { InlineLocked } from '@/components/features/tier-gate/tier-gate';
 import { openClaim } from '@/lib/claim-events';
 import { PLANS_PATH } from '@/lib/routes';
 import { ProductWord } from '@/components/atlas/brand/atlas-logo';
@@ -78,14 +79,16 @@ export function CompanyDrawer({
 		}
 	};
 
+	// Funding rounds and M&A are Raise / Scout data: Explore doesn't fetch them (the API refuses).
+	const canSeeDeals = useCanSeeDeals();
 	const { data: dealsResp } = useSWR<Page<Deal>>(
-		company?.id ? qk.deals.list({ company_id: company.id, limit: 30, sort: '-announced_date' }) : null,
+		company?.id && canSeeDeals ? qk.deals.list({ company_id: company.id, limit: 30, sort: '-announced_date' }) : null,
 		{ dedupingInterval: 5 * 60_000 },
 	);
 	const deals = dealsResp?.data ?? [];
 
 	const { data: acqResp } = useSWR<AcqResponse>(
-		company?.id ? ['/api/acquisitions', { acquiree_company_id: company.id, limit: 20 }] : null,
+		company?.id && canSeeDeals ? ['/api/acquisitions', { acquiree_company_id: company.id, limit: 20 }] : null,
 		{ dedupingInterval: 5 * 60_000 },
 	);
 	const acquisitions = acqResp?.data ?? [];
@@ -194,8 +197,8 @@ export function CompanyDrawer({
 					<DrawerTabs
 						tabs={[
 							{ key: 'general', label: 'General' },
-							{ key: 'funding', label: 'Funding', count: deals.length },
-							{ key: 'mna', label: 'M&A', count: acquisitions.length },
+							{ key: 'funding', label: 'Funding', count: canSeeDeals ? deals.length : undefined },
+							{ key: 'mna', label: 'M&A', count: canSeeDeals ? acquisitions.length : undefined },
 							...(investors.length > 0 ? [{ key: 'investors', label: 'Investors', count: investors.length }] : []),
 						]}
 						current={tab}
@@ -204,14 +207,16 @@ export function CompanyDrawer({
 
 					<DrawerBody>
 						{tab === 'general' && <General company={company} />}
-						{tab === 'funding' && (
+						{tab === 'funding' && canSeeDeals === false && <InlineLocked what="Funding rounds" />}
+						{tab === 'mna' && canSeeDeals === false && <InlineLocked what="M&A deals" />}
+						{tab === 'funding' && canSeeDeals !== false && (
 							<Funding
 								company={company}
 								deals={deals}
 								onOpenFull={() => router.push(`/companies/${company.slug ?? company.id}`)}
 							/>
 						)}
-						{tab === 'mna' && <Mna acquisitions={acquisitions} />}
+						{tab === 'mna' && canSeeDeals !== false && <Mna acquisitions={acquisitions} />}
 						{tab === 'investors' && <Investors investors={investors} roundCount={deals.length} />}
 					</DrawerBody>
 

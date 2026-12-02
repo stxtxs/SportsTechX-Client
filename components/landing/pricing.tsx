@@ -5,7 +5,7 @@ import { useState, type CSSProperties } from 'react';
 import { Check } from 'lucide-react';
 import { ATLAS_LINKS, SOLUTIONS, type SolutionId } from '@/components/landing/atlas-solutions';
 import { SolutionsTable } from '@/components/features/plans/solutions-table';
-import { CARDS_NOTE, PRICING_SUBLINE, SOLUTION_COPY } from '@/lib/solutions';
+import { CARDS_NOTE, PRICING_SUBLINE, SOLUTION_COPY, ctaVars } from '@/lib/solutions';
 
 type Plan = {
 	id: SolutionId;
@@ -105,7 +105,11 @@ export function Pricing() {
 									</ul>
 								)}
 								<div className="lp-plan-foot">
-									<a className="lp-plan-cta" href={p.cta.href}>
+									<a
+										className={`lp-plan-cta${p.id === 'explore' ? '' : ' lp-plan-cta--fill'}`}
+										style={p.id === 'explore' ? undefined : ctaVars(p.id)}
+										href={p.cta.href}
+									>
 										{p.cta.label}
 									</a>
 									{p.extra &&

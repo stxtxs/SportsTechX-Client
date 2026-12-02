@@ -1,0 +1,37 @@
+/**
+ * The paid solution someone set out to buy before signing up (Solutions doc
+ * 6.5): a Scout user who chooses Raise (or the other way round) is signed out
+ * and sent to sign-up, and once the new account reaches the plan step it goes
+ * straight to that solution's payment.
+ *
+ * Kept in this browser only, for a day, so it survives the sign-up form, the
+ * email confirmation link and Google sign-in without touching the auth
+ * callback. If it's missing (another browser, cleared storage), the plan step
+ * simply shows the normal choice.
+ */
+export type PaidSolution = 'raise' | 'scout';
+
+const KEY = 'atlas:plan-intent';
+const MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+export const isPaidSolution = (v: unknown): v is PaidSolution => v === 'raise' || v === 'scout';
+
+export function savePlanIntent(plan: PaidSolution): void {
+	try { window.localStorage.setItem(KEY, JSON.stringify({ plan, at: Date.now() })); } catch { /* private window: not remembered */ }
+}
+
+export function readPlanIntent(): PaidSolution | null {
+	try {
+		const raw = window.localStorage.getItem(KEY);
+		if (!raw) return null;
+		const { plan, at } = JSON.parse(raw) as { plan?: unknown; at?: number };
+		if (!isPaidSolution(plan) || typeof at !== 'number' || Date.now() - at > MAX_AGE_MS) { clearPlanIntent(); return null; }
+		return plan;
+	} catch {
+		return null;
+	}
+}
+
+export function clearPlanIntent(): void {
+	try { window.localStorage.removeItem(KEY); } catch { /* nothing stored */ }
+}

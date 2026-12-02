@@ -227,8 +227,9 @@ export function Plans({ onboarding, buy, initialPlans }: {
 							</ul>
 							<div className="plans-card__cta">
 								{tierKnown ? ctaFor(tier, isCurrent) : null}
-								{/* The line under the button, shared with the landing page; not on the viewer's own solution. */}
-								{copy.extra && !isCurrent && (copy.extra.href
+								{/* The line under the button, shared with the landing page; not on the viewer's own
+								    solution. Waits for tierKnown like the button, so a Scout user never sees it flash. */}
+								{tierKnown && copy.extra && !isCurrent && (copy.extra.href
 									? <a className="plans-extra" href={copy.extra.href} target="_blank" rel="noreferrer">{copy.extra.label}</a>
 									: <p className="plans-extra">{copy.extra.label}</p>)}
 							</div>

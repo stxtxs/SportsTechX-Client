@@ -56,7 +56,8 @@ export async function fetchPlans(): Promise<PlanRow[] | null> {
 	const base = process.env.BACKEND_URL;
 	if (!base) return null;
 	try {
-		const res = await fetch(`${base}/api/billing/plans`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) });
+		// Short timeout: /solutions renders per request and must not wait on a slow API (the cards fill in client-side).
+		const res = await fetch(`${base}/api/billing/plans`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(3000) });
 		if (!res.ok) throw new Error(`billing/plans responded ${res.status}`);
 		return ((await res.json()) as { data: PlanRow[] }).data;
 	} catch (e) {

@@ -144,8 +144,12 @@ export function isExportLocked(profile: Profile | null | undefined): boolean {
  * every surface checks this before fetching. `undefined` while the profile loads.
  */
 export function useCanSeeDeals(): boolean | undefined {
-  const { data: profile, isLoading } = useUserProfile();
-  if (isLoading) return undefined;
+  // Unknown until the session is known AND a signed-in profile has arrived: the profile request
+  // only starts once the session is valid, so "not loading" alone would briefly show a paying
+  // user the lock note. A failed profile read counts as no access (the API would refuse anyway).
+  const { sessionValid, loading } = useAuthSession();
+  const { data: profile, error } = useUserProfile();
+  if (loading || (sessionValid && !profile && !error)) return undefined;
   return profile?.user_role === 'admin' || getUserType(profile) !== 'explore';
 }
 

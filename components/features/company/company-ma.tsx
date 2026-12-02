@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import useSWR from 'swr';
-import { ArrowRight } from 'lucide-react';
 import { qk } from '@/lib/query-keys';
 import { useCanSeeDeals } from '@/hooks/use-user-profile';
 import { companyHref } from '@/lib/routes';
@@ -77,10 +76,13 @@ export function CompanyMa({ companyId }: { companyId: string }) {
 							onClick={(e) => { if ((e.target as HTMLElement).closest('a')) return; setSelected(d); }}
 							onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(d); } }}>
 							<span role="cell">{fmtMonth(d.acquisition_date)}</span>
-							<span role="cell" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--a-muted)' }}>
-								{bought ? 'Acquired by' : 'Acquired'}
-								<ArrowRight size={12} style={{ color: 'var(--a-faint)' }} aria-hidden="true" />
-								{d.acquisition_type ? (TYPE_LABEL[d.acquisition_type] ?? d.acquisition_type) : ''}
+							{/* Direction, then the deal type beneath it: side by side they overflowed the
+							    column into Value ("Acquisitio" over "Undisclosed", feedback 1 Dec 2026). */}
+							<span role="cell" style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, color: 'var(--a-muted)' }}>
+								<span>{bought ? 'Acquired by' : 'Acquired'}</span>
+								{d.acquisition_type && (
+									<span style={{ fontSize: 13, color: 'var(--a-faint)' }}>{TYPE_LABEL[d.acquisition_type] ?? d.acquisition_type}</span>
+								)}
 							</span>
 							<span className="atlas-co__amt" role="cell">{fmtValue(d.amount_usd, d.acquisition_date)}</span>
 							<span role="cell" style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>

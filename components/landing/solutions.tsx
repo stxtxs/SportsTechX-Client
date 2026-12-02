@@ -209,7 +209,7 @@ function SolutionCard({
  * with old copy. Remove an entry once the same image is uploaded in the CMS.
  */
 const STEP_SHOT_OVERRIDES: Partial<Record<Solution['id'], Record<number, SiteItem>>> = {
-	raise: { 2: { url: '/landing/raise-close-live-round.png', alt: 'Atlas Raise: a live seed round with committed investors and the Investor Watchlist board' } as SiteItem },
+	raise: { 2: { url: '/landing/raise-close-live-round.webp', alt: 'Atlas Raise: a live seed round with committed investors and the Investor Watchlist board' } as SiteItem },
 };
 
 function StepDeck({ solution: s, shots }: { solution: Solution; shots?: SiteItem[] }) {

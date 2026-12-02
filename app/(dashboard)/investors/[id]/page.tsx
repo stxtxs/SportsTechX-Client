@@ -8,7 +8,8 @@ import { toast } from 'sonner';
 import { ArrowUpLeft, ArrowUpRight, Archive, Globe, Loader2 } from 'lucide-react';
 import { qk } from '@/lib/query-keys';
 import { hrefOf } from '@/lib/routes';
-import { getUserType, useUserProfile } from '@/hooks/use-user-profile';
+import { getUserType, useCanSeeDeals, useUserProfile } from '@/hooks/use-user-profile';
+import { InlineLocked } from '@/components/features/tier-gate/tier-gate';
 import { useListReturnHref } from '@/hooks/use-url-state';
 import { useBackOr } from '@/hooks/use-back';
 import type { Deal, Investor, PipelineActivity as Activity, PipelineStage, PipelineUpdate } from '@/types/api';
@@ -75,7 +76,9 @@ export default function InvestorProfilePage() {
 	const goBack = useBackOr();
 	const { data: inv, isLoading, error } = useSWR<Investor>(qk.investors.detail(id));
 	const { data: bundle } = useSWR<ThesisBundle>(qk.investors.thesis(id));
-	const deals = useSWR<{ data: Deal[] }>(qk.deals.list({ investor_id: id, sort: '-announced_date', limit: 20 }));
+	// Their rounds are Raise / Scout data: Explore doesn't fetch them (the API refuses).
+	const canSeeDeals = useCanSeeDeals();
+	const deals = useSWR<{ data: Deal[] }>(canSeeDeals ? qk.deals.list({ investor_id: id, sort: '-announced_date', limit: 20 }) : null);
 	const pipe = useSWR<{ data: Pipe[] }>(isRaise ? qk.raise.pipeline() : null);
 	const record = useMemo(() => (pipe.data?.data ?? []).find((r) => r.investor_id === id) ?? null, [pipe.data, id]);
 
@@ -157,7 +160,7 @@ export default function InvestorProfilePage() {
 								<h2 className="atlas-co__h2">Investment history</h2>
 								<span className="atlas-co__aside">Disclosed rounds</span>
 							</div>
-							{deals.isLoading ? <Loading /> : dealRows.length === 0 ? (
+							{canSeeDeals === false ? <InlineLocked what="Funding rounds" /> : deals.isLoading || canSeeDeals === undefined ? <Loading /> : dealRows.length === 0 ? (
 								<p className="atlas-co__empty">No disclosed investments on record.</p>
 							) : (
 								<div className="atlas-co__deals" role="table" aria-label="Investments">
@@ -188,7 +191,7 @@ export default function InvestorProfilePage() {
 						<section className="atlas-card atlas-co__side">
 							<h2 className="atlas-co__h">Portfolio</h2>
 							<p className="atlas-co__sub">Companies from their recent disclosed rounds</p>
-							{portfolio.length === 0 ? <p className="atlas-co__empty">No portfolio companies on record.</p> : portfolio.map((d) => (
+							{canSeeDeals === false ? <InlineLocked what="Portfolio companies" /> : portfolio.length === 0 ? <p className="atlas-co__empty">No portfolio companies on record.</p> : portfolio.map((d) => (
 								<Link key={d.company_id} href={`/companies/${d.company_slug ?? d.company_id}`} className="atlas-co__rel">
 									<span>
 										<span className="atlas-co__rel-name">{d.company_name}</span>

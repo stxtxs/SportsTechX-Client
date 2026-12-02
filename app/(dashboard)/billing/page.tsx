@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Loader2, ExternalLink } from 'lucide-react';
 import { apiRequest } from '@/lib/query-client';
-import { noteCancellation, noteResumed } from '@/lib/invalidate';
+import { noteCancellation, noteResumed, refreshPaths } from '@/lib/invalidate';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { hrefOf, PLANS_PATH } from '@/lib/routes';
 import { useUserProfile, getUserType } from '@/hooks/use-user-profile';
@@ -122,8 +122,11 @@ export default function BillingPage() {
 			const body = (await res.json().catch(() => ({}))) as { renews_on?: string | null };
 			toast.success(body.renews_on ? `You're keeping your solution. It renews on ${fmtISO(body.renews_on)}.` : "You're keeping your solution. It renews as usual.");
 			void noteResumed();
-		} catch {
-			toast.error("Couldn't keep your subscription. Please try again, or use Manage billing.");
+		} catch (e) {
+			// The server's own words when it has them (e.g. "This subscription has already ended…").
+			const msg = (e as Error).message;
+			toast.error(msg && !msg.startsWith('Request failed') ? msg : "Couldn't keep your subscription. Please try again, or use Manage billing.");
+			void refreshPaths('/api/billing');
 		}
 		setBusy(null);
 	};

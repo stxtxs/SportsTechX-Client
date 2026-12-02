@@ -81,7 +81,7 @@ export function CompanyMa({ companyId }: { companyId: string }) {
 							<span role="cell" style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, color: 'var(--a-muted)' }}>
 								<span>{bought ? 'Acquired by' : 'Acquired'}</span>
 								{d.acquisition_type && (
-									<span style={{ fontSize: 13, color: 'var(--a-faint)' }}>{TYPE_LABEL[d.acquisition_type] ?? d.acquisition_type}</span>
+									<span style={{ fontSize: 13 }}>{TYPE_LABEL[d.acquisition_type] ?? d.acquisition_type}</span>
 								)}
 							</span>
 							<span className="atlas-co__amt" role="cell">{fmtValue(d.amount_usd, d.acquisition_date)}</span>

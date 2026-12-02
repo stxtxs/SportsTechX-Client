@@ -11,6 +11,7 @@ import { FinalHero } from '@/components/landing/final-hero';
 import { LandingFooter } from '@/components/landing/landing-footer';
 import { MobileMenuPanel, MobileMenuProvider, MobileMenuShell } from '@/components/landing/mobile-menu';
 import { siteContent } from '@/lib/site-content';
+import { fetchPlans, toPlanPrices } from '@/lib/plan-prices';
 import '@/components/landing/landing.css';
 
 /**
@@ -29,7 +30,9 @@ export default async function LandingPage() {
 	/* Carousel, experts, dashboard screenshots and testimonials come from the
 	   admin panel's Site assets page. Every section falls back to placeholders,
 	   so a slow or empty API still renders the page. */
-	const cms = await siteContent();
+	const [cms, plans] = await Promise.all([siteContent(), fetchPlans()]);
+	/* Prices and credits: the plan rows Stripe charges, shared with the app (lib/plan-prices.ts). */
+	const prices = toPlanPrices(plans ?? undefined);
 
 	return (
 		<div className={`lp ${lpDisplay.variable} ${lpMono.variable} ${lpSerif.variable}`}>
@@ -47,8 +50,8 @@ export default async function LandingPage() {
 							experts={cms.team}
 							testimonials={cms.testimonials}
 						/>
-						<Pricing />
-						<Faq />
+						<Pricing prices={prices} />
+						<Faq prices={prices} />
 						<FinalHero />
 					</main>
 					<LandingFooter />

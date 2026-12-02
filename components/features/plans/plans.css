@@ -25,7 +25,7 @@
 .atlas .plans-card > * { align-self: start; }
 .atlas .plans-card > .plans-card__cta { align-self: end; padding-top: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 /* Raise's guarantee, Scout's demo link (lib/solutions SOLUTION_COPY.extra), as on the landing page. */
-.atlas .plans-extra { margin: 0; padding: 4px 0; font-family: var(--plans-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sol); text-decoration: none; }
+.atlas .plans-extra { margin: 0; padding: 4px 0; font-family: var(--plans-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: color-mix(in srgb, var(--sol) 65%, var(--a-ink)); text-decoration: none; }
 .atlas a.plans-extra:hover { text-decoration: underline; }
 .atlas .plans-muted { font-size: 12px; color: var(--a-faint); }
 

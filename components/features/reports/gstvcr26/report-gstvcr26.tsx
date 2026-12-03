@@ -15,14 +15,15 @@ import { LandingFooter } from "@/components/landing/landing-footer";
 import "@/components/landing/landing.css";
 import { BRAND } from './brand';
 import { PartnerFeature } from "../benchmark26/partner-feature";
-import { GP_BULLHOUND_DEFAULT } from "../benchmark26/gp-bullhound-content";
+import type { PartnerFeatureContent } from "../benchmark26/gp-bullhound-content";
+import { lockedNow } from "../locked-part";
 import { ReportAbout, ReportMethodologyNote, ReportCredits } from "../report-kit/report-endmatter";
 import "./gstvcr26-partner.css";
 import { PeakFeature } from "./peak-feature";
-import { PEAK_FEATURE_DEFAULT } from "./peak-feature-content";
-import { GSTVCR26_ALLSTARS_FINALIST_LINKS, INNOVATOR_RESPONSES_DEFAULT, watchInnovators_DEFAULT, watchPeak_DEFAULT, PEAK_SWC_FINALISTS_DEFAULT, GROUNDBREAKERS_ORGS_DEFAULT, PEAK_PARTNERS_TIER1_DEFAULT, PEAK_PARTNERS_TIER2_DEFAULT, PEAK_PARTNERS_TIER3_DEFAULT, watchStxRecommends_DEFAULT, FEATURED_ARTICLES_DEFAULT, NAV_DEFAULT, HERO_DEFAULT, TRENDS_HEADER_DEFAULT, PEAK_COPY_DEFAULT, INNOVATORS_HEADER_DEFAULT, STARTUPS_HEADER_DEFAULT, NGSC_DEFAULT, DATA_HEADER_DEFAULT, CLOSING_DEFAULT, ABOUT_DEFAULT, METHODOLOGY_DEFAULT, CREDITS_DEFAULT, ECOMAP_DEFAULT, UNICORNS_HEADER_DEFAULT, GSTVCR26_PART_ORDER, GSTVCR26_HIDDEN_PARTS } from './content-defaults';
-import { TREND_DEEP_DIVES_DEFAULT, type TrendDeepDive } from './trend-content';
-import { TrendDeepDiveBody } from './trend-deep-dive';
+import type { PeakFeatureContent } from "./peak-feature-content";
+import { GSTVCR26_PART_ORDER, GSTVCR26_HIDDEN_PARTS } from './content-defaults';
+import type { TrendDeepDive } from './trend-content';
+import { TrendDeepDiveBody, fxText } from './trend-deep-dive';
 import { UnicornsSection, useUnicornsList } from './unicorns-section';
 import { buildSummaryCards } from './summary-cards';
 import { SummaryCardView } from './summary-card';
@@ -46,7 +47,6 @@ import { geoMercator, geoPath } from "d3-geo";
 import { Users, Building2, Activity, Bot, Trophy, TrendingUp, Lightbulb, BarChart3, Landmark, Globe, Menu, X } from "lucide-react";
 // Report icons follow the brand set: heroicons outline, 24px grid, 1.5 stroke (STX guidelines 01.14).
 import { ArrowsPointingInIcon, ClockIcon, PaperAirplaneIcon, CurrencyDollarIcon, SparklesIcon, UserGroupIcon, GlobeAltIcon, ArrowTrendingUpIcon, ArrowTrendingDownIcon, MinusCircleIcon, ArrowsRightLeftIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
-import { INNOVATORS_DATA } from "../gster26/data/gster26-innovators-data";
 import { getCountryFlag } from "./flags";
 import { countryToIso } from "@/lib/countries";
 
@@ -896,38 +896,71 @@ function PollVoteSection({ pollId, article, t, isMobile, user, sessionValid }: {
   );
 }
 
-export default function ReportGSTVCR26({ content, preview = false }: {
-  /** Editorial content to render instead of fetching it — the admin editor's
-   *  preview passes the draft here (see app/report-preview/gstvcr26). */
+/**
+ * The VC Report template (reports.template = 'gstvcr26'). Layout only: every word, list and figure
+ * written for the report is its document (reports.content), edited in the admin panel; the charts
+ * read live Atlas data. Nothing ships in this code, so a part an admin locks stays private.
+ */
+export default function ReportGSTVCR26({ slug = "gstvcr26", content, preview = false }: {
+  slug?: string;
+  /** The admin editor's draft (report preview); otherwise the report's saved document is fetched. */
   content?: Record<string, any> | null;
   preview?: boolean;
-} = {}) {
+}) {
+  const { data: doc, isLoading, error } = useSWR<{ content?: Record<string, any> | null; locked_parts?: string[] }>(content !== undefined ? null : qk.reports.detail(slug));
+  const ov = content !== undefined ? content : (doc?.content ?? null);
+  const ready = !!(ov?.nav && ov?.hero && ov?.dataHeader && Array.isArray(ov?.partOrder));
+  if (!ready) {
+    if (content === undefined && isLoading) return <div style={{ minHeight: "100vh", background: "#0c0f1a" }} />;
+    const failed = error && (error as { status?: number }).status !== 404;
+    return (
+      <div style={{ minHeight: "100vh", background: "#0c0f1a", color: "#9aa3b5", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, textAlign: "center", fontFamily: "'Open Sans','system-ui',sans-serif", fontSize: 15 }}>
+        {failed ? "The report could not be loaded. Refresh the page to try again." : "This report is being published. Check back shortly."}
+      </div>
+    );
+  }
+  return <ReportBody slug={slug} content={ov} preview={preview} lockedParts={lockedNow(content, doc)} />;
+}
+
+/** GP Bullhound feature: amounts written as {{EUR 78 2025}} show in the reader's currency. */
+const withAmounts = (c: PartnerFeatureContent): PartnerFeatureContent => ({
+  ...c,
+  about: (c.about ?? []).map(fxText),
+  achievements: (c.achievements ?? []).map(fxText),
+});
+
+function ReportBody({ slug, content, preview, lockedParts }: {
+  slug: string;
+  content: Record<string, any>;
+  preview: boolean;
+  /** Parts locked for this reader (Explore, or the editor's "View as Explore"). */
+  lockedParts: string[];
+}) {
   const reportLocation = usePathname();
-  const isThisReport = preview || reportLocation === "/reports/gstvcr26";
+  const isThisReport = preview || reportLocation === `/reports/${slug}`;
 
   // ── Phase 3: DB-editable editorial content ───────────────────────────────
   // Fetch the report's editorial override (reports.content jsonb); each block
   // falls back to the committed default so the report renders identically until
   // an edition is edited in the DB. The heavy computed chart data stays static.
-  const { data: reportDoc } = useSWR<{ content?: Record<string, any> | null }>(content !== undefined ? null : qk.reports.detail("gstvcr26"));
   // Saved content may still use the old sector names (For Fans / Athletes /
   // Executives); show the new ones (Fan / Athlete / Executive Tech) without
   // touching what is stored.
-  const rawOv = content !== undefined ? content : (reportDoc?.content ?? null);
+  const rawOv = content;
   const ov = useMemo(() => (rawOv ? renameSectorLabels(rawOv) : null), [rawOv]);
-  const INNOVATOR_RESPONSES   = ov?.innovatorResponses   ?? INNOVATOR_RESPONSES_DEFAULT;
-  const watchInnovators       = ov?.watchInnovators      ?? watchInnovators_DEFAULT;
-  const watchPeak             = ov?.watchPeak            ?? watchPeak_DEFAULT;
-  const watchStxRecommends    = ov?.watchStxRecommends   ?? watchStxRecommends_DEFAULT;
-  const FEATURED_ARTICLES     = ov?.featuredArticles     ?? FEATURED_ARTICLES_DEFAULT;
+  const INNOVATOR_RESPONSES   = ov?.innovatorResponses   ?? {};
+  const watchInnovators       = ov?.watchInnovators      ?? [];
+  const watchPeak             = ov?.watchPeak            ?? [];
+  const watchStxRecommends    = ov?.watchStxRecommends   ?? [];
+  const FEATURED_ARTICLES     = ov?.featuredArticles     ?? [];
   // PEAK_TRACKS is code-only (its items carry live lucide Icon components, not
   // serializable JSON) — no DB override path, so reports.content can't crash it.
   const PEAK_TRACKS           = PEAK_TRACKS_DEFAULT;
-  const PEAK_SWC_FINALISTS    = ov?.peakSwcFinalists     ?? PEAK_SWC_FINALISTS_DEFAULT;
-  const GROUNDBREAKERS_ORGS   = ov?.groundbreakersOrgs   ?? GROUNDBREAKERS_ORGS_DEFAULT;
-  const PEAK_PARTNERS_TIER1   = ov?.peakPartnersTier1    ?? PEAK_PARTNERS_TIER1_DEFAULT;
-  const PEAK_PARTNERS_TIER2   = ov?.peakPartnersTier2    ?? PEAK_PARTNERS_TIER2_DEFAULT;
-  const PEAK_PARTNERS_TIER3   = ov?.peakPartnersTier3    ?? PEAK_PARTNERS_TIER3_DEFAULT;
+  const PEAK_SWC_FINALISTS    = ov?.peakSwcFinalists     ?? {};
+  const GROUNDBREAKERS_ORGS   = ov?.groundbreakersOrgs   ?? [];
+  const PEAK_PARTNERS_TIER1   = ov?.peakPartnersTier1    ?? [];
+  const PEAK_PARTNERS_TIER2   = ov?.peakPartnersTier2    ?? [];
+  const PEAK_PARTNERS_TIER3   = ov?.peakPartnersTier3    ?? [];
   // Page copy blocks: an edited object is merged field by field over its default,
   // so a field added here later still renders for content saved before it existed.
   const block = <T,>(key: string, def: T): T => {
@@ -935,21 +968,21 @@ export default function ReportGSTVCR26({ content, preview = false }: {
     if (Array.isArray(def)) return (Array.isArray(v) ? v : def) as T;
     return (v && typeof v === "object" && !Array.isArray(v) ? { ...def, ...v } : def) as T;
   };
-  const NAV = block("nav", NAV_DEFAULT);
-  const HERO = block("hero", HERO_DEFAULT);
-  const TRENDS_HEADER = block("trendsHeader", TRENDS_HEADER_DEFAULT);
-  const PEAK_COPY = block("peakCopy", PEAK_COPY_DEFAULT);
-  const INNOVATORS_HEADER = block("innovatorsHeader", INNOVATORS_HEADER_DEFAULT);
-  const STARTUPS_HEADER = block("startupsHeader", STARTUPS_HEADER_DEFAULT);
-  const NGSC = block("ngsc", NGSC_DEFAULT);
-  const DATA_HEADER = block("dataHeader", DATA_HEADER_DEFAULT);
-  const CLOSING = block("closing", CLOSING_DEFAULT);
-  const ABOUT = block("about", ABOUT_DEFAULT);
-  const METHODOLOGY = block("methodology", METHODOLOGY_DEFAULT);
-  const CREDITS = block("credits", CREDITS_DEFAULT);
-  const ECOMAP = block("ecomap", ECOMAP_DEFAULT);
-  const UNICORNS_HEADER = block("unicornsHeader", UNICORNS_HEADER_DEFAULT);
-  const TREND_DEEP_DIVES = block("trendDeepDives", TREND_DEEP_DIVES_DEFAULT);
+  const NAV = block("nav", {});
+  const HERO = block("hero", {});
+  const TRENDS_HEADER = block("trendsHeader", {});
+  const PEAK_COPY = block("peakCopy", {});
+  const INNOVATORS_HEADER = block("innovatorsHeader", {});
+  const STARTUPS_HEADER = block("startupsHeader", {});
+  const NGSC = block("ngsc", {});
+  const DATA_HEADER = block("dataHeader", {});
+  const CLOSING = block("closing", {});
+  const ABOUT = block("about", {});
+  const METHODOLOGY = block("methodology", {});
+  const CREDITS = block("credits", {});
+  const ECOMAP = block("ecomap", {});
+  const UNICORNS_HEADER = block("unicornsHeader", {});
+  const TREND_DEEP_DIVES = block("trendDeepDives", []);
   const isPdf = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("pdf") === "true";
   const { user, sessionValid, loading: authLoading } = useAuthSession();
   const isAuthenticated = !authLoading && !!user && sessionValid;
@@ -1198,9 +1231,9 @@ export default function ReportGSTVCR26({ content, preview = false }: {
   /** Top Funded Companies 11 to 20 are Raise / Scout only (undefined while the profile loads). */
   /* Trends 2 and 3: the gated parts come from the server, fetched only with access
      (the endpoint answers 402 otherwise, which would open the upgrade modal). */
-  const trendExtrasAccess = useGstvcr26BlockAccess("trendExtras", preview);
+  const trendExtrasAccess = !lockedParts.includes("trendExtras");
   const paidAccess = useGstvcr26PaidAccess(preview);
-  const { data: trendExtras } = useSWR<Record<string, Pick<TrendDeepDive, "evidence" | "watch" | "meaning" | "risks">>>(trendExtrasAccess === true ? qk.reports.gstvcr26TrendExtras() : null);
+  const trendExtras = (trendExtrasAccess ? ov?.trendExtras : undefined) as Record<string, Pick<TrendDeepDive, "evidence" | "watch" | "meaning" | "risks">> | undefined;
   /** Trends whose evidence, watch list, meaning and risks are gated (they ship empty in trend-content.ts). */
   const GATED_TRENDS = ["wrist-to-wall-street", "map-redraws", "prediction-markets"];
   const withExtras = (trend: TrendDeepDive): TrendDeepDive => (trendExtras?.[trend.id] ? { ...trend, ...trendExtras[trend.id] } : trend);
@@ -1314,7 +1347,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
     q_innovators: string; q_investors: string; q_sports_orgs: string;
     logo_url: string; photo_url: string; country: string; continent: string; linkedin: string;
   };
-  const notionData: { data: NotionInnovator[] } = { data: (Array.isArray(ov?.innovators) ? ov.innovators : INNOVATORS_DATA) as NotionInnovator[] };
+  const notionData: { data: NotionInnovator[] } = { data: (Array.isArray(ov?.innovators) ? ov.innovators : []) as NotionInnovator[] };
 
   type MaDealLive = {
     acquiree_name: string; acquirer_name: string;
@@ -1707,9 +1740,9 @@ export default function ReportGSTVCR26({ content, preview = false }: {
     </div>
   );
   const measureLabels: Record<ValueMode, string> = {
-    total: DATA_HEADER.totalToggle ?? DATA_HEADER_DEFAULT.totalToggle,
-    funding: DATA_HEADER.fundingToggle ?? DATA_HEADER_DEFAULT.fundingToggle,
-    ma: DATA_HEADER.maToggle ?? DATA_HEADER_DEFAULT.maToggle,
+    total: DATA_HEADER.totalToggle,
+    funding: DATA_HEADER.fundingToggle,
+    ma: DATA_HEADER.maToggle,
   };
   /** Funding-only API builds have no breakdowns: show funding and no toggle. */
   const bd = data?.breakdowns;
@@ -2655,7 +2688,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       {/* ── PEAKCONF PARTNER FEATURE (their one-pager, in the GP Bullhound panel) ── */}
       <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px" }}>
         <div className="stx-report gstvcr26-partner">
-          <PeakFeature id="partner-peakconf" light={!isDark || isPdf} content={ov?.peakConf ?? PEAK_FEATURE_DEFAULT} />
+          {ov?.peakConf && <PeakFeature id="partner-peakconf" light={!isDark || isPdf} content={ov.peakConf as PeakFeatureContent} />}
         </div>
       </div>
     </>),
@@ -2663,7 +2696,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
       {/* ── GP BULLHOUND PARTNER FEATURE (same component and copy as the VC Benchmark report) ── */}
       <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px" }}>
         <div className="stx-report gstvcr26-partner">
-          <PartnerFeature id="partner-gp-bullhound" content={ov?.gpBullhound ?? { ...GP_BULLHOUND_DEFAULT, about: GP_BULLHOUND_DEFAULT.about.map(sportsTechCopy), about: [...GP_BULLHOUND_DEFAULT.about, ...GP_BULLHOUND_DEFAULT.achievements.filter(a => a.includes("Market Update"))].map(sportsTechCopy), achievementsLabel: "Recent Sports Tech deals", achievements: GP_BULLHOUND_DEFAULT.achievements.filter(a => !a.includes("Market Update")).map(a => a.startsWith("Advised IMPECT") ? `Advised IMPECT on its sale to Catapult for up to ${money(convert(78, "EUR", currency, 2025))}.` : sportsTechCopy(a)), nextLabel: "The Allstars Awards", next: sportsTechCopy(GP_BULLHOUND_DEFAULT.next.replace("Last year's finalists included", "Finalists included")), nextLinks: GSTVCR26_ALLSTARS_FINALIST_LINKS, mosaicCaption: { text: "MAGIC AI, winner of the 2026 Allstars Award for Sports Tech Company of the Year", linkText: "MAGIC AI", href: "https://magic.fit/" } }} />
+          {ov?.gpBullhound && <PartnerFeature id="partner-gp-bullhound" content={withAmounts(ov.gpBullhound)} />}
         </div>
       </div>
     </>),
@@ -2704,8 +2737,8 @@ export default function ReportGSTVCR26({ content, preview = false }: {
 
           {/* ── Lead chart: Total / Funding / M&A by year, 2022 to Oct 2026, global ── */}
           <div style={{ marginTop: 40 }} className="stx-reveal">
-            {chartRow("valueByYear", DATA_HEADER.valueByYear ?? DATA_HEADER_DEFAULT.valueByYear,
-              chartTitle(DATA_HEADER.valueByYear ?? DATA_HEADER_DEFAULT.valueByYear, "clamp(26px,3vw,40px)")
+            {chartRow("valueByYear", DATA_HEADER.valueByYear,
+              chartTitle(DATA_HEADER.valueByYear, "clamp(26px,3vw,40px)")
             )}
             {chartOpen("valueByYear") && (<>
             <SourceBadge chartId="CHART-02" source="deals (equity, excl. debt) + M&A · GROUP BY year · 1 Jan 2022 – 31 Oct 2026 · global" />
@@ -2719,7 +2752,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                   <div style={{ height: 260, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 4 }} />
                 )}
                 <p style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, letterSpacing: 0.5, color: t.textMuted, lineHeight: 1.6, marginTop: 12 }}>
-                  {DATA_HEADER.projectionNote ?? DATA_HEADER_DEFAULT.projectionNote}
+                  {DATA_HEADER.projectionNote}
                 </p>
               </>);
             })()}
@@ -2829,7 +2862,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
                 ) : (
                   <div style={{ height: 460, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6 }} />
                 )}
-                {maNote(DATA_HEADER.maAttribution ?? DATA_HEADER_DEFAULT.maAttribution)}
+                {maNote(DATA_HEADER.maAttribution)}
                 </>)}
               </div>
 
@@ -2858,14 +2891,14 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               </TierGate>
 
               {/* Deal size bands — Raise / Scout only; follows the funding period and continent filter */}
-              <TierGate block="dealSizeBands" bypass={preview} header={fundingHeader(DATA_HEADER.dealSizeBands ?? DATA_HEADER_DEFAULT.dealSizeBands, undefined, undefined, "dealSizeBands")} open={chartOpen("dealSizeBands")} t={t} isMobile={isMobile}>
+              <TierGate block="dealSizeBands" bypass={preview} header={fundingHeader(DATA_HEADER.dealSizeBands, undefined, undefined, "dealSizeBands")} open={chartOpen("dealSizeBands")} t={t} isMobile={isMobile}>
                 <DealSizeBandsSection
                   period={fbYear}
                   currency={currency}
                   region={fbRegion}
-                  header={fundingHeader(DATA_HEADER.dealSizeBands ?? DATA_HEADER_DEFAULT.dealSizeBands, undefined, undefined, "dealSizeBands")}
+                  header={fundingHeader(DATA_HEADER.dealSizeBands, undefined, undefined, "dealSizeBands")}
                   open={chartOpen("dealSizeBands")}
-                  caption={DATA_HEADER.dealSizeBandsCaption ?? DATA_HEADER_DEFAULT.dealSizeBandsCaption}
+                  caption={DATA_HEADER.dealSizeBandsCaption}
                   t={t}
                   isMobile={isMobile}
                 />
@@ -3019,8 +3052,8 @@ export default function ReportGSTVCR26({ content, preview = false }: {
               <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 26, color: "#fff", lineHeight: 1.2, marginBottom: 4 }}>{DATA_HEADER.ctaTitle}</div>
               <div style={{ fontSize: isMobile ? 14 : 16, color: "rgba(255,255,255,0.75)", lineHeight: 1.5 }}>
                 {paidAccess
-                  ? <>{DATA_HEADER.ctaTextPaid ?? DATA_HEADER_DEFAULT.ctaTextPaid}</>
-                  : <>{DATA_HEADER.ctaTextExplore ?? DATA_HEADER_DEFAULT.ctaTextExplore} <ProductMark tier="raise" /> and Atlas <ProductMark tier="scout" />.</>}
+                  ? <>{DATA_HEADER.ctaTextPaid}</>
+                  : <>{DATA_HEADER.ctaTextExplore} <ProductMark tier="raise" /> and Atlas <ProductMark tier="scout" />.</>}
               </div>
             </div>
             <a href={paidAccess ? DATA_HEADER.ctaUrl : "/solutions"} target="_blank" rel="noopener noreferrer" onClick={() => trackVCR26("atlas_cta_click", { target: paidAccess ? "analytics" : "solutions" })} style={{
@@ -3033,7 +3066,7 @@ export default function ReportGSTVCR26({ content, preview = false }: {
             }}
               onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)"; (e.currentTarget as HTMLElement).style.boxShadow = `0 8px 24px ${BRAND.pink}55`; }}
               onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "translateY(0)"; (e.currentTarget as HTMLElement).style.boxShadow = `0 4px 16px ${BRAND.pink}44`; }}
-            >{paidAccess ? DATA_HEADER.ctaLabel : (DATA_HEADER.ctaLabelExplore ?? DATA_HEADER_DEFAULT.ctaLabelExplore)}</a>
+            >{paidAccess ? DATA_HEADER.ctaLabel : (DATA_HEADER.ctaLabelExplore)}</a>
           </div>
 
         </div>

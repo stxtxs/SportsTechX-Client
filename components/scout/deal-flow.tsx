@@ -215,7 +215,7 @@ function MySubmissions() {
 								{m.company_name ?? 'Untitled draft'}
 							</div>
 							<div className="scout-df-card__round">
-								{roundLabel(m.round_type) ?? 'Round'}{target ? ` · ${target} target` : ''}
+								{roundLabel(m.round_type) ?? 'Round not set'}{target ? ` · ${target} target` : ''}
 							</div>
 							<div className="scout-df-card__by">{MY_STATUS[m.status] ?? m.status}</div>
 							{/* The whole reason this section exists: a returned deal shows as

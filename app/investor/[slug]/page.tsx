@@ -12,6 +12,8 @@ import '@/components/atlas/styles/tokens.css';
  * needs a sign-in. Nothing gated is in the HTML. ISR, cached for a day.
  */
 export const revalidate = 86400;
+/** No pages at build time; each is rendered on its first visit, then served from the cache (ISR). */
+export const generateStaticParams = async (): Promise<Array<{ slug: string }>> => [];
 
 interface Card { name: string; slug: string; website: string | null; logo_url: string | null; category: string | null; hq_country: string | null }
 interface Teaser extends Card {
@@ -49,8 +51,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 	return {
 		title, description: summary(c),
 		alternates: { canonical: path },
-		openGraph: { type: 'profile', siteName: 'Atlas by SportsTechX', url: path, title, description: summary(c) },
-		twitter: { card: 'summary', title, description: summary(c) },
+		openGraph: { type: 'profile', siteName: 'Atlas by SportsTechX', url: path, title, description: summary(c), images: [{ url: '/opengraph-image.png', width: 1200, height: 630, alt: 'Atlas by SportsTechX' }] },
+		twitter: { card: 'summary_large_image', title, description: summary(c), images: ['/opengraph-image.png'] },
 	};
 }
 

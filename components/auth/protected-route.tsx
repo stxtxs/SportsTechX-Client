@@ -33,7 +33,8 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
 	useEffect(() => {
 		if (loading) return;
 		if (!sessionValid) {
-			const target = `/login?redirectTo=${encodeURIComponent(pathname ?? '/home')}`;
+			// Keep the query (drawer deep links such as /events?event=<id>).
+			const target = `/login?redirectTo=${encodeURIComponent(pathname ? pathname + window.location.search : '/home')}`;
 			router.replace(target);
 		}
 	}, [loading, sessionValid, router, pathname]);

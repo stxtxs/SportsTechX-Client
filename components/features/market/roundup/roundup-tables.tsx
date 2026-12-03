@@ -58,7 +58,7 @@ export function FundingRoundsTable({ year, month }: { year: number; month: numbe
 	const explore = canSeeDeals === false;
 	const data = explore ? top.data?.rounds : full.data;
 	const isLoading = canSeeDeals === undefined || (explore ? top.isLoading : full.isLoading);
-	const failed = !!(explore ? top.error : full.error);
+	const failed = !!(explore ? top.error : full.error) && !data?.length;
 	return (
 		<Shell title="Funding Rounds" subtitle={explore ? 'The 10 largest funding rounds of the month' : 'All funding rounds for the selected month, sorted by amount'}>
 			{explore && top.data?.rounds_locked ? <InlineLocked what="Funding rounds for earlier months" /> : isLoading ? <Loading /> : failed ? <Failed /> : !data?.length ? <Empty /> : (
@@ -88,7 +88,7 @@ export function MaDealsTable({ year, month }: { year: number; month: number }) {
 	const explore = canSeeDeals === false;
 	const rows = (explore ? top.data?.ma : full.data?.data) ?? [];
 	const isLoading = canSeeDeals === undefined || (explore ? top.isLoading : full.isLoading);
-	const failed = !!(explore ? top.error : full.error);
+	const failed = !!(explore ? top.error : full.error) && !rows.length;
 	return (
 		<Shell title="M&A - Disclosed & Undisclosed" subtitle={explore ? 'The 10 largest M&A deals of the month' : undefined}>
 			{explore && top.data?.ma_locked ? <InlineLocked what="M&A deals for earlier months" /> : isLoading ? <Loading /> : failed ? <Failed /> : !rows.length ? <Empty /> : (

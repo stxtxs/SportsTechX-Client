@@ -122,7 +122,9 @@ export async function updateSession(request: NextRequest) {
   if (!authed && isPrivatePath(pathname) && !isLinkPreview(request.method, pathname, request.headers.get('user-agent'))) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
-    url.searchParams.set('redirectTo', pathname);
+    // Path AND query: deep links like /events?event=<id> must survive the login round trip.
+    url.search = '';
+    url.searchParams.set('redirectTo', pathname + request.nextUrl.search);
     return NextResponse.redirect(url);
   }
 

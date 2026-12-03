@@ -30,10 +30,10 @@
 .atlas .atlas-fb__hint { margin: 6px 0 0; font-size: 12px; color: var(--a-faint); }
 
 /* /feedback: the modal's panel, static in the page (styles mirror components/atlas/patterns/modal.tsx). */
-.atlas .atlas-fb-page { display: flex; justify-content: center; padding: 40px 16px 64px; }
+.atlas .atlas-fb-page { display: flex; justify-content: center; padding: 32px 24px 64px; }
 .atlas .atlas-fb__panel {
-	width: min(100%, 560px); background: var(--a-surface); border: 1px solid var(--a-border);
-	border-radius: var(--a-radius); padding: 26px 28px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); color: var(--a-ink);
+	width: min(100%, 880px); background: var(--a-surface); border: 1px solid var(--a-border);
+	border-radius: var(--a-radius); padding: 32px 36px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); color: var(--a-ink);
 }
 .atlas .atlas-fb__icon {
 	width: 40px; height: 40px; display: grid; place-items: center; margin-bottom: 14px;

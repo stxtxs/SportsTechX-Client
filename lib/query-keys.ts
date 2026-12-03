@@ -244,6 +244,8 @@ export const qk = {
   // ── Market Monthly Roundup (editorial + live deal aggregates) ───────────
   market: {
     roundup: (params: { year?: number; month?: number; mode?: 'funding' | 'ma'; perspective?: 'acquiree' | 'acquirer' } = {}) => ['/api/market/roundup', params] as const,
+    /** Explore's look at the Roundup tables: the 10 largest rounds / M&A deals of the latest month. */
+    roundupTop: (params: { year: number; month: number }) => ['/api/market/roundup/top', params] as const,
   },
 
   // ── Billing ─────────────────────────────────────────────────────────────

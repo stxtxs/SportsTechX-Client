@@ -538,6 +538,7 @@ export const ABOUT_DEFAULT = {
   partnersLabel: "Report Partners",
   partners: [
     { name: "GP Bullhound", href: "#partner-gp-bullhound", src: "/reports/benchmark26/gp-bullhound/gp-bullhound-logo.png" },
+    { name: "PEAKCONF", href: "#partner-peakconf", src: "/reports/gstvcr26/peak/peakconf-logo-white.png" },
   ],
 };
 

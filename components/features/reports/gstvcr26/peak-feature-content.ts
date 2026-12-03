@@ -53,7 +53,7 @@ export interface PeakFeatureContent {
 }
 
 const A = "/reports/gstvcr26/peak";
-const PEAK_URL = "https://peakconf.com/stxreport?utm_source=stxreport&utm_medium=report&utm_campaign=gstvcr26";
+const PEAK_URL = "https://peakconf.com?utm_source=stx_report&utm_medium=stx_vc_report&utm_campaign=stx_vc_report26";
 
 export const PEAK_FEATURE_DEFAULT: PeakFeatureContent = {
   name: "PEAKCONF",
@@ -66,7 +66,7 @@ export const PEAK_FEATURE_DEFAULT: PeakFeatureContent = {
   visit: "Visit PEAKCONF",
   when: "March 31 – April 2, 2027",
   where: "Fontainebleau Las Vegas",
-  intro: "PEAKCONF unites the world's leading SportsTech founders, investors and sports executives for three days of curated networking, actionable insights and commercial opportunities.",
+  intro: "PEAKCONF brings the global sports innovation ecosystem together in Las Vegas. Discover emerging technologies, forge commercial partnerships and build relationships through three days of curated networking and industry-leading content.",
   stats: [
     { value: "2000+", label: "Attendees" },
     { value: "400+", label: "Sports execs" },
@@ -94,7 +94,7 @@ export const PEAK_FEATURE_DEFAULT: PeakFeatureContent = {
       title: "Unlock your next stage of growth.",
       body: "Build relationships with major sports organizations, get in front of active investors and accelerate your path to commercial partnerships and funding.",
       points: [
-        "Capital Huddles: Curated 1-to-1 meetings with founders",
+        "Capital Huddles: Curated 1-to-1 meetings with investors",
         "Investor Office hours & Founders-Only Meetup",
         "Opportunities to pitch, exhibit and connect with sports buyers",
       ],
@@ -107,9 +107,9 @@ export const PEAK_FEATURE_DEFAULT: PeakFeatureContent = {
       title: "Find your next competitive edge.",
       body: "Discover what's being tested, adopted and scaled across sport. Explore technologies that drive revenue, engage fans, elevate performance and streamline operations.",
       points: [
-        "Invite-only Sports Executive Summit",
+        "Invite-only AI Executive Summit",
         "Solution Huddles: Curated 1-to-1 meetings with solution providers",
-        "Explore innovations from 150+ exhibitors",
+        "Experience live demos from 150+ exhibitors",
       ],
       image: { src: `${A}/peakconf-expo.jpg`, alt: "An exhibitor demonstrating a head-scanning device on the PEAKCONF expo floor", position: "center 30%" },
       quote: "It's been key for us to have the pulse on where the industry is moving.",
@@ -123,15 +123,15 @@ export const PEAK_FEATURE_DEFAULT: PeakFeatureContent = {
     { name: "RedBird Capital Partners", src: `${A}/redbird-logo.png`, href: "https://www.redbirdcap.com/" },
     { name: "WNBA", src: `${A}/wnba-logo.png`, href: "https://www.wnba.com/" },
     { name: "Hudl", src: `${A}/hudl-logo.png`, href: "https://www.hudl.com/" },
-    { name: "Bundesliga", src: `${A}/bundesliga-logo.png`, href: "https://www.bundesliga.com/" },
+    { name: "NHLPA", src: `${A}/nhlpa-logo.png`, href: "https://www.nhlpa.com/" },
     { name: "New York Liberty", src: `${A}/ny-liberty-logo.png`, href: "https://liberty.wnba.com/" },
   ],
   cta: {
-    title: "Three days. The entire sports innovation ecosystem.",
-    subtitle: "Build the relationships that will shape your next 12 months in sports.",
+    title: "Three months of business in three days",
+    subtitle: "Meet your next customer, investor or technology partner in Las Vegas.",
     codeLabel: "Claim $100 discount with code:",
     code: "STXREPORT",
-    button: "Secure your PEAKCONF 2027 pass",
+    button: "Claim $100 off now",
     url: PEAK_URL,
     note: "Eligible sports executives can access up to 100% funded passes.",
     site: "peakconf.com",

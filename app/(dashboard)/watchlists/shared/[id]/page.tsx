@@ -8,7 +8,7 @@ import { ArrowUpLeft, LogOut } from 'lucide-react';
 import { Action, Empty, Loading, Screen, SectionHeader } from '@/components/atlas';
 import { CompanyTable } from '@/components/features/market/market-companies';
 import { useSavedCompanyIds } from '@/components/features/watchlists/use-company-watchlists';
-import { LIMIT as DEALFLOW_LIMIT, RaiseCard } from '@/components/scout/deal-flow';
+import { SAVED_LIMIT as DEALFLOW_LIMIT, RaiseCard } from '@/components/scout/deal-flow';
 import type { DealRow } from '@/components/scout/deal-types';
 import { getUserType, useCanSeeFundraising, useUserProfile } from '@/hooks/use-user-profile';
 import { apiRequest } from '@/lib/query-client';

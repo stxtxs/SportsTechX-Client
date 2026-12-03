@@ -19,6 +19,8 @@ import type { PartnerFeatureContent } from "../benchmark26/gp-bullhound-content"
 import { lockedNow } from "../locked-part";
 import { ReportAbout, ReportMethodologyNote, ReportCredits } from "../report-kit/report-endmatter";
 import "./gstvcr26-partner.css";
+import { PeakFeature } from "./peak-feature";
+import type { PeakFeatureContent } from "./peak-feature-content";
 import { GSTVCR26_PART_ORDER, GSTVCR26_HIDDEN_PARTS } from './content-defaults';
 import type { TrendDeepDive } from './trend-content';
 import { TrendDeepDiveBody, fxText } from './trend-deep-dive';
@@ -2681,6 +2683,14 @@ function ReportBody({ slug, content, preview, lockedParts }: {
       </div>
       </div>
 
+    </>),
+    peakConf: (<>
+      {/* ── PEAKCONF PARTNER FEATURE (their one-pager, in the GP Bullhound panel) ── */}
+      <div style={{ maxWidth: 1280, margin: "0 auto", padding: isMobile ? "0 16px" : "0 40px" }}>
+        <div className="stx-report gstvcr26-partner">
+          {ov?.peakConf && <PeakFeature id="partner-peakconf" light={!isDark || isPdf} content={ov.peakConf as PeakFeatureContent} />}
+        </div>
+      </div>
     </>),
     gpBullhound: (<>
       {/* ── GP BULLHOUND PARTNER FEATURE (same component and copy as the VC Benchmark report) ── */}

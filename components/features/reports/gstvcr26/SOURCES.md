@@ -72,10 +72,10 @@ Research inputs:
 | iFit | $3.0B | Last round Feb 2022 | https://insider.fitt.co/ifit-adds-355m-in-funding-amid-layoffs-leadership-shakeup/ |
 | Technogym | $2.9B | Market cap EUR 2.59B, 9 Oct 2026 | https://www.doveinvestire.com/mercato-azionario/azioni-technogym-calo-opportunita-value-trap/ |
 | PrizePicks | $2.5B | Allwyn bought 62.3% for $1.53B, closed Jan 2026 | https://sbcamericas.com/2026/01/16/allwyn-closes-deal-stake-in-prizepicks/ |
-| eGym | $2.5B | Valued ~$2.5B in the Playlist merger, closed Mar 2026 | https://www.munich-startup.de/en/news/egym-and-playlist-merge |
+| eGym | $7.5B | Playlist merger valued the combined group at $7.5B, closed Mar 2026 | https://us.egym.com/en-us/playlist-egym-announce-merger |
 | Peloton | $2.4B | Market cap, 6 Nov 2026 | https://www.foxbusiness.com/quote?stockTicker=PTON |
 | Wellhub (formerly Gympass) | $2.4B | Last round Aug 2023 | https://www.cbinsights.com/company/gympass/financials |
-| Strava | $2.2B | May 2025 round; filed confidentially for IPO, Jan 2026 | https://forgeglobal.com/insights/strava-upcoming-ipo-news/ |
+| Strava | $3.2B | Employee tender led by Durable and Sequoia, Dec 2026 | https://press.strava.com/articles/strava-reaches-a-quarter-billion-users-and-3-2b-valuation |
 | Basic-Fit | $2.2B | Market cap, 28 Oct 2026 | https://multiples.vc/public-comps/basic-fit-valuation-multiples |
 | Pure Gym | $2.0B | KKR stake, Feb 2025 | https://frontofficesports.com/kkr-buys-396m-stake-in-puregym |
 | theScore | $2.0B | Penn subsidiary since 2021; no standalone mark | https://www.ingame.com/penn-ends-espn-bet-deal/ |

@@ -160,7 +160,7 @@ interface Props {
   isMobile?: boolean;
 }
 
-export default function SectorDrilldownChart({ data, theme, brandColors, sectorColors, sectorSecondaryColors, sectorLabels, formatValue, dealLabel, isPdf = false, drill = true, isMobile = false }: Props) {
+export default function SectorDrilldownChart({ data, theme, brandColors, sectorColors, sectorSecondaryColors, sectorLabels, formatValue, dealLabel, isPdf = false, drill = true, isMobile = false, frameworkLabel = 'Understand the Framework →' }: Props & { frameworkLabel?: string }) {
   const fmtVal = formatValue ?? fmt;
   const secLabel = dealLabel ?? 'deals';
   const hierarchy = buildHierarchy(data);
@@ -289,7 +289,7 @@ export default function SectorDrilldownChart({ data, theme, brandColors, sectorC
       })}
 
       <div style={{ marginTop: 14, fontSize: 12, color: theme.textMuted, display: 'flex', gap: 20, flexWrap: 'wrap' }}>
-        <a href="https://www.atlas.sportstechx.com/framework" target="_blank" rel="noopener noreferrer" style={{ color: brandColors.pink, textDecoration: "none" }}>Understand the Framework →</a>
+        <a href="https://www.atlas.sportstechx.com/framework" target="_blank" rel="noopener noreferrer" style={{ color: brandColors.pink, textDecoration: "none" }}>{frameworkLabel}</a>
       </div>
     </div>
   );

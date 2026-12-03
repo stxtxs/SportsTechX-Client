@@ -37,7 +37,7 @@ const DOWN = BRAND.pink;
 const STATUS_COLORS = { private: BRAND.darkTitle, public: BRAND.tealBright, owned: BRAND.lightBlue } as const;
 const MODEL_COLORS = { B2C: BRAND.b2c, B2B: BRAND.b2b, B2B2C: BRAND.slate } as const;
 
-export interface UnicornsCopy { eyebrow: string; title: string; intro: string }
+export interface UnicornsCopy { eyebrow: string; title: string; intro: string; changesTitle?: string }
 
 const eyebrow = (text: string, color: string = BRAND.teal): React.ReactNode => (
   <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: 3, color, textTransform: "uppercase", marginBottom: 14 }}>{text}</div>
@@ -307,7 +307,7 @@ export function UnicornsSection({ copy, t, isDark, isMobile, isPdf }: { copy: Un
             style={{ display: "flex", alignItems: "center", gap: 16, cursor: isPdf ? "default" : "pointer" }}
           >
             <div style={{ flex: 1, minWidth: 0 }}>
-              <h3 style={{ fontFamily: DISPLAY, fontSize: "clamp(26px,3vw,40px)", lineHeight: 1, color: t.titleColor, margin: 0 }}>Who joined, who left and who is next</h3>
+              <h3 style={{ fontFamily: DISPLAY, fontSize: "clamp(26px,3vw,40px)", lineHeight: 1, color: t.titleColor, margin: 0 }}>{copy.changesTitle || "Who joined, who left and who is next"}</h3>
               <p style={{ fontSize: 14, lineHeight: 1.6, color: t.textMuted, margin: "8px 0 0" }}>
                 {full
                   ? `${list.joined?.length ?? 0} joined, ${list.added?.length ?? 0} added to coverage, ${list.left?.length ?? 0} left, ${list.cusp?.length ?? 0} on the cusp of $1B and ${list.others?.length ?? 0} other valuations.`

@@ -11,7 +11,7 @@
  * (which is why they are never fetched for Explore here, as a 402 opens the
  * global upgrade modal), and ranked lists come back cut to the free top 10.
  */
-import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { Fragment, createContext, useContext, type CSSProperties, type ReactNode } from "react";
 import { getUserType, useUserProfile, type UserType } from "@/hooks/use-user-profile";
 import { BRAND } from "./brand";
 import { GSTVCR26_GATED_BLOCKS, type Gstvcr26GatedBlock } from "./content-defaults";
@@ -82,6 +82,9 @@ export function TierGate({ block, bypass, header, t, isMobile, open = true, chil
  * Locked state: blurred placeholder rows (no real content is in the page) under
  * one call to action. Also used on its own for a gated part inside a free block.
  */
+/** Lock-card messages from the report document (`content.gateMessages`); the code copy is the fallback. */
+export const GateMessages = createContext<Partial<Record<Gstvcr26GatedBlock, string>>>({});
+
 export function GateCard({ block, t, isMobile, compact = false, style, rows = 5 }: {
   block: Gstvcr26GatedBlock;
   t: Theme;
@@ -93,6 +96,7 @@ export function GateCard({ block, t, isMobile, compact = false, style, rows = 5 
   rows?: number;
 }) {
   const cfg = GSTVCR26_GATED_BLOCKS[block];
+  const message = useContext(GateMessages)[block] || cfg.message;
   const tight = isMobile || compact;
   return (
     <div role="note" style={{ ...style, marginTop: style?.marginTop ?? 24, position: "relative", overflow: "hidden", background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6, minHeight: tight ? 300 : 260 }}>
@@ -107,7 +111,7 @@ export function GateCard({ block, t, isMobile, compact = false, style, rows = 5 
       </div>
       <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: tight ? 12 : 24 }}>
         <div style={{ maxWidth: 560, textAlign: "center", background: t.bgCard, border: `1px solid ${t.border}`, borderTop: `3px solid ${BRAND.pink}`, borderRadius: 6, padding: tight ? "18px 16px" : "24px 28px", boxShadow: "0 8px 30px rgba(0,0,0,0.08)" }}>
-          <p style={{ fontSize: 15, lineHeight: 1.6, color: t.text, margin: 0 }}>{cfg.message}</p>
+          <p style={{ fontSize: 15, lineHeight: 1.6, color: t.text, margin: 0 }}>{message}</p>
           <p style={{ fontSize: 15, lineHeight: 1.6, color: t.text, margin: "8px 0 16px" }}>
             Available only with{" "}
             {cfg.tiers.map((x, i) => (

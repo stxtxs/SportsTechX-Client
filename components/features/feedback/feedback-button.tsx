@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type ClipboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ClipboardEvent, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { toast } from 'sonner';
 import { ImagePlus, MessageSquarePlus, X } from 'lucide-react';
-import { Button, Card, Field, Input, Select, Textarea, cx, isSection } from '@/components/atlas';
+import { Button, Field, Input, Select, Textarea, cx, isSection } from '@/components/atlas';
 import { useNav } from '@/hooks/use-nav';
 import { Modal } from '@/components/atlas/patterns/modal';
 import { apiRequest } from '@/lib/query-client';
@@ -63,7 +63,20 @@ function usePageOptions() {
 
 /** /feedback: the form as a page, not a modal. */
 export function FeedbackPage() {
-	return <FeedbackForm asPage />;
+	return <div className="atlas-fb-page"><FeedbackForm asPage /></div>;
+}
+
+/** The modal's look, in the page instead of over it. */
+function Panel({ title, sub, children, footer }: { title: string; sub?: string; children: ReactNode; footer: ReactNode }) {
+	return (
+		<section className="atlas-fb__panel">
+			<div className="atlas-fb__icon"><MessageSquarePlus size={16} aria-hidden="true" /></div>
+			<h1 className="atlas-fb__title">{title}</h1>
+			{sub && <p className="atlas-fb__sub">{sub}</p>}
+			{children}
+			<div className="atlas-fb__actions">{footer}</div>
+		</section>
+	);
 }
 
 function FeedbackForm({ onClose, asPage = false }: { onClose?: () => void; asPage?: boolean }) {
@@ -142,11 +155,10 @@ function FeedbackForm({ onClose, asPage = false }: { onClose?: () => void; asPag
 
 	if (sent && asPage) {
 		return (
-			<Card>
-				<h2 className="atlas-fb__title">Thanks — we’ve got it</h2>
+			<Panel title="Thanks — we’ve got it"
+				footer={<Button onClick={() => { setSent(false); setTitle(''); setDescription(''); setSteps(''); setSeverity(''); setPage(''); shots.forEach((s) => URL.revokeObjectURL(s.url)); setShots([]); }}>Send another</Button>}>
 				<p className="atlas-fb__lead">The team will look at it. If it’s a bug we can confirm, you may receive STX credits as a thank-you — we’ll let you know in your notifications.</p>
-				<div className="atlas-fb__actions"><Button onClick={() => { setSent(false); setTitle(''); setDescription(''); setSteps(''); setSeverity(''); setPage(''); shots.forEach((s) => URL.revokeObjectURL(s.url)); setShots([]); }}>Send another</Button></div>
-			</Card>
+			</Panel>
 		);
 	}
 	if (sent) {
@@ -221,10 +233,7 @@ function FeedbackForm({ onClose, asPage = false }: { onClose?: () => void; asPag
 
 	if (asPage) {
 		return (
-			<Card>
-				{body}
-				<div className="atlas-fb__actions">{send}</div>
-			</Card>
+			<Panel title="Send feedback" sub="Report a bug, share feedback, request a feature or suggest an improvement." footer={send}>{body}</Panel>
 		);
 	}
 	return (

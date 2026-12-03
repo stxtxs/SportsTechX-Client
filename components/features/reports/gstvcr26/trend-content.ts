@@ -93,16 +93,16 @@ const FULL_STACK: TrendDeepDive = {
     "Outside prediction markets, equity funding fell 39%, while M&A value passed all of 2025 by October. Founders raised as often as before, but the biggest cheques shrank, and a sale to a platform became the realistic exit.",
   category: "All sectors · Funding and M&A",
   stat: "−39%",
-  statLabel: "equity funding outside prediction markets, Jan–Oct 2026 vs 2025, while M&A value rose to $4.9B",
+  statLabel: "equity funding outside prediction markets, Jan–Oct 2026 vs 2025, while M&A value rose to $4.2B",
   highlights: [
     { num: "−39%", label: "Equity funding outside prediction markets, Jan–Oct 2026 vs 2025 (−1% including them)", icon: "down" },
-    { num: "1.7x", label: "M&A value, Jan–Oct 2026 vs 2025", icon: "ma" },
+    { num: "1.5x", label: "M&A value, Jan–Oct 2026 vs 2025", icon: "ma" },
   ],
   icon: "merge",
   figures: [
     { value: "−39%", label: "Equity funding outside prediction markets, Jan–Oct 2026 vs 2025" },
-    { value: "$4.9B", label: "M&A value, Jan–Oct 2026, 1.7x all of 2025" },
-    { value: "82%", label: "of 2026 acquisitions were made by sports tech companies" },
+    { value: "$4.2B", label: "M&A value, Jan–Oct 2026, 1.5x all of 2025" },
+    { value: "68%", label: "of 2026 acquisitions were made by sports tech companies" },
     { value: "15", label: "Teamworks acquisitions since 2022, the most of any buyer" },
   ],
   happening: [
@@ -117,11 +117,11 @@ const FULL_STACK: TrendDeepDive = {
       note: "SportsTechX database. Acquisitions where the buyer or the company bought is a sports tech company; share where the buyer is. 2026 = January to October.",
       unit: "pct",
       items: [
-        { label: "2022", value: 59 },
-        { label: "2023", value: 81 },
+        { label: "2022", value: 58 },
+        { label: "2023", value: 77 },
         { label: "2024", value: 66 },
-        { label: "2025", value: 86 },
-        { label: "2026", value: 82, highlight: true },
+        { label: "2025", value: 84 },
+        { label: "2026", value: 68, highlight: true },
       ],
     },
     {
@@ -145,12 +145,12 @@ const FULL_STACK: TrendDeepDive = {
       items: [
         { label: "IG Group / Underdog", value: 1300, display: "$1.3B", highlight: true },
         { label: "Genius Sports / Legend", value: 1200, display: "$1.2B" },
-        { label: "Playlist + eGym", value: 785 },
         { label: "Versant / Full Swing Golf", value: 530 },
         { label: "Bilt / Lava", value: 300 },
         { label: "Starman Optical / GoPro", value: 285 },
         { label: "Tabcorp / Betmakers", value: 178.9 },
         { label: "Teamworks / Atrium Sports", value: 170 },
+        { label: "Nazara / Best Play", value: 88.4 },
       ],
     },
   ],
@@ -177,7 +177,7 @@ const FULL_STACK: TrendDeepDive = {
     "Returns now come from capital efficiency and timing. Likely targets: tracking, event-data, scouting and athlete-management tools in Europe and Asia-Pacific.",
   ],
   risks:
-    "Buyers' shares can punish big deals: Genius Sports fell 27% after announcing Legend. 42 of 56 acquisitions and 74 of 211 funding rounds (including prediction markets) in 2026 (Jan–Oct) have no published value, so totals rest on the deals that do.",
+    "Buyers' shares can punish big deals: Genius Sports fell 27% after announcing Legend. 44 of 57 acquisitions and 74 of 211 funding rounds (including prediction markets) in 2026 (Jan–Oct) have no published value, so totals rest on the deals that do.",
   narrative:
     "In 2025 acquirers were assembling platforms. In 2026 they became the exit. For a sport-specific data tool, the buyer list is short, and the price depends on how hard the data is to recreate.",
   sources: [

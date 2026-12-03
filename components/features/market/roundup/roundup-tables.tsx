@@ -14,6 +14,13 @@ import { fmtM } from './roundup-format';
 
 const PAGE = 200;
 
+/** GET /api/market/roundup/top: Explore's 10 largest rounds / M&A deals, latest month only. */
+interface RoundupTop { limit: number; rounds: Deal[]; rounds_locked: boolean; ma: AcqRow[]; ma_locked: boolean }
+/** Explore only (both tables share one request); paid tiers read the full lists. */
+function useRoundupTop(year: number, month: number, canSeeDeals: boolean | undefined) {
+	return useSWR<RoundupTop>(canSeeDeals === false ? qk.market.roundupTop({ year, month }) : null);
+}
+
 /** Subset of /api/acquisitions the M&A table reads. */
 interface AcqRow {
 	id: string; amount_usd: number | string | null;
@@ -43,12 +50,17 @@ function monthRange(year: number, month: number) {
 /** IH "Funding Rounds": every round of the month, largest first. */
 export function FundingRoundsTable({ year, month }: { year: number; month: number }) {
 	const { from, to } = monthRange(year, month);
-	// The month's totals and charts are free; the rounds themselves are Raise / Scout data.
+	// The month's totals and charts are free. Rounds are Raise / Scout data; Explore sees the latest
+	// month's 10 largest (Rohn, 30 Nov: the Monthly Roundup is available on Explore).
 	const canSeeDeals = useCanSeeDeals();
-	const { data, isLoading } = useSWR<Deal[]>(canSeeDeals ? ['roundup:all-rounds', from, to] : null, () => fetchAllDeals(from, to));
+	const full = useSWR<Deal[]>(canSeeDeals ? ['roundup:all-rounds', from, to] : null, () => fetchAllDeals(from, to));
+	const top = useRoundupTop(year, month, canSeeDeals);
+	const explore = canSeeDeals === false;
+	const data = explore ? top.data?.rounds : full.data;
+	const isLoading = canSeeDeals === undefined || (explore ? top.isLoading : full.isLoading);
 	return (
-		<Shell title="Funding Rounds" subtitle="All funding rounds for the selected month, sorted by amount">
-			{canSeeDeals === false ? <InlineLocked what="The month's funding rounds" /> : isLoading || canSeeDeals === undefined ? <Loading /> : !data?.length ? <Empty /> : (
+		<Shell title="Funding Rounds" subtitle={explore ? 'The 10 largest funding rounds of the month' : 'All funding rounds for the selected month, sorted by amount'}>
+			{explore && top.data?.rounds_locked ? <InlineLocked what="Funding rounds for earlier months" /> : isLoading ? <Loading /> : !data?.length ? <Empty /> : (
 				<div className="atlas-table">
 					<Head cols={['Location', 'Round']} />
 					{data.map((d, i) => (
@@ -61,6 +73,7 @@ export function FundingRoundsTable({ year, month }: { year: number; month: numbe
 					))}
 				</div>
 			)}
+			{explore && !top.data?.rounds_locked && data && data.length >= (top.data?.limit ?? 10) && <InlineLocked what="All of the month's funding rounds" />}
 		</Shell>
 	);
 }
@@ -69,11 +82,14 @@ export function FundingRoundsTable({ year, month }: { year: number; month: numbe
 export function MaDealsTable({ year, month }: { year: number; month: number }) {
 	const { from, to } = monthRange(year, month);
 	const canSeeDeals = useCanSeeDeals();
-	const { data, isLoading } = useSWR<{ data: AcqRow[] }>(canSeeDeals ? qk.acquisitions.list({ from, to, sort: '-amount_usd', limit: 50 }) : null);
-	const rows = data?.data ?? [];
+	const full = useSWR<{ data: AcqRow[] }>(canSeeDeals ? qk.acquisitions.list({ from, to, sort: '-amount_usd', limit: 50 }) : null);
+	const top = useRoundupTop(year, month, canSeeDeals);
+	const explore = canSeeDeals === false;
+	const rows = (explore ? top.data?.ma : full.data?.data) ?? [];
+	const isLoading = canSeeDeals === undefined || (explore ? top.isLoading : full.isLoading);
 	return (
-		<Shell title="M&A - Disclosed & Undisclosed">
-			{canSeeDeals === false ? <InlineLocked what="The month's M&A deals" /> : isLoading || canSeeDeals === undefined ? <Loading /> : !rows.length ? <Empty /> : (
+		<Shell title="M&A - Disclosed & Undisclosed" subtitle={explore ? 'The 10 largest M&A deals of the month' : undefined}>
+			{explore && top.data?.ma_locked ? <InlineLocked what="M&A deals for earlier months" /> : isLoading ? <Loading /> : !rows.length ? <Empty /> : (
 				<div className="atlas-table">
 					<Head cols={['Location', 'Acquirer', 'Location']} nameLabel="Acquiree" />
 					{rows.map((a, i) => (
@@ -87,6 +103,7 @@ export function MaDealsTable({ year, month }: { year: number; month: number }) {
 					))}
 				</div>
 			)}
+			{explore && !top.data?.ma_locked && rows.length >= (top.data?.limit ?? 10) && <InlineLocked what="All of the month's M&A deals" />}
 		</Shell>
 	);
 }

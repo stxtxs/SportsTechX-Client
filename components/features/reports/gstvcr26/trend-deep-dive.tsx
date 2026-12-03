@@ -13,7 +13,7 @@ import { convert } from "@/lib/currency";
 import type { TrendChart, TrendDeepDive, TrendShareChart } from "./trend-content";
 
 /** "{{EUR 78 2025}}" → the amount in the report's currency at that year's average rate ("€78.0M" / "$88.1M"). */
-const fxText = (s: string): string =>
+export const fxText = (s: string): string =>
   s.replace(/\{\{(USD|EUR) ([\d.]+) (\d{4})\}\}/g, (_, cur: string, m: string, y: string) => money(convert(Number(m), cur, reportCurrency(), Number(y))));
 
 type TrendTheme = { bg: string; bgSec: string; bgCard: string; text: string; textMuted: string; border: string; titleColor: string };

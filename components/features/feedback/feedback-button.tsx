@@ -156,7 +156,7 @@ function FeedbackForm({ onClose, asPage = false }: { onClose?: () => void; asPag
 	if (sent && asPage) {
 		return (
 			<Panel title="Thanks — we’ve got it"
-				footer={<Button onClick={() => { setSent(false); setTitle(''); setDescription(''); setSteps(''); setSeverity(''); setPage(''); shots.forEach((s) => URL.revokeObjectURL(s.url)); setShots([]); }}>Send another</Button>}>
+				footer={<Button onClick={() => { setSent(false); setKind('bug'); setTitle(''); setDescription(''); setSteps(''); setSeverity(''); setPage(''); shots.forEach((s) => URL.revokeObjectURL(s.url)); setShots([]); }}>Send another</Button>}>
 				<p className="atlas-fb__lead">The team will look at it. If it’s a bug we can confirm, you may receive STX credits as a thank-you — we’ll let you know in your notifications.</p>
 			</Panel>
 		);

@@ -51,6 +51,10 @@ export const PUBLIC_PATHS = [
   '/listing', // /listing/[token] — a founder confirms a Verified Raise listing SportsTechX started
   '/intro', // /intro/[token] — a founder accepts or declines a Deal Flow introduction from the email link
   '/company', // /company/[slug] — public search-engine page for one company (full profile: /companies/[slug], private)
+  // Singular / neutral on purpose: '/investors', '/programs' and '/events' are PRIVATE_PREFIXES,
+  // and robots.ts disallows them as raw prefixes, which '/investor/x' and '/ecosystem/x' do not match.
+  '/investor', // /investor/[slug] — public search-engine page for one investor (full profile: /investors/[slug], private)
+  '/ecosystem', // /ecosystem/[slug] — public page for one program or event (full: /programs, /events drawers, private)
 ] as const;
 
 export function isPublicPath(pathname: string): boolean {

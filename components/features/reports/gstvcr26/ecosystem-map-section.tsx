@@ -178,10 +178,12 @@ export default function EcosystemMapSection({
   eyebrow = "Ecosystem",
   title = "THE GLOBAL\nECOSYSTEM MAP",
   intro,
+  ctaTitle = "Discover the Full Ecosystem",
+  ctaFallback = "Investors, initiatives and programmes on Atlas",
 }: {
   t: Theme; isDark: boolean; isMobile?: boolean;
   /* Optional label overrides so other reports can frame the same map in their own context */
-  eyebrow?: string; title?: string; intro?: string;
+  eyebrow?: string; title?: string; intro?: string; ctaTitle?: string; ctaFallback?: string;
 }) {
   const { data: liveData, error: loadError, isLoading } = useSWR<EcoData>(ECOMAP_KEY);
   const data: EcoData = liveData ?? EMPTY_DATA;
@@ -558,9 +560,9 @@ export default function EcosystemMapSection({
             <img src="/landing/atlas-wordmark-white.svg" alt="Atlas" style={{ width: isMobile ? 120 : 160, opacity: 0.9, objectFit: "contain" }} />
           </a>
           <div style={{ position: "relative", zIndex: 1, textAlign: isMobile ? "center" : "left" }}>
-            <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 26, color: "#fff", lineHeight: 1.2, marginBottom: 4 }}>Discover the Full Ecosystem</div>
+            <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: isMobile ? 20 : 26, color: "#fff", lineHeight: 1.2, marginBottom: 4 }}>{ctaTitle}</div>
             <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: isMobile ? 12 : 12, color: "rgba(255,255,255,0.6)", letterSpacing: 0.5 }}>
-              {liveData ? `${tabCount("investors")} investors, ${tabCount("initiatives")} initiatives and ${tabCount("programs")} programmes on Atlas` : "Investors, initiatives and programmes on Atlas"}
+              {liveData ? `${tabCount("investors")} investors, ${tabCount("initiatives")} initiatives and ${tabCount("programs")} programmes on Atlas` : ctaFallback}
             </div>
           </div>
           <a href="https://www.atlas.sportstechx.com/investors" target="_blank" rel="noopener noreferrer" style={{

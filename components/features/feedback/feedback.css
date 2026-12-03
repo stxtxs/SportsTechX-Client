@@ -29,6 +29,18 @@
 .atlas .atlas-fb__add:hover { color: var(--a-ink); border-color: var(--a-ink); }
 .atlas .atlas-fb__hint { margin: 6px 0 0; font-size: 12px; color: var(--a-faint); }
 
-/* /feedback page version. */
-.atlas .atlas-fb__title { margin: 0 0 8px; font-size: 18px; color: var(--a-ink); }
-.atlas .atlas-fb__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+/* /feedback: the modal's panel, static in the page (styles mirror components/atlas/patterns/modal.tsx). */
+.atlas .atlas-fb-page { display: flex; justify-content: center; padding: 40px 16px 64px; }
+.atlas .atlas-fb__panel {
+	width: min(100%, 560px); background: var(--a-surface); border: 1px solid var(--a-border);
+	border-radius: var(--a-radius); padding: 26px 28px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); color: var(--a-ink);
+}
+.atlas .atlas-fb__icon {
+	width: 40px; height: 40px; display: grid; place-items: center; margin-bottom: 14px;
+	border-radius: var(--a-radius-sm); background: var(--a-navy-soft); color: var(--a-navy);
+}
+.atlas .atlas-fb__title { margin: 0; font-family: var(--a-font); font-size: 19px; font-weight: 700; color: var(--a-ink); }
+.atlas .atlas-fb__sub { margin: 8px 0 18px; font-size: 13px; line-height: 1.55; color: var(--a-muted); }
+.atlas .atlas-fb__panel .atlas-fb__lead { margin-top: 10px; }
+.atlas .atlas-fb__actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+@media (max-width: 640px) { .atlas .atlas-fb-page { padding: 16px 0 40px; } .atlas .atlas-fb__panel { padding: 20px 18px; } }

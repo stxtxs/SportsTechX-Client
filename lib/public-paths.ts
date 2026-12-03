@@ -102,8 +102,8 @@ export const PRIVATE_PREFIXES = [
   '/recently-funded', '/recommended', '/reports', '/resources', '/roundup', '/settings',
   '/signals', '/strategy', '/verify', '/watchlists',
   // Not in ROUTES: the integration docs and the verified-company report
-  // (reached from an email, not the sidebar).
-  '/docs', '/verified-reports',
+  // (reached from an email, not the sidebar), and the shareable feedback form.
+  '/docs', '/verified-reports', '/feedback',
 ] as const;
 
 export function isPrivatePath(pathname: string): boolean {

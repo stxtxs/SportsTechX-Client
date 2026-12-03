@@ -50,6 +50,7 @@ export const PUBLIC_PATHS = [
   '/w', // /w/[token] — public read-only shared watchlist pages
   '/listing', // /listing/[token] — a founder confirms a Verified Raise listing SportsTechX started
   '/intro', // /intro/[token] — a founder accepts or declines a Deal Flow introduction from the email link
+  '/company', // /company/[slug] — public search-engine page for one company (full profile: /companies/[slug], private)
 ] as const;
 
 export function isPublicPath(pathname: string): boolean {

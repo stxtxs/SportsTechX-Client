@@ -18,6 +18,10 @@ export const REPORT_TEMPLATES: Record<string, { Component: ComponentType<Templat
 		Component: dynamic(() => import('./gster26/report-gster26'), { ssr: false, loading: bg('#0c0f1a') }) as ComponentType<TemplateProps>,
 		background: '#0c0f1a',
 	},
+	gstvcr26: {
+		Component: dynamic(() => import('./gstvcr26/report-gstvcr26'), { ssr: false, loading: bg('#0c0f1a') }) as ComponentType<TemplateProps>,
+		background: '#0c0f1a',
+	},
 	ftabr26: {
 		Component: dynamic(() => import('./ftabr26/report-ftabr26'), { ssr: false, loading: bg('#2d3b49') }) as ComponentType<TemplateProps>,
 		background: '#2d3b49',

@@ -55,7 +55,7 @@ import { ReportNav } from "../report-nav";
 import { dataInFullCaptions } from "./captions";
 import { companyLogoSrc, websiteHref } from "./logos";
 import { SubSectorSnapshotSection } from "./sub-sector-snapshot";
-import { GateCard, ProductMark, TierGate, useGstvcr26BlockAccess, useGstvcr26PaidAccess } from "./tier-gate";
+import { GateCard, GateMessages, ProductMark, TierGate, useGstvcr26BlockAccess, useGstvcr26PaidAccess } from "./tier-gate";
 import { DealSizeBandsSection } from "./deal-size-bands";
 import { toReportSectorKeys } from "./sector-keys";
 import { renameSectorLabels } from "./sector-labels";
@@ -982,6 +982,7 @@ function ReportBody({ slug, content, preview, lockedParts }: {
   const CREDITS = block("credits", {});
   const ECOMAP = block("ecomap", {});
   const UNICORNS_HEADER = block("unicornsHeader", {});
+  const GATE_MESSAGES = block<Record<string, string>>("gateMessages", {});
   const TREND_DEEP_DIVES = block("trendDeepDives", []);
   const isPdf = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("pdf") === "true";
   const { user, sessionValid, loading: authLoading } = useAuthSession();
@@ -2552,7 +2553,7 @@ function ReportBody({ slug, content, preview, lockedParts }: {
       {/* ── ECOSYSTEM MAP: INVESTORS, INNOVATION & PROGRAMS ──────────────── */}
       <div id="ecomap">
         <Suspense fallback={<div style={{ height: 500, background: t.bg, display: "flex", alignItems: "center", justifyContent: "center" }}><span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: t.textMuted, letterSpacing: 2 }}>LOADING ECOSYSTEM MAP…</span></div>}>
-          <EcosystemMapSection t={t} isDark={isDark} isMobile={isMobile} eyebrow={ECOMAP.eyebrow} title={ECOMAP.title} intro={ECOMAP.intro || undefined} />
+          <EcosystemMapSection t={t} isDark={isDark} isMobile={isMobile} eyebrow={ECOMAP.eyebrow} title={ECOMAP.title} intro={ECOMAP.intro || undefined} ctaTitle={ECOMAP.ctaTitle || undefined} ctaFallback={ECOMAP.ctaFallback || undefined} />
         </Suspense>
       </div>
 
@@ -2834,7 +2835,7 @@ function ReportBody({ slug, content, preview, lockedParts }: {
                 </p>
                 {bd && sectorMode !== "funding" ? (
                   <Suspense fallback={<div style={{ height: 260, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6 }} />}>
-                    <SectorBubbleChart
+                    <SectorBubbleChart frameworkLabel={DATA_HEADER.frameworkLink || undefined}
                       data={sectorRows.map(r => ({ sector: r.sector, sub_sector: null, sub_sub_sector: null, total_m: r.total_m, deals: r.deals }))}
                       drill={false}
                       theme={{ bg: t.bgSec, text: t.text, textMuted: t.textMuted, border: t.border, bgCard: t.bgCard, titleColor: t.titleColor }}
@@ -2848,7 +2849,7 @@ function ReportBody({ slug, content, preview, lockedParts }: {
                   </Suspense>
                 ) : data?.sectorDrilldown && data.sectorDrilldown.length > 0 ? (
                   <Suspense fallback={<div style={{ height: 460, background: t.bgCard, border: `1px solid ${t.border}`, borderRadius: 6 }} />}>
-                    <SectorBubbleChart
+                    <SectorBubbleChart frameworkLabel={DATA_HEADER.frameworkLink || undefined}
                       data={data.sectorDrilldown}
                       theme={{ bg: t.bgSec, text: t.text, textMuted: t.textMuted, border: t.border, bgCard: t.bgCard, titleColor: t.titleColor }}
                       brandColors={{ pink: BRAND.pink, teal: BRAND.teal, tealBright: BRAND.tealBright, navy: BRAND.navy, lightBlue: BRAND.lightBlue, slate: BRAND.slate }}
@@ -3089,6 +3090,7 @@ function ReportBody({ slug, content, preview, lockedParts }: {
   partOrder.splice(partOrder.includes("unicorns") ? partOrder.indexOf("unicorns") : partOrder.length, 0, "gpBullhound");
 
   return (
+    <GateMessages.Provider value={GATE_MESSAGES}>
     <div ref={reportContainerRef} data-report-root style={{ background: t.bg, color: t.text, fontFamily: "'new-frank','Open Sans',system-ui,sans-serif", overflowX: "clip", minHeight: "100vh", transition: "background 0.35s, color 0.35s" }}>
       {/* ── NAV (shared with every custom report — only the section links differ) ── */}
       <ReportNav ref={navRef}
@@ -3263,5 +3265,6 @@ function ReportBody({ slug, content, preview, lockedParts }: {
         />
       )}
     </div>
+    </GateMessages.Provider>
   );
 }

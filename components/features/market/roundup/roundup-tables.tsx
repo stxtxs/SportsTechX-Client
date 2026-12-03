@@ -58,9 +58,10 @@ export function FundingRoundsTable({ year, month }: { year: number; month: numbe
 	const explore = canSeeDeals === false;
 	const data = explore ? top.data?.rounds : full.data;
 	const isLoading = canSeeDeals === undefined || (explore ? top.isLoading : full.isLoading);
+	const failed = !!(explore ? top.error : full.error);
 	return (
 		<Shell title="Funding Rounds" subtitle={explore ? 'The 10 largest funding rounds of the month' : 'All funding rounds for the selected month, sorted by amount'}>
-			{explore && top.data?.rounds_locked ? <InlineLocked what="Funding rounds for earlier months" /> : isLoading ? <Loading /> : !data?.length ? <Empty /> : (
+			{explore && top.data?.rounds_locked ? <InlineLocked what="Funding rounds for earlier months" /> : isLoading ? <Loading /> : failed ? <Failed /> : !data?.length ? <Empty /> : (
 				<div className="atlas-table">
 					<Head cols={['Location', 'Round']} />
 					{data.map((d, i) => (
@@ -87,9 +88,10 @@ export function MaDealsTable({ year, month }: { year: number; month: number }) {
 	const explore = canSeeDeals === false;
 	const rows = (explore ? top.data?.ma : full.data?.data) ?? [];
 	const isLoading = canSeeDeals === undefined || (explore ? top.isLoading : full.isLoading);
+	const failed = !!(explore ? top.error : full.error);
 	return (
 		<Shell title="M&A - Disclosed & Undisclosed" subtitle={explore ? 'The 10 largest M&A deals of the month' : undefined}>
-			{explore && top.data?.ma_locked ? <InlineLocked what="M&A deals for earlier months" /> : isLoading ? <Loading /> : !rows.length ? <Empty /> : (
+			{explore && top.data?.ma_locked ? <InlineLocked what="M&A deals for earlier months" /> : isLoading ? <Loading /> : failed ? <Failed /> : !rows.length ? <Empty /> : (
 				<div className="atlas-table">
 					<Head cols={['Location', 'Acquirer', 'Location']} nameLabel="Acquiree" />
 					{rows.map((a, i) => (
@@ -119,6 +121,7 @@ function Shell({ title, subtitle, children }: { title: string; subtitle?: string
 }
 
 const Empty = () => <div style={{ fontSize: 13, color: 'var(--a-faint)', padding: '8px 0 20px' }}>No deals recorded for this month.</div>;
+const Failed = () => <div role="alert" style={{ fontSize: 13, color: 'var(--a-muted)', padding: '8px 0 20px' }}>Couldn&apos;t load this table. Please refresh the page.</div>;
 
 const COL_W = 150, WIDE_W = 190;
 function Head({ cols, nameLabel = 'Company' }: { cols: string[]; nameLabel?: string }) {

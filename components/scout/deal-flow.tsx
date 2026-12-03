@@ -42,12 +42,14 @@ export const dealHref = (id: string) => `${hrefOf('deal-flow')}/${id}`;
 const editHref = (id: string) => `${hrefOf('deal-flow-circle')}/share?draft=${id}`;
 
 /**
- * The list caps at 50 server-side and returns no total, so there is nothing to
- * page against. 50 live deals is far beyond anything the table holds; if that
- * ever changes this needs real paging rather than a bigger number.
+ * The list caps at 200 server-side and returns no total, so there is nothing to
+ * page against. Every actively raising company is a Verified Raise since 3 Dec 2026
+ * (87 then). ponytail: one fetch of up to 200; add real paging if live raises near that.
  */
 /** One page of Deal Flow; exported so other views share the same request. */
-export const LIMIT = 50;
+export const LIMIT = 200;
+/** Saved raises a watchlist shows, sent as ids (the server caps the id list at 50). */
+export const SAVED_LIMIT = 50;
 
 export function useDealFlow(tab: DealTab) {
 	return useSWR<{ data: DealRow[] }>(qk.scout.dealflow({ tab, limit: LIMIT }));
@@ -347,7 +349,7 @@ export function RaiseCard({ d, match }: { d: DealRow; match?: Match }) {
 				{companyLabel(d)}
 				{d.source === 'verified_raise' && <span className="scout-raise__tick" title="Verified by SportsTechX"><VerifiedBadge size={16} /></span>}
 			</h3>
-			<div className="scout-raise__round">{roundLabel(d.round_type) ?? 'Round'}{target ? ` · ${target} target` : ''}</div>
+			<div className="scout-raise__round">{roundLabel(d.round_type) ?? 'Actively raising'}{target ? ` · ${target} target` : ''}</div>
 			{/* Only drawn when both figures are known — a 0% bar would read as
 			    "nothing raised" rather than "not disclosed". */}
 			{pct !== null && <div className="scout-df-bar"><Progress pct={pct} /></div>}

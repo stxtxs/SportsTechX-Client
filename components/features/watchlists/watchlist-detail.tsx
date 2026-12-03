@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { Empty, FilterBar, Loading } from '@/components/atlas';
 import { hrefOf } from '@/lib/routes';
 import { useCompanyWatchlists, useWatchlistCompanies, removeFromWatchlist, useSavedCompanyIds, useWatchlistRaiseIds } from './use-company-watchlists';
-import { LIMIT as DEALFLOW_LIMIT, RaiseCard } from '@/components/scout/deal-flow';
+import { SAVED_LIMIT as DEALFLOW_LIMIT, RaiseCard } from '@/components/scout/deal-flow';
 import type { DealRow } from '@/components/scout/deal-types';
 import useSWR from 'swr';
 import { qk } from '@/lib/query-keys';

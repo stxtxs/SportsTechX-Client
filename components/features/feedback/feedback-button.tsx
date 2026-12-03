@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState, type ClipboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ClipboardEvent } from 'react';
 import { usePathname } from 'next/navigation';
 import { toast } from 'sonner';
 import { ImagePlus, MessageSquarePlus, X } from 'lucide-react';
-import { Button, Field, Input, Textarea, cx } from '@/components/atlas';
+import { Button, Card, Field, Input, Select, Textarea, cx, isSection } from '@/components/atlas';
+import { useNav } from '@/hooks/use-nav';
 import { Modal } from '@/components/atlas/patterns/modal';
 import { apiRequest } from '@/lib/query-client';
 import { getSupabaseBrowser } from '@/lib/supabase/client';
@@ -23,7 +24,8 @@ interface Shot { file: File; url: string }
  * The top bar's feedback entry point (every page, every plan): report a bug, send feedback,
  * ask for a feature or suggest an improvement, with up to five screenshots. Screenshots go
  * straight to private storage through one-time upload URLs; the report records the page and
- * the browser details so the team can reproduce it.
+ * the browser details so the team can reproduce it. The same form is a page at /feedback
+ * (a shareable link), where the page can't be detected, so the user picks it from a list.
  */
 export function FeedbackButton() {
 	const [open, setOpen] = useState(false);
@@ -32,13 +34,41 @@ export function FeedbackButton() {
 			<button type="button" className="atlas-navbar__iconbtn" aria-label="Report a bug or send feedback" title="Report a bug or send feedback" onClick={() => setOpen(true)}>
 				<MessageSquarePlus size={15} strokeWidth={1.75} aria-hidden="true" />
 			</button>
-			{open && <FeedbackModal onClose={() => setOpen(false)} />}
+			{open && <FeedbackForm onClose={() => setOpen(false)} />}
 		</>
 	);
 }
 
-function FeedbackModal({ onClose }: { onClose: () => void }) {
+/** Not about one screen: sent with no page. */
+const NO_PAGE = '-';
+
+/** The page list for /feedback: the viewer's own sidebar, grouped as it is there, plus account pages. */
+function usePageOptions() {
+	const { nav, accountPath } = useNav();
+	return useMemo(() => {
+		const groups: { label: string; options: [string, string][] }[] = [];
+		const top: [string, string][] = [];
+		for (const e of nav) {
+			if (isSection(e)) groups.push({ label: e.title, options: e.items.filter((i) => !i.soon).map((i) => [i.path, i.name]) });
+			else if (!e.soon) top.push([e.path, e.name]);
+		}
+		return [
+			{ label: 'General', options: top },
+			...groups,
+			{ label: 'Account', options: [[accountPath, 'Account & settings'], ['/billing', 'Subscription & billing'], ['/credits', 'STX credits']] as [string, string][] },
+			{ label: 'Other', options: [[NO_PAGE, 'Not about a specific page']] as [string, string][] },
+		].filter((g) => g.options.length);
+	}, [nav, accountPath]);
+}
+
+/** /feedback: the form as a page, not a modal. */
+export function FeedbackPage() {
+	return <FeedbackForm asPage />;
+}
+
+function FeedbackForm({ onClose, asPage = false }: { onClose?: () => void; asPage?: boolean }) {
 	const pathname = usePathname();
+	const pageOptions = usePageOptions();
 	const [kind, setKind] = useState<Kind>('bug');
 	const [severity, setSeverity] = useState('');
 	const [title, setTitle] = useState('');
@@ -51,7 +81,8 @@ function FeedbackModal({ onClose }: { onClose: () => void }) {
 	const fileRef = useRef<HTMLInputElement>(null);
 
 	// The page they were on, with its query (filters), editable in case the problem was elsewhere.
-	useEffect(() => { setPage(`${window.location.pathname}${window.location.search}`); }, [pathname]);
+	// On /feedback the user picks the page instead.
+	useEffect(() => { if (!asPage) setPage(`${window.location.pathname}${window.location.search}`); }, [pathname, asPage]);
 	// Free the previews when the form closes (a removed one is freed as it goes). Keyed on the
 	// latest list via a ref: an effect on `shots` would free the ones still on screen.
 	const shotsRef = useRef<Shot[]>([]);
@@ -74,7 +105,8 @@ function FeedbackModal({ onClose }: { onClose: () => void }) {
 		if (files.length) { e.preventDefault(); addFiles(files); }
 	};
 
-	const valid = title.trim().length >= 3 && description.trim().length > 0;
+	const valid = title.trim().length >= 3 && description.trim().length > 0 && (!asPage || !!page);
+	const pageLabel = asPage ? pageOptions.flatMap((g) => g.options).find(([v]) => v === page)?.[1] : undefined;
 
 	const submit = async () => {
 		if (!valid || busy) return;
@@ -92,7 +124,7 @@ function FeedbackModal({ onClose }: { onClose: () => void }) {
 			const res = await apiRequest('POST', '/api/feedback', {
 				kind, severity: kind === 'bug' && severity ? severity : null,
 				title: title.trim(), description: description.trim(), steps: kind === 'bug' ? steps.trim() || null : null,
-				page_url: page.trim() || null, page_title: document.title.slice(0, 300), screenshots: paths,
+				page_url: page === NO_PAGE ? null : page.trim() || null, page_title: (asPage ? pageLabel ?? null : document.title.slice(0, 300)), screenshots: paths,
 				context: {
 					user_agent: navigator.userAgent.slice(0, 500),
 					viewport: `${window.innerWidth}×${window.innerHeight}`,
@@ -108,21 +140,26 @@ function FeedbackModal({ onClose }: { onClose: () => void }) {
 		} finally { setBusy(false); }
 	};
 
+	if (sent && asPage) {
+		return (
+			<Card>
+				<h2 className="atlas-fb__title">Thanks — we’ve got it</h2>
+				<p className="atlas-fb__lead">The team will look at it. If it’s a bug we can confirm, you may receive STX credits as a thank-you — we’ll let you know in your notifications.</p>
+				<div className="atlas-fb__actions"><Button onClick={() => { setSent(false); setTitle(''); setDescription(''); setSteps(''); setSeverity(''); setPage(''); shots.forEach((s) => URL.revokeObjectURL(s.url)); setShots([]); }}>Send another</Button></div>
+			</Card>
+		);
+	}
 	if (sent) {
 		return (
-			<Modal open onOpenChange={(o) => { if (!o) onClose(); }} icon={<MessageSquarePlus size={16} />} title="Thanks — we’ve got it"
-				footer={<Button onClick={onClose}>Close</Button>}>
+			<Modal open onOpenChange={(o) => { if (!o) onClose?.(); }} icon={<MessageSquarePlus size={16} />} title="Thanks — we’ve got it"
+				footer={<Button onClick={() => onClose?.()}>Close</Button>}>
 				<p className="atlas-fb__lead">The team will look at it. If it’s a bug we can confirm, you may receive STX credits as a thank-you — we’ll let you know in your notifications.</p>
 			</Modal>
 		);
 	}
 
-	return (
-		<Modal open onOpenChange={(o) => { if (!o && !busy) onClose(); }} icon={<MessageSquarePlus size={16} />} title="Send feedback" width={560}
-			footer={<>
-				<Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
-				<Button onClick={() => void submit()} disabled={!valid || busy}>{busy ? 'Sending…' : 'Send'}</Button>
-			</>}>
+	const send = <Button onClick={() => void submit()} disabled={!valid || busy}>{busy ? 'Sending…' : 'Send'}</Button>;
+	const body = (
 			<div className="atlas-fb" onPaste={onPaste}>
 				<div className="atlas-fb__kinds" role="radiogroup" aria-label="What is it?">
 					{KINDS.map(([k, label]) => (
@@ -151,9 +188,15 @@ function FeedbackModal({ onClose }: { onClose: () => void }) {
 						</Field>
 					</>
 				)}
-				<Field label="Page">
-					<Input value={page} maxLength={2000} onChange={(e) => setPage(e.target.value)} />
-				</Field>
+				{asPage ? (
+					<Field label="Which page is it about?" required>
+						<Select aria-label="Page" value={page} onChange={(e) => setPage(e.target.value)} options={[]} groups={pageOptions} placeholder="Choose a page" />
+					</Field>
+				) : (
+					<Field label="Page">
+						<Input value={page} maxLength={2000} onChange={(e) => setPage(e.target.value)} />
+					</Field>
+				)}
 				<Field label={`Screenshots (optional, up to ${MAX_FILES})`}>
 					<div className="atlas-fb__shots">
 						{shots.map((s, i) => (
@@ -174,6 +217,23 @@ function FeedbackModal({ onClose }: { onClose: () => void }) {
 					<p className="atlas-fb__hint">PNG, JPEG or WebP, up to 5 MB each. You can also paste a screenshot here.</p>
 				</Field>
 			</div>
+	);
+
+	if (asPage) {
+		return (
+			<Card>
+				{body}
+				<div className="atlas-fb__actions">{send}</div>
+			</Card>
+		);
+	}
+	return (
+		<Modal open onOpenChange={(o) => { if (!o && !busy) onClose?.(); }} icon={<MessageSquarePlus size={16} />} title="Send feedback" width={560}
+			footer={<>
+				<Button variant="ghost" onClick={() => onClose?.()} disabled={busy}>Cancel</Button>
+				{send}
+			</>}>
+			{body}
 		</Modal>
 	);
 }

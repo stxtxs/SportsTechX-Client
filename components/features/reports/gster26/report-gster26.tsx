@@ -3433,7 +3433,7 @@ export default function ReportGSTER26({ slug = 'gster26', content, preview = fal
       <ReportNav ref={navRef}
         items={[{ href: "#trends", label: NAV.insights }, { href: "#innovators", label: NAV.innovators }, { href: "#ecosystem", label: NAV.startups }, { href: "#ecomap", label: NAV.ecosystem }, { href: "#dealflow", label: NAV.data }]}
         activeIndex={activeDot} isDark={isDark} isMobile={isMobile} hidden={isPdf} theme={t}
-        pdf={{ url: PAGE.pdfUrl, file: PAGE.pdfFile, label: NAV.downloadPdf }}
+        pdf={{ slug, label: NAV.downloadPdf }}
         mobileOpen={mobileMenuOpen} onToggleMobile={() => setMobileMenuOpen(o => !o)} onToggleDark={() => setIsDark((d: boolean) => !d)}
         onNavigate={(href, label, mobile) => {
           trackG26("nav_click", mobile ? { section: label, mobile: true } : { section: label });

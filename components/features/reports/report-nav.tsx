@@ -1,8 +1,10 @@
 'use client';
 
 import { forwardRef } from 'react';
+import useSWR from 'swr';
 import { Menu, Moon, SunMedium, X } from 'lucide-react';
 import { downloadReport } from '@/lib/report-pdf';
+import { qk } from '@/lib/query-keys';
 
 /**
  * The header every custom-built web report shares (GSTER26, FTABR26): Atlas
@@ -27,8 +29,12 @@ type Props = {
 	/** Hidden entirely (print mode, auth gate). */
 	hidden?: boolean;
 	theme: { navBg: string; divider: string; textMuted: string };
-	/** `slug`: a signed-in report — download through the signed-URL endpoint instead of `url`. */
-	pdf?: { url: string; file: string; label?: string; slug?: string };
+	/**
+	 * The report's PDF download: always through its PDFs (report_versions, admin "PDFs"), so each
+	 * reader gets their plan's edition (Raise / Scout the paid one, Explore the free one). Shown
+	 * only when the reader's plan has one.
+	 */
+	pdf?: { slug: string; label?: string };
 	mobileOpen: boolean;
 	onToggleMobile: () => void;
 	/** Gets the click, so a report can grow its theme switch from the button (lib/theme-sweep.ts). */
@@ -46,6 +52,9 @@ export const ReportNav = forwardRef<HTMLElement, Props>(function ReportNav(
 	navRef,
 ) {
 	const pdfLabel = pdf?.label ?? '↓ Download PDF';
+	// The server lists only the editions this reader may open.
+	const { data: editions } = useSWR<unknown[]>(pdf && !hidden ? qk.reports.versions(pdf.slug) : null, { revalidateOnFocus: false });
+	const download = pdf && editions?.length ? pdf : null;
 	const SANS = brandType ? BRAND_MONO : SANS_DEFAULT;
 	const themeLabel = isDark ? 'Switch to light mode' : 'Switch to dark mode';
 	return (
@@ -87,12 +96,12 @@ export const ReportNav = forwardRef<HTMLElement, Props>(function ReportNav(
 							style={{ background: 'none', border: `1px solid ${PINK}`, borderRadius: 8, padding: '5px 8px', color: PINK, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
 							{mobileOpen ? <X size={18} /> : <Menu size={18} />}
 						</button>
-					) : pdf && (
-						<a href={pdf.url} download={pdf.file}
+					) : download && (
+						<a href="#" 
 							style={{ fontFamily: SANS, fontSize: brandType ? 12 : 11, letterSpacing: 1.6, fontWeight: 500, color: '#fff', background: brandType ? '#ED1A5E' : PILL, border: `1px solid ${brandType ? '#ED1A5E' : PILL}`, padding: '8px 18px', textDecoration: 'none', textTransform: 'uppercase', transition: 'opacity 0.2s', borderRadius: 99 }}
 							onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.85'; }}
 							onMouseLeave={(e) => { e.currentTarget.style.opacity = '1'; }}
-							onClick={(e) => { if (pdf.slug) { e.preventDefault(); void downloadReport(pdf.slug); } onDownload?.(false); }}>{pdfLabel}</a>
+							onClick={(e) => { e.preventDefault(); void downloadReport(download.slug); onDownload?.(false); }}>{pdfLabel}</a>
 					)}
 				</div>
 			</nav>
@@ -106,8 +115,8 @@ export const ReportNav = forwardRef<HTMLElement, Props>(function ReportNav(
 								{label}
 							</a>
 						))}
-						{pdf && (
-							<a href={pdf.url} download={pdf.file} onClick={(e) => { if (pdf.slug) { e.preventDefault(); void downloadReport(pdf.slug); } onDownload?.(true); }}
+						{download && (
+							<a href="#" onClick={(e) => { e.preventDefault(); void downloadReport(download.slug); onDownload?.(true); }}
 								style={{ fontSize: 12, letterSpacing: 1.6, textTransform: 'uppercase', color: '#fff', background: PILL, textDecoration: 'none', padding: '11px 20px', fontFamily: SANS, fontWeight: 500, borderRadius: 99, display: 'inline-block', marginTop: 4 }}>{pdfLabel}</a>
 						)}
 					</div>

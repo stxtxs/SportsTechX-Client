@@ -13,6 +13,7 @@
 import React, { useMemo, useState } from "react";
 import useSWR from "swr";
 import { BRAND } from "./brand";
+import { useGstvcr26BlockAccess } from "./tier-gate";
 import { getCountryFlag } from "./flags";
 import { companyLogoSrc } from "./logos";
 import { qk } from "@/lib/query-keys";
@@ -196,11 +197,12 @@ function UnicornList({ rows, links, t, showAll, isPdf }: { rows: (Unicorn & { ra
 }
 
 export function UnicornsSection({ copy, t, isDark, isMobile, isPdf }: { copy: UnicornsCopy; t: SectionTheme; isDark: boolean; isMobile: boolean; isPdf: boolean }) {
-  const { data: list } = useUnicornsList();
+  const { data: list, error } = useUnicornsList();
   const links = useCompanyLinks(list);
   const [tab, setTab] = useState<Tab>("All");
   const [showAll, setShowAll] = useState(false);
   const [changesOpen, setChangesOpen] = useState(false);
+  const detailOpen = useGstvcr26BlockAccess("unicornDetail");
   const pick = (next: Tab) => { setTab(next); setShowAll(false); };
 
   const header = (
@@ -218,9 +220,12 @@ export function UnicornsSection({ copy, t, isDark, isMobile, isPdf }: { copy: Un
       </div>
     </div>
   );
+  if (!list && error) return wrap(<div style={{ ...card(t), padding: 24, color: t.textMuted, fontSize: 15 }}>The unicorn list could not be loaded. Refresh the page to try again.</div>);
   if (!list) return wrap(<div style={{ ...card(t), height: 420 }} aria-busy="true" />);
 
-  const { summary, full } = list;
+  const { summary } = list;
+  // Also closed in the admin preview's "View as Explore" (the admin's own data is complete).
+  const full = list.full && detailOpen;
   const shown = tab === "All" || isPdf ? list.ranking : list.ranking.filter((r) => r.continent === tab);
   const na = summary.byContinent.find((c) => c.key === "North America");
   const sectorLabels = { fans: SECTOR_LABEL.fans, athletes: SECTOR_LABEL.athletes, execs: SECTOR_LABEL.execs };

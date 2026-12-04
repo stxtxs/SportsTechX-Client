@@ -6,7 +6,7 @@
  *   Unicorns     ← GET /api/reports/gstvcr26/unicorns-list (summary)
  */
 import type { CaptionContext, YearTotal } from "./captions";
-import { money } from "./format";
+import { money, trimZero } from "./format";
 import type { TrendDeepDive } from "./trend-content";
 import type { UnicornsSummary } from "./unicorns-data";
 
@@ -66,7 +66,38 @@ export function unicornCard(u?: UnicornsSummary): SummaryCard {
   };
 }
 
-/** The six cards: the funding headline, the trends' highlights in report order, then the unicorns. */
+/** Projection rule used across the report: Jan–Oct / 10 × 12, plus a 15% reporting-lag buffer. */
+const PROJECT = (janOct: number): number => (janOct / 10) * 12 * 1.15;
+const LAST_YEAR = 2026;
+
+/**
+ * Projected 2026 deal flow (equity funding + disclosed M&A value), compared with
+ * the last bigger full year in the window and with 2025. All from the live timelines.
+ */
+export function dealFlowCard(ctx: CaptionContext | undefined): SummaryCard {
+  const base = { id: "dealflow", icon: "ma" as const, target: "#dealflow" };
+  if (!ctx) return { ...base, num: LOADING, label: `Projected sports tech deal flow (funding + M&A), ${LAST_YEAR}` };
+  const total = (y: number) =>
+    (ctx.fundingTimeline.find((r) => r.year === y)?.total_m ?? 0) + (ctx.maTimeline.find((r) => r.year === y)?.total_m ?? 0);
+  const projected = PROJECT(total(LAST_YEAR));
+  let bigger: number | undefined;
+  for (let y = LAST_YEAR - 1; y >= FIRST_YEAR; y--) if (total(y) >= projected) { bigger = y; break; }
+  const prev = total(LAST_YEAR - 1);
+  const notes: string[] = [];
+  if (bigger) notes.push(`biggest year since ${bigger} (${money(total(bigger))})`);
+  if (prev > 0) notes.push(`${trimZero((projected / prev).toFixed(1))}x ${LAST_YEAR - 1}`);
+  const head = `Projected ${LAST_YEAR} deal flow (funding + M&A)`;
+  return { ...base, num: money(projected), label: notes.length ? `${head}: ${notes.join("; ")}` : head };
+}
+
+/** Hero order, by card id: row 1 funding + projected deal flow, row 2 the −21% and prediction markets, row 3 unicorns and Asia-Pacific. */
+const HERO_ORDER = ["data", "dealflow", "full-stack-0", "prediction-markets-0", "unicorns", "map-redraws-0"];
+/** Trend highlights not shown in the hero (the Jan–Oct M&A multiple, replaced by the deal-flow card). */
+const HERO_HIDDEN = new Set(["full-stack-1"]);
+
+/** The six cards in HERO_ORDER; any other trend highlight follows at the end. */
 export function buildSummaryCards(ctx: CaptionContext | undefined, trends: TrendDeepDive[], _eco?: EcosystemCounts, unicorns?: UnicornsSummary): SummaryCard[] {
-  return [fundingCard(ctx), ...trends.flatMap(trendCards), unicornCard(unicorns)];
+  const all = [fundingCard(ctx), dealFlowCard(ctx), ...trends.flatMap(trendCards), unicornCard(unicorns)].filter((c) => !HERO_HIDDEN.has(c.id));
+  const rank = (c: SummaryCard) => { const i = HERO_ORDER.indexOf(c.id); return i < 0 ? HERO_ORDER.length : i; };
+  return all.map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i).map(({ c }) => c);
 }

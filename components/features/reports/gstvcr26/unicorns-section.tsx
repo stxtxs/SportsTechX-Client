@@ -3,9 +3,9 @@
 /**
  * GSTVCR26 · Unicorns.
  * List, valuations and every figure: GET /api/reports/gstvcr26/unicorns-list.
- * The server cuts it for Explore (summary, top 10, Joined / Added / Left) and
- * adds the rest of the ranking, the valuation moves, On the cusp and the other
- * valuations for Raise / Scout, so locked rows are never in the page.
+ * The server cuts it per the admin's locks: "unicornRank11plus" sends Explore only
+ * the top 10 (and their valuation moves), "unicornDetail" withholds Joined / Added /
+ * Left, On the cusp and the other valuations, so locked rows are never in the page.
  * Links, logos and equity raised: live from Atlas (GET /api/reports/gstvcr26/unicorns),
  * matched by website. The section renders fully without them; rows just lose their links.
  * Web and PDF share this component; in PDF nothing depends on hover or clicks.
@@ -203,6 +203,7 @@ export function UnicornsSection({ copy, t, isDark, isMobile, isPdf }: { copy: Un
   const [showAll, setShowAll] = useState(false);
   const [changesOpen, setChangesOpen] = useState(false);
   const detailOpen = useGstvcr26BlockAccess("unicornDetail");
+  const rankOpen = useGstvcr26BlockAccess("unicornRank11plus");
   const pick = (next: Tab) => { setTab(next); setShowAll(false); };
 
   const header = (
@@ -226,7 +227,12 @@ export function UnicornsSection({ copy, t, isDark, isMobile, isPdf }: { copy: Un
   const { summary } = list;
   // Also closed in the admin preview's "View as Explore" (the admin's own data is complete).
   const full = list.full && detailOpen;
-  const shown = tab === "All" || isPdf ? list.ranking : list.ranking.filter((r) => r.continent === tab);
+  // Top 10 only: the server's cut, or the admin preview's "View as Explore" (the admin's own data is complete).
+  const rankCut = list.rankingFull === false || !rankOpen;
+  const ranking = rankCut ? list.ranking.slice(0, LIST_PREVIEW) : list.ranking;
+  const rankedDomains = new Set(ranking.map((r) => r.domain));
+  const movers = rankCut ? list.movers.filter((m) => rankedDomains.has(m.domain)) : list.movers;
+  const shown = tab === "All" || isPdf ? ranking : ranking.filter((r) => r.continent === tab);
   const na = summary.byContinent.find((c) => c.key === "North America");
   const sectorLabels = { fans: SECTOR_LABEL.fans, athletes: SECTOR_LABEL.athletes, execs: SECTOR_LABEL.execs };
   const tabs: { key: Tab; count: number }[] = [
@@ -281,7 +287,8 @@ export function UnicornsSection({ copy, t, isDark, isMobile, isPdf }: { copy: Un
               </div>
             )}
             <UnicornList rows={shown} links={links} t={t} showAll={showAll} isPdf={isPdf} />
-            {!isPdf && shown.length > LIST_PREVIEW && (
+            {!isPdf && rankCut && <GateCard block="unicornRank11plus" t={t} isMobile={isMobile} compact style={{ marginTop: 10 }} />}
+            {!isPdf && !rankCut && shown.length > LIST_PREVIEW && (
               <button type="button" onClick={() => setShowAll((v) => !v)} style={{ marginTop: 10, fontFamily: MONO, fontSize: 12, letterSpacing: 1, color: BRAND.pink, background: "none", border: "none", cursor: "pointer", padding: 0 }}>
                 {showAll ? "SHOW TOP 10 ▲" : `SHOW ALL ${shown.length} ▼`}
               </button>
@@ -293,7 +300,7 @@ export function UnicornsSection({ copy, t, isDark, isMobile, isPdf }: { copy: Un
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1.2fr 1fr", gap: 16 }}>
-          <MoversChart list={list.movers} t={t} />
+          <MoversChart list={movers} t={t} />
           <div style={{ ...card(t), display: "flex", flexDirection: "column", gap: 20 }}>
             {eyebrow("What the club is made of")}
             <MixBar title="Sector, by count" parts={summary.bySector} colors={SECTOR_COLORS} labels={sectorLabels} by="count" t={t} />

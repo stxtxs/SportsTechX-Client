@@ -39,6 +39,10 @@ export const GSTVCR26_GATED_BLOCKS = {
     tiers: ['raise', 'scout'],
     message: 'The deals behind this trend, the companies to watch, what it means for investors and founders, and the risks.',
   },
+  unicornRank11plus: {
+    tiers: ['raise', 'scout'],
+    message: 'See the full ranking of every sports tech unicorn, by region, with each valuation move.',
+  },
   unicornDetail: {
     tiers: ['raise', 'scout'],
     message: 'See which companies joined, were added to coverage or left the list, plus the companies on the cusp of $1B and other notable valuations.',

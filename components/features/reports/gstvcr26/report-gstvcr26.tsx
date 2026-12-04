@@ -3150,7 +3150,7 @@ function ReportBody({ slug, content, preview, lockedParts }: {
             </h1>
             {/* Accent bar */}
             <div style={{ width: 48, height: 4, background: BRAND.pink, borderRadius: 1, marginTop: 24 }} />
-            <p style={{ fontSize: 16, lineHeight: 1.6, color: "rgba(255,255,255,0.85)", marginTop: 16, maxWidth: 560 }}>{HERO.intro}</p>
+            <p style={{ fontSize: isMobile ? 19 : 16, lineHeight: isMobile ? 1.5 : 1.6, color: "rgba(255,255,255,0.85)", marginTop: 16, maxWidth: 560 }}>{HERO.intro}</p>
             {/* Logos */}
             <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 10 : 14, flexWrap: "wrap", marginTop: 28, opacity: 0.9 }}>
               <span style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: "rgba(255,255,255,0.6)", letterSpacing: "0.08em", textTransform: "uppercase" }}>{HERO.presentedBy}</span>
@@ -3176,7 +3176,7 @@ function ReportBody({ slug, content, preview, lockedParts }: {
         <section style={{ minHeight: "100svh", display: "flex", alignItems: "center", justifyContent: "center", background: BRAND.night, padding: "40px 16px", position: "relative", overflow: "hidden" }}>
           {/* Subtle background pattern */}
           <div style={{ position: "absolute", inset: 0, opacity: isDark ? 0.04 : 0.06, backgroundImage: "radial-gradient(circle, currentColor 1px, transparent 1px)", backgroundSize: "32px 32px", color: "#fff", pointerEvents: "none" }} />
-          <div style={{ position: "relative", zIndex: 1, width: "100%", height: "calc(100svh - 140px)", display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ position: "relative", zIndex: 1, width: "100%", minHeight: "calc(100svh - 140px)", display: "flex", flexDirection: "column", gap: 10 }}>
             {summaryCards.map((card) => (
               <SummaryCardView key={card.id} card={card} icon={STAT_ICONS[card.icon](DARK.textMuted)} t={DARK} isDark compact isPdf={isPdf} onOpen={openSummaryTarget} />
             ))}

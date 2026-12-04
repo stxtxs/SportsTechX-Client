@@ -3056,7 +3056,7 @@ function ReportBody({ slug, content, preview, lockedParts }: {
                   : <>{DATA_HEADER.ctaTextExplore} <ProductMark tier="raise" /> and Atlas <ProductMark tier="scout" />.</>}
               </div>
             </div>
-            <a href={paidAccess ? DATA_HEADER.ctaUrl : "/solutions"} onClick={() => trackVCR26("atlas_cta_click", { target: paidAccess ? "analytics" : "solutions" })} style={{
+            <a href={paidAccess ? DATA_HEADER.ctaUrl : "/solutions"} target="_blank" rel="noopener noreferrer" onClick={() => trackVCR26("atlas_cta_click", { target: paidAccess ? "analytics" : "solutions" })} style={{
               position: "relative", zIndex: 1,
               display: "inline-block", fontFamily: "'Bebas Neue',sans-serif", fontSize: 14, letterSpacing: 2,
               color: "#fff", background: BRAND.pink, textDecoration: "none",

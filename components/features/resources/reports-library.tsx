@@ -109,6 +109,9 @@ export function ReportsLibrary() {
 			const gatedIds = new Set(rows.filter((r) => r.has_gated_sections).map((r) => r.id));
 			list = list.map((r) => ({ ...r, gated: gatedIds.has(r.id) || r.access === 'Premium' }));
 		}
+		// The admin's Featured report leads (one at a time; the newest if older data has several), else the newest.
+		const featuredId = list.find((it) => rows.some((r) => r.id === it.id && r.show_on_dashboard))?.id;
+		if (featuredId) list = yoursFirst(list, featuredId).map((it, i) => (i === 0 ? { ...it, featuredLabel: it.featuredLabel ?? 'Featured report' } : it));
 		const yours = list.find((r) => r.badge === 'yours');
 		return yours ? yoursFirst(list, yours.id) : list;
 	}, [res.data, access, isExplore, benchmark.enabled, benchmark.releaseDate]);

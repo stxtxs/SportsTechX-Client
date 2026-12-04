@@ -2571,7 +2571,7 @@ export default function ReportFTABR26({ slug = "ftabr26", content, preview = fal
       {/* ── NAV (shared with every custom report — only the section links differ) ── */}
       <ReportNav ref={navRef}
         items={L.nav} activeIndex={activeDot} isDark={isDark} isMobile={isMobile} hidden={isPdf} theme={t}
-        pdf={L.pdf}
+        pdf={{ slug, label: L.pdf?.label }}
         mobileOpen={mobileMenuOpen} onToggleMobile={() => setMobileMenuOpen(o => !o)} onToggleDark={() => setIsDark((d: boolean) => !d)}
         onNavigate={(href, label, mobile) => jumpTo(href, label, mobile)}
         onDownload={(mobile) => { trackFT("nav_click", { section: "pdf_download", mobile }); if (mobile) setMobileMenuOpen(false); }}

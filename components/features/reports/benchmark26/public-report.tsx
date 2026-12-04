@@ -441,7 +441,6 @@ export default function PublicReport({ data, slug }: { data: PublicReportData; s
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderKey, sections, ui]);
   const { dark, toggle } = useReportTheme();
-  const pdfName = fill(ui.pdfFileName, { title: meta.title });
   const [menuOpen, setMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
@@ -557,7 +556,7 @@ export default function PublicReport({ data, slug }: { data: PublicReportData; s
       <ReportNav
         items={nav.map((n) => ({ href: `#${n.id}`, label: n.title }))}
         activeIndex={active} isDark={dark} isMobile={isMobile} theme={dark ? NAV_DARK : NAV_LIGHT}
-        pdf={{ url: '#', file: pdfName, slug }}
+        pdf={{ slug }}
         mobileOpen={menuOpen} onToggleMobile={() => setMenuOpen((o) => !o)} onToggleDark={toggle}
         onNavigate={(href, _label, mobile) => {
           if (mobile) setMenuOpen(false);

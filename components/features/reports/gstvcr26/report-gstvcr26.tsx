@@ -55,7 +55,7 @@ import { ReportNav } from "../report-nav";
 import { dataInFullCaptions } from "./captions";
 import { companyLogoSrc, websiteHref } from "./logos";
 import { SubSectorSnapshotSection } from "./sub-sector-snapshot";
-import { GateCard, GateMessages, ProductMark, TierGate, useGstvcr26BlockAccess, useGstvcr26PaidAccess } from "./tier-gate";
+import { GateCard, GateMessages, LockedBlocks, ProductMark, TierGate, useGstvcr26BlockAccess, useGstvcr26PaidAccess } from "./tier-gate";
 import { DealSizeBandsSection } from "./deal-size-bands";
 import { toReportSectorKeys } from "./sector-keys";
 import { renameSectorLabels } from "./sector-labels";
@@ -3026,7 +3026,7 @@ function ReportBody({ slug, content, preview, lockedParts }: {
                       )}
                     </div>
                     {/* The server sends Explore the top 10 only; 11 to 20 is Raise / Scout. */}
-                    {data?.full === false && !isPdf && maDeals.length >= 10 && <GateCard block="notableMa11to20" t={t} isMobile={isMobile} compact style={{ marginTop: 16 }} />}
+                    {data?.fullMa === false && !isPdf && maDeals.length >= 10 && <GateCard block="notableMa11to20" t={t} isMobile={isMobile} compact style={{ marginTop: 16 }} />}
                     </>)}
                   </div>
                 );
@@ -3090,7 +3090,7 @@ function ReportBody({ slug, content, preview, lockedParts }: {
   partOrder.splice(partOrder.includes("unicorns") ? partOrder.indexOf("unicorns") : partOrder.length, 0, "gpBullhound");
 
   return (
-    <GateMessages.Provider value={GATE_MESSAGES}>
+    <GateMessages.Provider value={GATE_MESSAGES}><LockedBlocks.Provider value={lockedParts}>
     <div ref={reportContainerRef} data-report-root style={{ background: t.bg, color: t.text, fontFamily: "'new-frank','Open Sans',system-ui,sans-serif", overflowX: "clip", minHeight: "100vh", transition: "background 0.35s, color 0.35s" }}>
       {/* ── NAV (shared with every custom report — only the section links differ) ── */}
       <ReportNav ref={navRef}
@@ -3265,6 +3265,6 @@ function ReportBody({ slug, content, preview, lockedParts }: {
         />
       )}
     </div>
-    </GateMessages.Provider>
+    </LockedBlocks.Provider></GateMessages.Provider>
   );
 }

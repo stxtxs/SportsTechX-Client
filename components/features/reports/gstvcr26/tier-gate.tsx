@@ -2,14 +2,15 @@
 /**
  * GSTVCR26 · tier gating for parts of the report.
  *
- * A block listed in GSTVCR26_GATED_BLOCKS (content-defaults.ts) renders only
- * for the tiers named there; everyone else sees its heading and a short
- * upgrade card. Admins and the admin editor's preview always see everything.
- * The gated block is not mounted at all for other tiers, so it fetches no data.
+ * Which blocks are locked is the report's own setting (its document's
+ * lockedParts, the admin's "Locked for Explore" switches). The server sends the
+ * ones locked for this reader as `locked_parts` (none for Raise, Scout and
+ * admins); a locked block shows its heading and a short upgrade card, and is
+ * not mounted at all, so it fetches no data.
  *
- * The server enforces the same rule: gated endpoints return 402 to Explore
- * (which is why they are never fetched for Explore here, as a 402 opens the
- * global upgrade modal), and ranked lists come back cut to the free top 10.
+ * The server enforces the same setting: a locked chart's endpoint answers 402
+ * (which is why it is never fetched here, as a 402 opens the global upgrade
+ * modal), and a locked "11th to 20th" list or unicorn detail comes back cut.
  */
 import { Fragment, createContext, useContext, type CSSProperties, type ReactNode } from "react";
 import { getUserType, useUserProfile, type UserType } from "@/hooks/use-user-profile";
@@ -34,13 +35,13 @@ export function ProductMark({ tier }: { tier: UserType }) {
 
 type Theme = { bgCard: string; border: string; text: string; textMuted: string; titleColor: string };
 
-/** Whether the viewer may see `block`. `undefined` while the profile is loading. */
-export function useGstvcr26BlockAccess(block: Gstvcr26GatedBlock, bypass = false): boolean | undefined {
-  const { data: profile, isLoading } = useUserProfile();
-  if (bypass) return true;
-  if (isLoading && !profile) return undefined;
-  if (profile?.user_role === "admin") return true;
-  return (GSTVCR26_GATED_BLOCKS[block].tiers as readonly UserType[]).includes(getUserType(profile));
+/** The blocks locked for this reader: the report's `locked_parts` (ReportBody provides it). */
+export const LockedBlocks = createContext<readonly string[]>([]);
+
+/** Whether the viewer may see `block`. */
+export function useGstvcr26BlockAccess(block: Gstvcr26GatedBlock, bypass = false): boolean {
+  const locked = useContext(LockedBlocks);
+  return bypass || !locked.includes(block);
 }
 
 /** true for Raise, Scout and admins; false for Explore and signed-out readers; undefined while loading. */

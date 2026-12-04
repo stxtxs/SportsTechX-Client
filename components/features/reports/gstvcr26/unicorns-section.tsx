@@ -19,7 +19,7 @@ import { qk } from "@/lib/query-keys";
 import { money, trimZero } from "./format";
 import { SECTOR_LABEL } from "./sector-labels";
 import {
-  SECTOR_COLORS, STATUS_LABELS, UNICORNS_2025_COUNT, UNICORNS_2025_VALUE_B,
+  SECTOR_COLORS, STATUS_LABELS,
   type Mover, type Share, type Unicorn, type UnicornContinent, type UnicornsListPayload, type ValuationMark,
 } from "./unicorns-data";
 import { billions, pct } from "./unicorns-stats";
@@ -229,7 +229,7 @@ export function UnicornsSection({ copy, t, isDark, isMobile, isPdf }: { copy: Un
     ...summary.byContinent.filter((c) => c.count > 0).map((c) => ({ key: c.key as Tab, count: c.count })),
   ];
   const figures = [
-    { value: billions(summary.value), label: `combined valuation of ${summary.count} sports tech unicorns, vs ${billions(UNICORNS_2025_VALUE_B)} across ${UNICORNS_2025_COUNT} in 2025 on a narrower definition` },
+    { value: billions(summary.value), label: `combined valuation of ${summary.count} sports tech unicorns, vs ${billions(list.baseline2025.value)} across ${list.baseline2025.count} in 2025 on a narrower definition` },
     { value: billions(summary.largest.value), label: `largest: ${summary.largest.names.join(" and ")}` },
     { value: na ? pct(na.count, summary.count) : "–", label: `of unicorns are in North America, holding ${na ? pct(na.value, summary.value) : "–"} of the value` },
     { value: String(summary.staleCount), label: `private unicorns still carry a valuation set in ${summary.staleYear} or earlier` },

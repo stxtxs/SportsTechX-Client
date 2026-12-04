@@ -41,7 +41,7 @@ export function LatestContent({ slots, guides = false }: { slots: number; guides
 		.filter((r) => !pinned.has(`report:${r.slug ?? r.id}`))
 		.map((r) => ({
 			key: `report:${r.slug ?? r.id}`,
-			card: <FeedCard tag="Report" icon={Files} title={r.title} body={`${r.report_year ?? ''} · ${r.description ?? ''}`.trim()} onAction={() => window.open(`/reports/${r.slug ?? r.id}`, '_blank', 'noopener')} />,
+			card: <FeedCard tag="Report" icon={Files} title={r.title} body={r.description || String(r.report_year ?? '')} href={`/reports/${r.slug ?? r.id}`} />,
 		}));
 	const newsCards: Item[] = [...(news.data ?? [])]
 		.sort((a, b) => Date.parse(b.pubDate) - Date.parse(a.pubDate))

@@ -84,6 +84,8 @@ export interface UnicornsListPayload {
   full: boolean;
   summary: UnicornsSummary;
   ranking: (Unicorn & { rank: number })[];
+  /** False when the server sent only the top 10 ("unicornRank11plus" locked). */
+  rankingFull?: boolean;
   movers: Mover[];
   joined: Unicorn[] | null;
   added: Unicorn[] | null;

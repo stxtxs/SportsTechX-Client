@@ -12,11 +12,12 @@ import './announcement-bar.css';
  * closed this one; set it to null to switch the banner off.
  */
 export const announcement: { id: string; label: string; text: string; cta: string; href: string } | null = {
-	id: 'football-tech-business-report-2026',
+	// A new id shows it again, even to people who closed the Football report one.
+	id: 'global-sportstech-vc-report-2026',
 	label: 'New Report Alert!',
-	text: 'Our Football Tech & Business Report 2026 is out now.',
+	text: 'Our Global SportsTech VC Report 2026 is out now.',
 	cta: 'Access Now →',
-	href: '/reports/ftabr26',
+	href: '/reports/gstvcr26',
 };
 
 /** Where a closed announcement is remembered: the id of the one closed. A

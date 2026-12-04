@@ -29,6 +29,15 @@ const USE_API = process.env.NEXT_PUBLIC_PINS_API !== '0';
 
 /** Local-only stand-in for SportsTechX pins (the server seeds the same one). Used only with NEXT_PUBLIC_PINS_API=0. */
 export const ATLAS_PINS: readonly Pin[] = [{
+	key: 'report:gstvcr26',
+	kind: 'report',
+	title: 'Global SportsTech VC Report 2026',
+	body: 'Where sports tech’s money went in 2026: funding, M&A, unicorns and the trends behind them.',
+	href: '/reports/gstvcr26',
+	newTab: true,
+	pinned_at: '2026-12-04T00:00:00.000Z',
+	by_atlas: true,
+}, {
 	key: 'report:ftabr26',
 	kind: 'report',
 	title: 'Football Tech & Business Report 2026',

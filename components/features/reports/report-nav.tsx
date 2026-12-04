@@ -5,6 +5,7 @@ import useSWR from 'swr';
 import { Menu, Moon, SunMedium, X } from 'lucide-react';
 import { downloadReport } from '@/lib/report-pdf';
 import { qk } from '@/lib/query-keys';
+import { useAuthSession } from '@/hooks/use-auth-session';
 
 /**
  * The header every custom-built web report shares (GSTER26, FTABR26): Atlas
@@ -56,19 +57,25 @@ export const ReportNav = forwardRef<HTMLElement, Props>(function ReportNav(
 	const { data: editions } = useSWR<unknown[]>(pdf && !hidden ? qk.reports.versions(pdf.slug) : null, { revalidateOnFocus: false });
 	const download = pdf && editions?.length ? pdf : null;
 	const SANS = brandType ? BRAND_MONO : SANS_DEFAULT;
+	// Signed in, the Atlas logo goes to Home in this tab (VC Report launch, 4 Dec);
+	// a signed-out reader, who has no Home, still gets the public landing page.
+	const { sessionValid } = useAuthSession();
+	const logoLink = sessionValid
+		? { href: '/home' }
+		: { href: 'https://www.atlas.sportstechx.com', target: '_blank', rel: 'noopener noreferrer' };
 	const themeLabel = isDark ? 'Switch to light mode' : 'Switch to dark mode';
 	return (
 		<>
 			<nav ref={navRef} style={{ position: 'fixed', top: 'calc(3px + var(--announce-vis, 0px))' /* below the site announcement while on screen */, left: 0, right: 0, zIndex: 100, padding: isMobile ? '12px 16px' : byline ? '12px 40px' : '16px 40px', display: hidden ? 'none' : 'flex', alignItems: 'center', justifyContent: 'space-between', backdropFilter: 'blur(20px)', background: t.navBg, borderBottom: `1px solid ${t.divider}`, gap: 16, transition: 'transform 0.4s cubic-bezier(0.16,1,0.3,1)', willChange: 'transform' }}>
 				{byline ? (
 					<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: isMobile ? 4 : 5, flexShrink: 0 }}>
-						<a href="https://www.atlas.sportstechx.com" target="_blank" rel="noopener noreferrer" style={{ lineHeight: 0 }}>
+						<a {...logoLink} aria-label={sessionValid ? 'Atlas home' : 'Atlas'} style={{ lineHeight: 0 }}>
 							<img src={isDark ? '/landing/atlas-wordmark-white.svg' : '/landing/atlas-wordmark-dark.svg'} alt="Atlas" style={{ height: isMobile ? 22 : 28, display: 'block' }} />
 						</a>
 						<a href="https://sportstechx.com" target="_blank" rel="noopener noreferrer" className="stx-byline" style={{ fontSize: isMobile ? 11 : 13, color: t.textMuted, textDecoration: 'none' }}>By SportsTechX ↗</a>
 					</div>
 				) : (
-					<a href="https://www.atlas.sportstechx.com" target="_blank" rel="noopener noreferrer" style={{ lineHeight: 0, flexShrink: 0 }}>
+					<a {...logoLink} aria-label={sessionValid ? 'Atlas home' : 'Atlas'} style={{ lineHeight: 0, flexShrink: 0 }}>
 						<img src={isDark ? '/landing/atlas-wordmark-white.svg' : '/landing/atlas-wordmark-dark.svg'} alt="Atlas" style={{ height: isMobile ? 26 : 34, display: 'block' }} />
 					</a>
 				)}

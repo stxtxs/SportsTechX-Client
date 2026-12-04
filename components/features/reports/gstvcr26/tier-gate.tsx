@@ -119,7 +119,7 @@ export function GateCard({ block, t, isMobile, compact = false, style, rows = 5 
               <Fragment key={x}>{i > 0 && " and "}<span style={{ whiteSpace: "nowrap" }}>Atlas <ProductMark tier={x} /></span></Fragment>
             ))}.
           </p>
-          <a href={PLANS_URL} style={{ display: "inline-block", fontFamily: MONO, fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", color: "#fff", background: BRAND.pink, padding: "10px 22px", borderRadius: 99, textDecoration: "none" }}>
+          <a href={PLANS_URL} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", fontFamily: MONO, fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", color: "#fff", background: BRAND.pink, padding: "10px 22px", borderRadius: 99, textDecoration: "none" }}>
             Unlock with Atlas Raise or Scout
           </a>
         </div>

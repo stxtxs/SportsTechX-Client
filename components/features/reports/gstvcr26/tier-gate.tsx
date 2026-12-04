@@ -18,8 +18,8 @@ import { BRAND } from "./brand";
 import { GSTVCR26_GATED_BLOCKS, type Gstvcr26GatedBlock } from "./content-defaults";
 
 const MONO = "'CommitMono','DM Mono',monospace";
-/** Plans & Pricing on the public landing page. */
-const PLANS_URL = "/#pricing";
+/** Plans for signed-in readers (the Solutions page). */
+const PLANS_URL = "/solutions";
 const TIER_NAME: Record<UserType, string> = { explore: "Explore", raise: "Raise", scout: "Scout" };
 /** Product wordmark colours, as on the Explore fit box (components/explore/explore.css). */
 const TIER_COLOR: Partial<Record<UserType, string>> = { raise: "#4580EC", scout: "#1CC3A4" };

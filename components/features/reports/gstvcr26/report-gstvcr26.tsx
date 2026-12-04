@@ -514,6 +514,9 @@ function YearBarChart({ data, t, isPdf = false, countUnit }: { data: YearBar[]; 
   }, [isPdf]);
   const maxVal = Math.max(1, ...data.map(d => Math.max(d.total_m, d.projected_m ?? 0)));
   const latestYear = Math.max(...data.map(d => Number(d.year)));
+  // Every year label gets the same height, so a label that wraps (e.g. "264 deals, FY est. 364" on a phone)
+  // cannot lift its bar off the shared baseline. Year line + gap + up to two count lines.
+  const labelHeight = countUnit ? (data.some(d => d.projected_deals != null) ? 56 : 38) : undefined;
   return (<>
     <div ref={ref} style={{ display: "flex", alignItems: "flex-end", gap: 10, height: 260, paddingBottom: countUnit ? 12 : 44, borderBottom: `1px solid ${t.border}`, position: "relative" }}>
       {data.map((d, i) => {
@@ -525,7 +528,7 @@ function YearBarChart({ data, t, isPdf = false, countUnit }: { data: YearBar[]; 
             style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, height: "100%", justifyContent: "flex-end", cursor: "default" }}>
             {extraPct > 0 && (
               <div style={{ width: "100%", height: animated ? `${extraPct}%` : "0%", border: `1.5px dashed ${BRAND.tealBright}`, borderBottom: "none", borderRadius: "3px 3px 0 0", marginBottom: -8, position: "relative", transition: `height 1.4s cubic-bezier(0.16,1,0.3,1) ${i * 0.08 + 0.3}s` }}>
-                <span style={{ position: "absolute", top: -54, left: "50%", transform: "translateX(-50%)", fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: BRAND.tealBright, whiteSpace: "nowrap", fontWeight: 600, textAlign: "center", lineHeight: 1.35, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                <span style={{ position: "absolute", top: -54, ...(i === data.length - 1 ? { right: 0, textAlign: "right" as const } : { left: "50%", transform: "translateX(-50%)", textAlign: "center" as const }), fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: BRAND.tealBright, whiteSpace: "nowrap", fontWeight: 600, lineHeight: 1.35, textTransform: "uppercase", letterSpacing: 0.5 }}>
                   FY est. {fmt(d.projected_m!)}<br /><span style={{ color: t.textSec }}>Jan–Oct {fmt(d.total_m)}</span>
                 </span>
               </div>
@@ -535,7 +538,7 @@ function YearBarChart({ data, t, isPdf = false, countUnit }: { data: YearBar[]; 
                 {fmt(d.total_m)}
               </span>}
             </div>
-            <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: isLatest ? BRAND.tealBright : t.textMuted, textAlign: "center", fontWeight: isLatest ? 700 : 400 }}>
+            <div style={{ fontFamily: "'CommitMono','DM Mono',monospace", fontSize: 12, color: isLatest ? BRAND.tealBright : t.textMuted, textAlign: "center", fontWeight: isLatest ? 700 : 400, height: labelHeight, flexShrink: 0 }}>
               {d.label ?? yearLabel(d.year)}
               {countUnit && (
                 <div style={{ fontSize: 12, fontWeight: 400, color: isLatest ? BRAND.tealBright : t.textMuted, opacity: isLatest ? 1 : 0.85, marginTop: 4, lineHeight: 1.4 }}>

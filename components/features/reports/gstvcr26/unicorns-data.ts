@@ -10,7 +10,7 @@
 
 export type UnicornSector = "fans" | "athletes" | "execs";
 export type UnicornStatus = "public" | "owned" | "private";
-export type UnicornContinent = "North America" | "Europe" | "Asia" | "South America";
+export type UnicornContinent = "North America" | "Europe" | "Asia" | "South America" | "Oceania" | "Africa";
 
 export interface Unicorn {
   name: string;

@@ -21,6 +21,8 @@ const CENTERS: Record<UnicornContinent, [number, number]> = {
   "South America": [-58, -15],
   Europe: [12, 50],
   Asia: [100, 33],
+  Oceania: [134, -25],
+  Africa: [20, 5],
 };
 
 type MapTheme = { bgCard: string; border: string; textMuted: string };

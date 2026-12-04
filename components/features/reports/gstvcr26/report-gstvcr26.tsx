@@ -73,10 +73,6 @@ const flagImg = (country?: string | null, size = 16) => {
   return <img src={`https://flagcdn.com/${iso.toLowerCase()}.svg`} alt="" aria-hidden width={size} height={Math.round(size * 0.75)} loading="lazy" style={{ width: size, height: Math.round(size * 0.75), objectFit: "cover", borderRadius: 2, display: "inline-block", verticalAlign: "-1px", marginRight: 6 }} />;
 };
 
-// The downloadable "lite" PDF lives in Supabase storage (public_bucket), not in
-// the repo. `?download` makes Supabase serve it as an attachment — the HTML
-// `download` attr is ignored cross-origin, so the query param is what forces it.
-const GSTVCR26_PDF_URL = `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/public_bucket/reports/GSTVCR26-LITE.pdf?download=GSTVCR26-LITE.pdf`;
 
 /* ── Atlas port shims ─────────────────────────────────────────────────────
    The STX page ran under wouter + react-query + a custom auth hook. In Atlas
@@ -1233,7 +1229,10 @@ function ReportBody({ slug, content, preview, lockedParts }: {
   /* Trends 2 and 3: the gated parts come from the server, fetched only with access
      (the endpoint answers 402 otherwise, which would open the upgrade modal). */
   const trendExtrasAccess = !lockedParts.includes("trendExtras");
-  const paidAccess = useGstvcr26PaidAccess(preview);
+  // The admin preview's "View as Explore" draws the page as an Explore reader sees it (its data is still fetched as the admin).
+  const paidAccess = useGstvcr26PaidAccess(preview) && !(preview && content?.__asExplore);
+  const topFundedOpen = !lockedParts.includes("topFunded11to20");
+  const notableMaOpen = !lockedParts.includes("notableMa11to20");
   const trendExtras = (trendExtrasAccess ? ov?.trendExtras : undefined) as Record<string, Pick<TrendDeepDive, "evidence" | "watch" | "meaning" | "risks">> | undefined;
   /** Trends whose evidence, watch list, meaning and risks are gated (they ship empty in trend-content.ts). */
   const GATED_TRENDS = ["wrist-to-wall-street", "map-redraws", "prediction-markets"];
@@ -2878,7 +2877,7 @@ function ReportBody({ slug, content, preview, lockedParts }: {
           </>, undefined, `${periodName(fbYear)} · ${regionName(fbRegion)}`)}
 
               {/* Inside the Sectors — live per sector and sub-sector (all of them in the PDF) */}
-              <TierGate block="subSectorSnapshot" bypass={preview} header={fundingHeader(DATA_HEADER.subSectorSnapshot, undefined, undefined, "subSectorSnapshot")} open={chartOpen("subSectorSnapshot")} t={t} isMobile={isMobile}>
+              <TierGate block="subSectorSnapshot" header={fundingHeader(DATA_HEADER.subSectorSnapshot, undefined, undefined, "subSectorSnapshot")} open={chartOpen("subSectorSnapshot")} t={t} isMobile={isMobile}>
                 <SubSectorSnapshotSection
                   period={fbYear}
                   currency={currency}
@@ -2892,7 +2891,7 @@ function ReportBody({ slug, content, preview, lockedParts }: {
               </TierGate>
 
               {/* Deal size bands — Raise / Scout only; follows the funding period and continent filter */}
-              <TierGate block="dealSizeBands" bypass={preview} header={fundingHeader(DATA_HEADER.dealSizeBands, undefined, undefined, "dealSizeBands")} open={chartOpen("dealSizeBands")} t={t} isMobile={isMobile}>
+              <TierGate block="dealSizeBands" header={fundingHeader(DATA_HEADER.dealSizeBands, undefined, undefined, "dealSizeBands")} open={chartOpen("dealSizeBands")} t={t} isMobile={isMobile}>
                 <DealSizeBandsSection
                   period={fbYear}
                   currency={currency}
@@ -2915,8 +2914,8 @@ function ReportBody({ slug, content, preview, lockedParts }: {
                 </p>
                 {(() => {
                   // The server sends Explore 1 to 10 only (`full` false); 11 to 20 is Raise / Scout.
-                  const companies = dataFb?.topCompanies ?? [];
-                  const gated = dataFb?.full === false && !isPdf && companies.length >= 10;
+                  const companies = (dataFb?.topCompanies ?? []).slice(0, topFundedOpen ? undefined : 10);
+                  const gated = (dataFb?.full === false || !topFundedOpen) && !isPdf && companies.length >= 10;
                   if (companies.length === 0) {
                     return <div style={{ fontSize: 13, color: t.textMuted, marginTop: 24 }}>No funded companies for this selection.</div>;
                   }
@@ -2975,7 +2974,7 @@ function ReportBody({ slug, content, preview, lockedParts }: {
           </>, undefined, (maAcquireeRegion || maAcquirerRegion ? `${periodName(maYear)} · Bought: ${maAcquireeRegion ? regionName(maAcquireeRegion) : "All"} · Buyer: ${maAcquirerRegion ? regionName(maAcquirerRegion) : "All"}` : `${periodName(maYear)} · All regions`))}
               {/* CHART-09: Top Acquisitions */}
               {(() => {
-                const maDeals = maDealsQuery.data?.topMaDeals || [];
+                const maDeals = (maDealsQuery.data?.topMaDeals || []).slice(0, notableMaOpen ? undefined : 10);
                 const cols09 = isMobile ? "1fr auto" : "1.2fr 150px 1fr 150px 60px 96px";
                 return (
                   <div style={{ marginTop: 40 }} className="stx-reveal">
@@ -3026,7 +3025,7 @@ function ReportBody({ slug, content, preview, lockedParts }: {
                       )}
                     </div>
                     {/* The server sends Explore the top 10 only; 11 to 20 is Raise / Scout. */}
-                    {data?.fullMa === false && !isPdf && maDeals.length >= 10 && <GateCard block="notableMa11to20" t={t} isMobile={isMobile} compact style={{ marginTop: 16 }} />}
+                    {(data?.fullMa === false || !notableMaOpen) && !isPdf && maDeals.length >= 10 && <GateCard block="notableMa11to20" t={t} isMobile={isMobile} compact style={{ marginTop: 16 }} />}
                     </>)}
                   </div>
                 );
@@ -3096,7 +3095,7 @@ function ReportBody({ slug, content, preview, lockedParts }: {
       <ReportNav ref={navRef}
         items={[{ href: "#dealflow", label: NAV.data }, { href: "#trends", label: NAV.insights }, { href: "#unicorns", label: NAV.unicorns ?? "Unicorns" }, { href: "#ecomap", label: NAV.ecosystem }]}
         activeIndex={activeDot} isDark={isDark} isMobile={isMobile} hidden={authGateActive || isPdf} theme={t}
-        pdf={{ url: GSTVCR26_PDF_URL, file: "GSTVCR26-LITE.pdf", label: NAV.downloadPdf }}
+        pdf={{ slug, label: NAV.downloadPdf }}
         byline
         brandType
         mobileOpen={mobileMenuOpen} onToggleMobile={() => setMobileMenuOpen(o => !o)} onToggleDark={(e) => sweepTheme(e?.currentTarget ?? null, () => setIsDark((d: boolean) => !d))}

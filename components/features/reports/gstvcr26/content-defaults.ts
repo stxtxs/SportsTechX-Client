@@ -12,10 +12,11 @@ export const GSTVCR26_PART_ORDER = ['data', 'trends', 'unicorns', 'peakConf', 'g
 export const GSTVCR26_HIDDEN_PARTS: readonly string[] = ['innovators', 'startups', 'peak', 'ngsc'];
 
 /**
- * Blocks shown only to some Atlas tiers (see tier-gate.tsx). Other tiers see
- * the block's heading and `message` with a link to /solutions. Admins and the
- * admin preview always see the block. Add an entry here and wrap the block in
- * <TierGate block="..."> to gate another part of the report.
+ * The report's lockable blocks (see tier-gate.tsx): the plans that unlock each,
+ * named on its lock card, and the card's fallback text (the report document's
+ * gateMessages wins). Whether a block is locked is NOT decided here: it is the
+ * report's lockedParts, set in the admin editor and enforced by the server
+ * (server/src/modules/reports/gated-reports.ts lists the same ids).
  */
 export const GSTVCR26_GATED_BLOCKS = {
   dealSizeBands: {

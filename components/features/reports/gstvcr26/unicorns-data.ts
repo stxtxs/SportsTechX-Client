@@ -90,11 +90,10 @@ export interface UnicornsListPayload {
   left: UnicornExit[] | null;
   cusp: ValuationMark[] | null;
   others: ValuationMark[] | null;
+  /** Size and combined valuation ($B) of the published 2025 list (GSTVCR25). */
+  baseline2025: { count: number; value: number };
 }
 
-/** Size and combined valuation of the published 2025 list (GSTVCR25). */
-export const UNICORNS_2025_COUNT = 45;
-export const UNICORNS_2025_VALUE_B = 208.7;
 
 export const SECTOR_COLORS: Record<UnicornSector, string> = {
   fans: "#0482FF",

@@ -25,7 +25,7 @@ const ACCESS: [string, string][] = [['Free', 'Open to all'], ['Premium', 'Raise 
 
 export const fmtLongDate = (d?: string | null) => fmtFullDate(d, '');
 
-export function ResourceLibrary({ items, kind, intro, featuredLabel, libraryTitle, noun, viewLabel, isLoading, aside }: {
+export function ResourceLibrary({ items, kind, intro, featuredLabel, libraryTitle, noun, viewLabel, isLoading, aside, cardActions = 'foot' }: {
 	items: Resource[];
 	/** Picks the meta icon. */
 	kind: 'report' | 'edition';
@@ -39,6 +39,8 @@ export function ResourceLibrary({ items, kind, intro, featuredLabel, libraryTitl
 	noun: string;
 	/** e.g. "View report". */
 	viewLabel: string;
+	/** Where a library card's actions sit: its foot (default) or its top-right corner (reports, 4 Dec). */
+	cardActions?: 'foot' | 'corner';
 	/** First load with nothing to show yet. Distinguishes "fetching" from "none". */
 	isLoading?: boolean;
 	/** Right-hand note on the library heading, e.g. the publishing cadence. */
@@ -119,7 +121,7 @@ export function ResourceLibrary({ items, kind, intro, featuredLabel, libraryTitl
 			{rows.length === 0 ? <Empty>No {noun}s match your filters.</Empty> : (
 				<div className="atlas-post-grid">
 					{rows.map((r) => (
-						<PostCard key={r.id} cover={r.cover} meta={metaFor(r)} title={r.title} desc={r.desc} tags={r.tags} actions={actionsFor(r)} />
+						<PostCard key={r.id} cover={r.cover} meta={metaFor(r)} title={r.title} desc={r.desc} tags={r.tags} actions={actionsFor(r)} actionsAt={cardActions} />
 					))}
 				</div>
 			)}

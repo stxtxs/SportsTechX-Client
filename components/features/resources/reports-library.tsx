@@ -3,7 +3,6 @@
 import { useMemo } from 'react';
 import useSWR from 'swr';
 import { qk } from '@/lib/query-keys';
-import { downloadReport } from '@/lib/report-pdf';
 import type { Page, ReportListItem } from '@/types/api';
 import { ENTRY_PATH, ENTRY_TITLE, SLUG } from '@/components/features/benchmark/config';
 import { useBenchmarkSettings } from '@/components/features/benchmark/settings';
@@ -33,11 +32,11 @@ const toResource = (r: ReportListItem): Resource => ({
 	// Only buttons that work. View opens the in-app report page in a NEW TAB
 	// (section renderer, or the PDF reader — a locked PDF shows its upgrade
 	// message there), so it needs something to read: a web report or a PDF.
-	// Download needs a PDF this plan can open. (Undefined = older API: keep both.)
+	// No Download on the card: the PDF downloads from inside the report only
+	// (VC Report launch, 4 Dec, item 8). Cards show Open and Pin.
 	onView: r.has_sections || r.has_pdf !== false
 		? () => window.open(`/reports/${r.slug ?? r.id}`, '_blank', 'noopener')
 		: undefined,
-	onDownload: r.can_download !== false ? () => void downloadReport(r.slug ?? r.id) : undefined,
 	pin: reportPin(r.slug ?? r.id, r.title, r.description ?? ''),
 });
 
@@ -126,6 +125,7 @@ export function ReportsLibrary() {
 			libraryTitle="Reports library"
 			noun="report"
 			viewLabel="Open"
+			cardActions="corner"
 		/>
 	);
 }

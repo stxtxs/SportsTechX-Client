@@ -90,7 +90,7 @@ export const SOLUTION_COPY: Record<SolutionKey, { audience: string; description:
 		audience: 'For everyone',
 		description: 'Free access to SportsTechX research and a first look at the sports tech market.',
 		points: [
-			'30+ industry reports and the weekly newsletter',
+			'Free sections of 30+ industry reports and the weekly newsletter',
 			'Monthly Investment Roundup and the Analytics overview',
 			'Events calendar and the SportsTechX framework',
 			'Limited access to 13k+ companies, investors and programs',
@@ -100,6 +100,8 @@ export const SOLUTION_COPY: Record<SolutionKey, { audience: string; description:
 		audience: 'For founders',
 		description: 'Find investors who back companies like yours, and run your raise to close.',
 		points: [
+			// First: report upgrade buttons send readers here (VC Report launch, 4 Dec).
+			'Every SportsTechX report in full, including the Global SportsTech VC Report 2026',
 			'Quarterly strategy session with the SportsTechX team',
 			'Pitch deck analysis, Fundraising Guide and checklists',
 			'Investor Watchlist to track every investor from target to close',
@@ -114,6 +116,7 @@ export const SOLUTION_COPY: Record<SolutionKey, { audience: string; description:
 		description: 'Live raises verified by SportsTechX, matched to what you invest in.',
 		// Nothing "coming soon" on a card; Deck Screener stays in the table (5.4).
 		points: [
+			'Every SportsTechX report in full, including the Global SportsTech VC Report 2026',
 			'Verified and Featured Raises, checked by SportsTechX before they go live',
 			'Startups matched to your preferences: sector, sport, geography, stage and cheque size',
 			'Introductions to founders, made by SportsTechX',

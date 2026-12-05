@@ -76,19 +76,22 @@ export function FeaturedPost({ cover, meta, metaIcon, title, desc, tags, actions
 	);
 }
 
-export function PostCard({ cover, meta, title, desc, tags, actions, className, hint }: {
+export function PostCard({ cover, meta, title, desc, tags, actions, actionsAt = 'foot', className, hint }: {
 	cover?: string | null;
 	meta: ReactNode;
 	title: ReactNode;
 	desc?: string | null;
 	tags?: string[];
 	actions?: ReactNode;
+	/** `corner`: the actions sit in the card's top-right corner, always visible, over the cover. */
+	actionsAt?: 'foot' | 'corner';
 	className?: string;
 	/** A note shown on hover, e.g. what opens a locked report. */
 	hint?: string;
 }) {
 	return (
 		<article className={cx('atlas-post atlas-post--card', className)} data-hint={hint}>
+			{actions && actionsAt === 'corner' && <div className="atlas-post__actions-corner">{actions}</div>}
 			<Cover src={cover} alt="" className="atlas-post__cover atlas-post__cover--banner" title={title} />
 			<div className="atlas-post__cardbody">
 				<div className="atlas-post__meta">{meta}</div>
@@ -100,7 +103,7 @@ export function PostCard({ cover, meta, title, desc, tags, actions, className, h
 						{tags.map((t) => <span key={t} className="atlas-post__tag">{t}</span>)}
 					</div>
 				)}
-				{actions && <div className="atlas-post__actions atlas-post__actions--card">{actions}</div>}
+				{actions && actionsAt === 'foot' && <div className="atlas-post__actions atlas-post__actions--card">{actions}</div>}
 			</div>
 		</article>
 	);

@@ -894,6 +894,10 @@ h1 .atlas-soon--inline, h2 .atlas-soon--inline, .atlas-h1 .atlas-soon--inline, .
   margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--a-border);
 }
 .atlas-post__actions--card { margin-top: auto; padding-top: 14px; gap: 10px 18px; }
+/* Report cards (4 Dec): Open and Pin in the card's top-right corner, over the
+   cover, always visible. The icons get a solid fill so they read on any cover. */
+.atlas-post__actions-corner { position: absolute; top: 12px; right: 12px; z-index: 2; display: flex; align-items: center; gap: 8px; }
+.atlas-post .atlas-post__actions-corner .atlas-action__icon { background: var(--a-page); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
 /* Report and newsletter cards (17 Nov): action icons at rest are the outline
    variant. Hovering the card only changes the card's colour; an icon fills
    only while it is itself hovered or focused, one at a time. */
